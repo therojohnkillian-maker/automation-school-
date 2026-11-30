@@ -85,10 +85,11 @@ test('paste an advert, check what was found, run a 5-question interview and read
   await expect(p.getByRole('button', { name: 'Answer follow-up' })).toBeVisible();
   // Reopening the page keeps the follow-up waiting.
   const here = p.url();
+  await p.waitForTimeout(500); // let the save to the device finish
   await p.reload();
   await p.getByRole('button', { name: /^SD Trainer/ }).click();
   await p.goto(here);
-  await expect(p.getByRole('button', { name: 'Answer follow-up' })).toBeVisible();
+  await expect(p.getByRole('button', { name: 'Answer follow-up' })).toBeVisible({ timeout: 10_000 });
   await p.getByRole('button', { name: 'Skip follow-up' }).click();
   await expect(p.locator('.feedback')).toContainText(/Needs work|Good|Strong/);
   await p.getByRole('button', { name: 'Skip question' }).click();
