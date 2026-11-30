@@ -34,3 +34,7 @@ Items that must be checked before technicians train on the related content.
 | 28 | M3: soft starter current limit example 3 × FLC, ramp 8 s; torque ∝ voltage²; thyristors are not an isolator | M3 L5 | Open |
 | 29 | M3: motor model multipliers for wrong connections (0.58 → 1.3 × FLC running; 1.73 → 2.5 × FLC) | Engine | Open |
 | 30 | M3 L4 timer 4 s: suitable as a teaching value; real settings come from commissioning | M3 L4, T3 | Open |
+| 31 | Interview bank: technical model answers (e.g. VFD DC bus discharge wait, IS wiring often light blue, star-delta/soft starter summaries) | content/interview/bank.json | Open |
+| 32 | Interview bank: safety answers (lock removal procedure, electric shock first response, permit-to-work description) | content/interview/bank.json | Open |
+| 33 | Interview bank: HR guidance (salary, strengths/weaknesses) suitable for the local job market | content/interview/bank.json | Open |
+| 34 | AI mode model IDs claude-haiku-5-5 / claude-sonnet-5-5 and direct browser access header | src/features/interview/ai.ts | Open |

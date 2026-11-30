@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 
 /** Bump when the stored shape changes. Exported files carry it too. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** Fields every user record carries, so optional sync is possible later. */
 export interface BaseRecord {
@@ -52,6 +52,7 @@ export class SchoolDB extends Dexie {
   assignments!: Table<EditableRecord, string>;
   projects!: Table<EditableRecord, string>;
   labSaves!: Table<EditableRecord, string>;
+  interviews!: Table<EditableRecord, string>;
   settings!: Table<SettingRow, string>;
   imports!: Table<ImportRow, string>;
 
@@ -72,12 +73,16 @@ export class SchoolDB extends Dexie {
     });
     // v2 (app 0.4.0): learner feedback notes for the pilot.
     this.version(2).stores({ feedback: 'id, profileId, lessonId, createdAt' });
+    // v3 (app 0.8.0): interview practice sessions.
+    this.version(3).stores({ interviews: 'id, profileId, updatedAt' });
   }
 }
 
 /** Per-learner tables, and how each one merges on import. */
 export const APPEND_ONLY_TABLES = ['attempts', 'faultSessions', 'signOffs', 'feedback'] as const;
-export const EDITABLE_TABLES = ['enrolments', 'lessonProgress', 'assignments', 'projects', 'labSaves'] as const;
+export const EDITABLE_TABLES = ['enrolments', 'lessonProgress', 'assignments', 'projects', 'labSaves', 'interviews'] as const;
+/** Personal tables: in the device backup, but never in a progress file sent to the trainer. */
+export const PRIVATE_TABLES: readonly string[] = ['interviews'];
 export const RECORD_TABLES = [...APPEND_ONLY_TABLES, ...EDITABLE_TABLES] as const;
 export type RecordTableName = (typeof RECORD_TABLES)[number];
 

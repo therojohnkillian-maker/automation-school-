@@ -1,0 +1,4239 @@
+{
+ "version": "1.0.0",
+ "skills": [
+  {
+   "id": "electrical",
+   "label": "Electrical installation and testing",
+   "keywords": [
+    "electrical",
+    "electrician",
+    "wiring",
+    "wireman",
+    "installation",
+    "cable",
+    "cabling",
+    "low voltage",
+    "lv ",
+    "mv ",
+    "medium voltage",
+    "distribution board",
+    "db board",
+    "switchgear",
+    "earthing",
+    "bonding",
+    "bs 7671",
+    "wiring regulations",
+    "sans 10142",
+    "inspection and testing",
+    "test and inspect",
+    "continuity",
+    "insulation resistance",
+    "megger",
+    "single phase",
+    "three phase",
+    "3-phase",
+    "400v",
+    "230v",
+    "11kv",
+    "electrical trade test",
+    "wireman licence",
+    "artisan"
+   ]
+  },
+  {
+   "id": "plc",
+   "label": "PLC programming",
+   "keywords": [
+    "plc",
+    "programmable logic",
+    "siemens",
+    "s7-1200",
+    "s7-1500",
+    "s7-300",
+    "tia portal",
+    "step 7",
+    "rockwell",
+    "allen-bradley",
+    "allen bradley",
+    "studio 5000",
+    "rslogix",
+    "controllogix",
+    "compactlogix",
+    "ladder",
+    "function block",
+    "structured text",
+    "iec 61131",
+    "schneider",
+    "modicon",
+    "omron",
+    "mitsubishi",
+    "codesys",
+    "abb ac500",
+    "logic",
+    "scl"
+   ]
+  },
+  {
+   "id": "motors",
+   "label": "Motors and starters",
+   "keywords": [
+    "motor",
+    "motors",
+    "starter",
+    "dol",
+    "direct on line",
+    "star-delta",
+    "star delta",
+    "soft starter",
+    "soft-starter",
+    "contactor",
+    "overload",
+    "mcc",
+    "motor control centre",
+    "motor control center",
+    "rewind",
+    "bearing",
+    "three-phase motor",
+    "induction motor"
+   ]
+  },
+  {
+   "id": "vfd",
+   "label": "Variable speed drives",
+   "keywords": [
+    "vfd",
+    "vsd",
+    "variable speed",
+    "variable frequency",
+    "inverter",
+    "drive",
+    "drives",
+    "sinamics",
+    "powerflex",
+    "acs880",
+    "acs580",
+    "altivar",
+    "danfoss",
+    "frequency converter",
+    "servo"
+   ]
+  },
+  {
+   "id": "instruments",
+   "label": "Instrumentation and control loops",
+   "keywords": [
+    "instrument",
+    "instrumentation",
+    "transmitter",
+    "4-20",
+    "4–20",
+    "4 to 20",
+    "loop",
+    "calibration",
+    "calibrate",
+    "pressure",
+    "flow meter",
+    "flowmeter",
+    "level",
+    "temperature",
+    "rtd",
+    "pt100",
+    "thermocouple",
+    "analyser",
+    "analyzer",
+    "control valve",
+    "positioner",
+    "hart",
+    "pid",
+    "process control",
+    "sensor",
+    "sensors",
+    "proximity"
+   ]
+  },
+  {
+   "id": "networking",
+   "label": "Industrial networks and cyber security",
+   "keywords": [
+    "network",
+    "networking",
+    "profinet",
+    "profibus",
+    "ethernet/ip",
+    "ethernet ip",
+    "modbus",
+    "devicenet",
+    "fieldbus",
+    "tcp/ip",
+    "ip address",
+    "switch",
+    "vlan",
+    "opc",
+    "opc ua",
+    "cyber",
+    "cybersecurity",
+    "cyber security",
+    "iec 62443",
+    "firewall",
+    "remote access",
+    "vpn"
+   ]
+  },
+  {
+   "id": "hmi",
+   "label": "HMI and SCADA",
+   "keywords": [
+    "hmi",
+    "scada",
+    "wincc",
+    "factorytalk",
+    "ignition",
+    "citect",
+    "wonderware",
+    "aveva",
+    "historian",
+    "alarm management",
+    "dcs",
+    "operator panel",
+    "touch panel"
+   ]
+  },
+  {
+   "id": "maintenance",
+   "label": "Maintenance and fault finding",
+   "keywords": [
+    "maintenance",
+    "maintain",
+    "fault finding",
+    "fault-finding",
+    "troubleshoot",
+    "troubleshooting",
+    "breakdown",
+    "preventive",
+    "preventative",
+    "planned maintenance",
+    "predictive",
+    "condition monitoring",
+    "root cause",
+    "rca",
+    "cmms",
+    "sap pm",
+    "maximo",
+    "downtime",
+    "repair",
+    "service"
+   ]
+  },
+  {
+   "id": "commissioning",
+   "label": "Installation and commissioning",
+   "keywords": [
+    "commissioning",
+    "commission",
+    "installation",
+    "install",
+    "loop check",
+    "loop checking",
+    "fat",
+    "sat",
+    "factory acceptance",
+    "site acceptance",
+    "start-up",
+    "startup",
+    "handover",
+    "pre-commissioning",
+    "punch list"
+   ]
+  },
+  {
+   "id": "drawings",
+   "label": "Drawings and documentation",
+   "keywords": [
+    "drawing",
+    "drawings",
+    "schematic",
+    "schematics",
+    "p&id",
+    "p&ids",
+    "single line",
+    "eplan",
+    "autocad",
+    "documentation",
+    "as-built",
+    "as built",
+    "wiring diagram",
+    "loop diagram",
+    "datasheet"
+   ]
+  },
+  {
+   "id": "hazardous",
+   "label": "Hazardous areas",
+   "keywords": [
+    "hazardous area",
+    "hazardous areas",
+    "atex",
+    "iecex",
+    "ex d",
+    "ex e",
+    "ex i",
+    "intrinsically safe",
+    "intrinsic safety",
+    "zone 1",
+    "zone 2",
+    "compex",
+    "explosive atmosphere",
+    "flameproof"
+   ]
+  },
+  {
+   "id": "safety",
+   "label": "Health and safety",
+   "keywords": [
+    "safety",
+    "health and safety",
+    "she",
+    "hse",
+    "sheq",
+    "loto",
+    "lockout",
+    "lock out",
+    "tag out",
+    "isolation",
+    "permit to work",
+    "permit",
+    "risk assessment",
+    "ohs",
+    "osha",
+    "mine health",
+    "mhsa",
+    "ppe",
+    "arc flash",
+    "machine safety",
+    "safety relay",
+    "sil",
+    "functional safety",
+    "iso 45001",
+    "incident"
+   ]
+  },
+  {
+   "id": "mechanical",
+   "label": "Mechanical, pneumatics and hydraulics",
+   "keywords": [
+    "mechanical",
+    "pneumatic",
+    "pneumatics",
+    "hydraulic",
+    "hydraulics",
+    "conveyor",
+    "conveyors",
+    "pump",
+    "pumps",
+    "compressor",
+    "compressors",
+    "gearbox",
+    "fitter",
+    "millwright",
+    "alignment",
+    "valves"
+   ]
+  },
+  {
+   "id": "project",
+   "label": "Planning and projects",
+   "keywords": [
+    "project",
+    "projects",
+    "planning",
+    "plan",
+    "schedule",
+    "scheduling",
+    "gantt",
+    "budget",
+    "cost",
+    "contractor",
+    "contractors",
+    "stakeholder",
+    "scope",
+    "deadline",
+    "ms project",
+    "primavera",
+    "tender",
+    "quotation",
+    "supervise",
+    "supervision",
+    "supervisor",
+    "team leader",
+    "lead a team",
+    "manage"
+   ]
+  },
+  {
+   "id": "robotics",
+   "label": "Robotics and motion",
+   "keywords": [
+    "robot",
+    "robotics",
+    "fanuc",
+    "kuka",
+    "abb robot",
+    "yaskawa",
+    "cobot",
+    "motion control",
+    "servo",
+    "vision system"
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "t-el-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "electrical"
+   ],
+   "text": "What is the difference between a fuse, an MCB and an RCD (or earth leakage unit)?",
+   "keyPoints": [
+    {
+     "label": "Fuse melts on overcurrent and must be replaced",
+     "any": [
+      "fuse",
+      "melt",
+      "replace"
+     ]
+    },
+    {
+     "label": "MCB trips on overload and short circuit and can be reset",
+     "any": [
+      "mcb",
+      "overload",
+      "short",
+      "reset",
+      "miniature circuit"
+     ]
+    },
+    {
+     "label": "RCD/earth leakage detects current to earth (imbalance) to protect people",
+     "any": [
+      "rcd",
+      "earth leakage",
+      "elcb",
+      "imbalance",
+      "residual",
+      "leakage",
+      "shock"
+     ]
+    }
+   ],
+   "model": "A fuse protects against overcurrent by melting a link; it must be replaced. An MCB does the same job with a thermal element for overloads and a magnetic element for short circuits, and it can be reset. An RCD (earth leakage unit) compares live and neutral current; if current is leaking to earth it trips fast, which protects people from shock. An RCBO combines an MCB and an RCD."
+  },
+  {
+   "id": "t-el-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "electrical",
+    "motors",
+    "commissioning"
+   ],
+   "text": "How would you test a newly installed three-phase motor circuit before energising it?",
+   "keyPoints": [
+    {
+     "label": "Safe isolation and prove dead first",
+     "any": [
+      "isolat",
+      "lock",
+      "prove dead",
+      "dead"
+     ]
+    },
+    {
+     "label": "Continuity, including the earth/protective conductor",
+     "any": [
+      "continuity",
+      "earth",
+      "cpc",
+      "protective conductor"
+     ]
+    },
+    {
+     "label": "Insulation resistance test at the right voltage",
+     "any": [
+      "insulation",
+      "megger",
+      "ir test",
+      "500",
+      "meg"
+     ]
+    },
+    {
+     "label": "Check terminations, torque and phase rotation",
+     "any": [
+      "torque",
+      "tight",
+      "termination",
+      "rotation",
+      "phase sequence"
+     ]
+    },
+    {
+     "label": "Record results / compare to minimum",
+     "any": [
+      "record",
+      "sheet",
+      "minimum",
+      "document"
+     ]
+    }
+   ],
+   "model": "First isolate, lock off and prove dead. Check the installation visually: cable size, glands, terminations and torque. Do continuity tests on each conductor and the protective earth. Do insulation resistance tests phase to phase and phase to earth at the correct test voltage, with electronics disconnected, and compare to the site minimum. Check overload and breaker settings against the nameplate. Record everything on the test sheet. After energising, check phase rotation and running current."
+  },
+  {
+   "id": "t-el-3",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "electrical",
+    "maintenance"
+   ],
+   "text": "A feeder breaker trips intermittently, sometimes days apart. How do you find the cause?",
+   "keyPoints": [
+    {
+     "label": "Gather information: when, what was running, trip type",
+     "any": [
+      "when",
+      "history",
+      "pattern",
+      "log",
+      "what was running",
+      "operator"
+     ]
+    },
+    {
+     "label": "Check whether it is overload, short circuit or earth fault trip",
+     "any": [
+      "overload",
+      "earth fault",
+      "short",
+      "trip unit",
+      "indication"
+     ]
+    },
+    {
+     "label": "Measure load current, look for heat and loose connections",
+     "any": [
+      "current",
+      "clamp",
+      "loose",
+      "hot",
+      "thermal",
+      "thermograph",
+      "camera"
+     ]
+    },
+    {
+     "label": "Insulation tests on the cable and loads",
+     "any": [
+      "insulation",
+      "megger",
+      "moisture",
+      "damp"
+     ]
+    },
+    {
+     "label": "Use logging or a power quality recorder",
+     "any": [
+      "logger",
+      "logging",
+      "recorder",
+      "power quality",
+      "monitor"
+     ]
+    }
+   ],
+   "model": "Start with information: when it trips, what was running, the weather, and what the trip unit or relay indicates (overload, short circuit or earth fault). Check the breaker settings against the load. With the circuit running, measure load current on each phase and look for unbalance; use thermal imaging for hot or loose connections. Isolate and insulation test the cable and each load, especially anything exposed to damp. If it is still unclear, fit a current or power quality logger to catch the event. Fix the root cause rather than raising the setting."
+  },
+  {
+   "id": "t-el-4",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "electrical"
+   ],
+   "text": "Why is earthing (grounding) important in an electrical installation?",
+   "keyPoints": [
+    {
+     "label": "Provides a path for fault current so protection operates",
+     "any": [
+      "fault current",
+      "trip",
+      "protection",
+      "operate",
+      "disconnect"
+     ]
+    },
+    {
+     "label": "Keeps exposed metal at a safe voltage / prevents shock",
+     "any": [
+      "shock",
+      "touch",
+      "exposed metal",
+      "safe voltage",
+      "enclosure"
+     ]
+    },
+    {
+     "label": "Bonding of metalwork",
+     "any": [
+      "bond",
+      "bonding"
+     ]
+    }
+   ],
+   "model": "Earthing gives fault current a low-resistance path so the protective device disconnects the supply quickly. It also keeps exposed metal parts, such as motor frames and panel doors, near earth potential so a person touching them during a fault does not get a dangerous shock. Bonding joins metalwork together for the same reason."
+  },
+  {
+   "id": "t-plc-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "plc"
+   ],
+   "text": "What is a PLC, and what is the scan cycle?",
+   "keyPoints": [
+    {
+     "label": "Industrial computer that controls machines",
+     "any": [
+      "industrial computer",
+      "controller",
+      "control"
+     ]
+    },
+    {
+     "label": "Reads inputs",
+     "any": [
+      "input",
+      "read"
+     ]
+    },
+    {
+     "label": "Executes the program",
+     "any": [
+      "program",
+      "logic",
+      "execute",
+      "solve"
+     ]
+    },
+    {
+     "label": "Updates outputs, then repeats",
+     "any": [
+      "output",
+      "repeat",
+      "cycle",
+      "loop"
+     ]
+    }
+   ],
+   "model": "A PLC is a rugged industrial computer that controls machines and processes. It works in a repeating scan: read all the inputs into memory, execute the program from top to bottom using those values, write the results to the outputs, do housekeeping and communications, then start again. A scan usually takes a few milliseconds."
+  },
+  {
+   "id": "t-plc-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "plc",
+    "maintenance",
+    "motors"
+   ],
+   "text": "A motor will not start from the PLC although the PLC shows the output ON. How do you fault-find?",
+   "keyPoints": [
+    {
+     "label": "Check the output LED / module and fuse",
+     "any": [
+      "led",
+      "output card",
+      "module",
+      "fuse"
+     ]
+    },
+    {
+     "label": "Measure voltage at the output terminal and at the field device",
+     "any": [
+      "measure",
+      "voltage",
+      "multimeter",
+      "terminal",
+      "24"
+     ]
+    },
+    {
+     "label": "Check the interposing relay / contactor coil and wiring",
+     "any": [
+      "relay",
+      "contactor",
+      "coil",
+      "wiring",
+      "interposing"
+     ]
+    },
+    {
+     "label": "Check interlocks, overload, isolator, emergency stop in the power circuit",
+     "any": [
+      "overload",
+      "isolator",
+      "interlock",
+      "e-stop",
+      "emergency",
+      "permissive"
+     ]
+    },
+    {
+     "label": "Work safely; follow the circuit drawing",
+     "any": [
+      "drawing",
+      "safe",
+      "isolate",
+      "schematic"
+     ]
+    }
+   ],
+   "model": "If the PLC logic says ON, the fault is usually between the output card and the motor. Check the output LED and the card fuse. With the drawing, measure 24 V at the output terminal, then at the interposing relay or contactor coil, to find where the voltage is lost. If the contactor pulls in but the motor does not run, check the power circuit: isolator, MPCB or overload tripped, a missing phase. Also check hardwired interlocks and the emergency stop chain that may not be visible in the PLC."
+  },
+  {
+   "id": "t-plc-3",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "plc",
+    "safety"
+   ],
+   "text": "How would you safely make a change to a running PLC program on a live production line?",
+   "keyPoints": [
+    {
+     "label": "Get permission / management of change",
+     "any": [
+      "permission",
+      "approval",
+      "management of change",
+      "moc",
+      "permit",
+      "production"
+     ]
+    },
+    {
+     "label": "Back up the existing program first",
+     "any": [
+      "backup",
+      "back up",
+      "save",
+      "copy"
+     ]
+    },
+    {
+     "label": "Assess risk: what could move or start",
+     "any": [
+      "risk",
+      "start",
+      "move",
+      "hazard",
+      "machine"
+     ]
+    },
+    {
+     "label": "Test offline or simulate; online edit carefully",
+     "any": [
+      "offline",
+      "simulat",
+      "test",
+      "online edit"
+     ]
+    },
+    {
+     "label": "Document the change and inform operators",
+     "any": [
+      "document",
+      "comment",
+      "record",
+      "inform",
+      "operator",
+      "version"
+     ]
+    }
+   ],
+   "model": "I would not change it without approval through the site's change process. First, back up the current program and note the version. Understand what the change affects and assess the risk: could anything start or move unexpectedly? Where possible, test the change offline or in simulation. If an online edit is allowed, do it at a safe moment with operators informed and someone watching the machine, and be ready to revert. Afterwards, test the function, comment the code, update the documentation and record the change."
+  },
+  {
+   "id": "t-plc-4",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "plc"
+   ],
+   "text": "Explain a seal-in (latching) circuit and how you would write a start/stop in ladder logic.",
+   "keyPoints": [
+    {
+     "label": "Start (NO) in parallel with a holding contact",
+     "any": [
+      "start",
+      "parallel",
+      "holding",
+      "seal",
+      "latch"
+     ]
+    },
+    {
+     "label": "Stop as a normally closed (fail-safe) input in series",
+     "any": [
+      "stop",
+      "normally closed",
+      "nc",
+      "series",
+      "fail-safe",
+      "fail safe"
+     ]
+    },
+    {
+     "label": "Overload or trip in series",
+     "any": [
+      "overload",
+      "trip",
+      "fault"
+     ]
+    },
+    {
+     "label": "Output coil",
+     "any": [
+      "coil",
+      "output"
+     ]
+    }
+   ],
+   "model": "A start/stop rung has the START contact in parallel with a contact of the output itself (the seal-in), then the STOP condition in series, then the output coil. STOP should be a normally closed field contact, so a broken wire stops the motor (fail-safe); in the program it is examined as \"on when healthy\". Trips such as the overload are also in series. When START is pressed the output turns on and its own contact keeps it on after START is released."
+  },
+  {
+   "id": "t-plc-5",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "plc",
+    "safety"
+   ],
+   "text": "What is the difference between a standard PLC and a safety PLC, and when must you use safety-rated components?",
+   "keyPoints": [
+    {
+     "label": "Safety PLCs have redundancy, self-diagnostics, certified",
+     "any": [
+      "redundan",
+      "diagnostic",
+      "certified",
+      "dual",
+      "two channel",
+      "sil",
+      "pl"
+     ]
+    },
+    {
+     "label": "Safety functions (e-stop, guards) need safety-rated parts",
+     "any": [
+      "emergency stop",
+      "e-stop",
+      "guard",
+      "light curtain",
+      "safety function"
+     ]
+    },
+    {
+     "label": "Risk assessment decides the required level",
+     "any": [
+      "risk assessment",
+      "required",
+      "performance level",
+      "sil",
+      "pl"
+     ]
+    },
+    {
+     "label": "Standard PLC must not be relied on alone for safety",
+     "any": [
+      "not rely",
+      "standard plc",
+      "should not",
+      "never"
+     ]
+    }
+   ],
+   "model": "A safety PLC is certified for safety functions: it has redundant processing, self-diagnostics and safe I/O that detect faults such as stuck contacts. Safety functions like emergency stops, guard interlocks and light curtains must be built from safety-rated components to the level required by the risk assessment (for example a Performance Level or SIL). A standard PLC can monitor them and report status, but it must not be the only thing keeping people safe."
+  },
+  {
+   "id": "t-mot-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "motors"
+   ],
+   "text": "What is a DOL starter and what are its main parts?",
+   "keyPoints": [
+    {
+     "label": "Starts the motor at full voltage",
+     "any": [
+      "full voltage",
+      "direct",
+      "dol"
+     ]
+    },
+    {
+     "label": "Contactor",
+     "any": [
+      "contactor"
+     ]
+    },
+    {
+     "label": "Overload relay",
+     "any": [
+      "overload"
+     ]
+    },
+    {
+     "label": "Short circuit protection (MPCB/fuses/breaker)",
+     "any": [
+      "mpcb",
+      "fuse",
+      "breaker",
+      "short circuit"
+     ]
+    },
+    {
+     "label": "Start/stop push buttons",
+     "any": [
+      "start",
+      "stop",
+      "push button"
+     ]
+    }
+   ],
+   "model": "A direct-on-line starter connects the motor straight to full supply voltage. It has short-circuit protection (fuses, a breaker or an MPCB), a contactor to switch the motor, an overload relay to protect it from sustained overcurrent, and a control circuit with start and stop push buttons and a holding contact. Starting current is typically several times full-load current."
+  },
+  {
+   "id": "t-mot-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "motors"
+   ],
+   "text": "Compare DOL, star-delta and soft starting. When would you use each?",
+   "keyPoints": [
+    {
+     "label": "DOL: simple, high starting current",
+     "any": [
+      "dol",
+      "simple",
+      "high current",
+      "6",
+      "small"
+     ]
+    },
+    {
+     "label": "Star-delta: about one third starting current and torque; needs delta-rated motor",
+     "any": [
+      "star",
+      "third",
+      "1/3",
+      "delta"
+     ]
+    },
+    {
+     "label": "Soft starter: ramps voltage, adjustable current limit",
+     "any": [
+      "soft",
+      "ramp",
+      "voltage",
+      "current limit",
+      "smooth"
+     ]
+    },
+    {
+     "label": "Choice depends on load torque and supply",
+     "any": [
+      "load",
+      "torque",
+      "supply",
+      "fan",
+      "pump",
+      "conveyor"
+     ]
+    }
+   ],
+   "model": "DOL is simplest and cheapest but draws high starting current (often around 6 × FLC), so it suits small motors or strong supplies. Star-delta cuts starting current and torque to about a third; it needs a motor rated for delta at the supply voltage and suits loads that start light, like fans. A soft starter ramps the voltage with an adjustable current limit, giving a smooth start for pumps and conveyors and avoiding the changeover surge. If speed control is needed while running, use a VFD instead."
+  },
+  {
+   "id": "t-mot-3",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "motors",
+    "maintenance"
+   ],
+   "text": "A motor keeps tripping on overload. Walk me through your investigation.",
+   "keyPoints": [
+    {
+     "label": "Do not just increase the setting or reset repeatedly",
+     "any": [
+      "do not",
+      "increase",
+      "setting",
+      "reset"
+     ]
+    },
+    {
+     "label": "Check overload setting versus nameplate FLC",
+     "any": [
+      "setting",
+      "nameplate",
+      "flc",
+      "full load"
+     ]
+    },
+    {
+     "label": "Measure current on all three phases / voltage balance",
+     "any": [
+      "measure",
+      "clamp",
+      "current",
+      "phase",
+      "unbalance",
+      "voltage"
+     ]
+    },
+    {
+     "label": "Check the mechanical load: jam, bearings, alignment",
+     "any": [
+      "load",
+      "mechanical",
+      "jam",
+      "bearing",
+      "alignment",
+      "pump",
+      "conveyor"
+     ]
+    },
+    {
+     "label": "Insulation and winding resistance tests",
+     "any": [
+      "insulation",
+      "winding",
+      "megger",
+      "resistance"
+     ]
+    }
+   ],
+   "model": "I would not keep resetting it or raise the setting. First check the overload setting matches the nameplate FLC and the connection. Then measure running current and voltage on all three phases: unbalance or a missing phase points to supply, contacts or terminations. If the current is high on all phases, look at the load: a jam, a seized bearing, misalignment or a process change. Isolate and test the motor's winding resistance and insulation. Check ambient temperature and ventilation too. Fix the cause, then test-run and record the current."
+  },
+  {
+   "id": "t-mot-4",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "motors"
+   ],
+   "text": "How do you reverse the direction of a three-phase motor?",
+   "keyPoints": [
+    {
+     "label": "Swap any two phases",
+     "any": [
+      "swap",
+      "two phases",
+      "interchange",
+      "2 phases",
+      "two of the"
+     ]
+    },
+    {
+     "label": "Isolate before changing wiring",
+     "any": [
+      "isolat",
+      "safe",
+      "dead",
+      "lock"
+     ]
+    },
+    {
+     "label": "Interlock for reversing starters",
+     "any": [
+      "interlock",
+      "contactor"
+     ]
+    }
+   ],
+   "model": "Swap any two of the three supply phases to the motor; this reverses the rotating field. Do it with the circuit isolated, locked off and proved dead. For a motor that must run both ways, use a reversing starter with two contactors that are electrically and mechanically interlocked so they can never close together."
+  },
+  {
+   "id": "t-vfd-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "vfd"
+   ],
+   "text": "What does a variable speed drive (VFD) do and why use one?",
+   "keyPoints": [
+    {
+     "label": "Controls motor speed by changing frequency (and voltage)",
+     "any": [
+      "frequency",
+      "speed",
+      "voltage"
+     ]
+    },
+    {
+     "label": "Energy saving on pumps and fans",
+     "any": [
+      "energy",
+      "save",
+      "pump",
+      "fan"
+     ]
+    },
+    {
+     "label": "Soft start / reduced starting current",
+     "any": [
+      "soft",
+      "start",
+      "starting current",
+      "ramp"
+     ]
+    },
+    {
+     "label": "Motor protection and process control",
+     "any": [
+      "protect",
+      "process",
+      "control",
+      "torque"
+     ]
+    }
+   ],
+   "model": "A VFD converts the fixed mains supply to a variable frequency and voltage, so the motor's speed can be controlled. Benefits: energy savings on pumps and fans (power falls steeply with speed), controlled acceleration with low starting current, better process control, and built-in motor protection and diagnostics."
+  },
+  {
+   "id": "t-vfd-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "vfd",
+    "commissioning"
+   ],
+   "text": "What basic parameters do you set when commissioning a VFD on a new motor?",
+   "keyPoints": [
+    {
+     "label": "Motor nameplate data: voltage, current, frequency, speed, power",
+     "any": [
+      "nameplate",
+      "voltage",
+      "current",
+      "frequency",
+      "rpm",
+      "power",
+      "kw"
+     ]
+    },
+    {
+     "label": "Acceleration and deceleration ramps",
+     "any": [
+      "ramp",
+      "acceleration",
+      "deceleration",
+      "accel",
+      "decel"
+     ]
+    },
+    {
+     "label": "Minimum and maximum speed/frequency",
+     "any": [
+      "minimum",
+      "maximum",
+      "min",
+      "max",
+      "limit"
+     ]
+    },
+    {
+     "label": "Control source: terminals, fieldbus, keypad",
+     "any": [
+      "control",
+      "terminal",
+      "fieldbus",
+      "start command",
+      "reference",
+      "keypad"
+     ]
+    },
+    {
+     "label": "Motor identification / auto-tune",
+     "any": [
+      "auto-tune",
+      "autotune",
+      "identification",
+      "id run",
+      "tuning"
+     ]
+    }
+   ],
+   "model": "Enter the motor nameplate data: rated voltage, current, frequency, speed and power. Choose the control mode (V/f or vector) and run a motor identification (auto-tune) if the application needs it. Set acceleration and deceleration ramps, minimum and maximum frequency, the start/stop and speed reference sources (terminals, fieldbus or keypad), and stop mode. Set motor thermal protection and any fault responses. Then test-run, check direction and current, and record the parameters or save a backup."
+  },
+  {
+   "id": "t-vfd-3",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "vfd"
+   ],
+   "text": "A VFD trips on overvoltage when the conveyor stops. What is happening and how do you fix it?",
+   "keyPoints": [
+    {
+     "label": "Regenerative energy from the decelerating load raises the DC bus",
+     "any": [
+      "regenerat",
+      "dc bus",
+      "dc link",
+      "overhauling",
+      "inertia"
+     ]
+    },
+    {
+     "label": "Lengthen the deceleration ramp",
+     "any": [
+      "ramp",
+      "decel",
+      "longer",
+      "increase time"
+     ]
+    },
+    {
+     "label": "Braking resistor / chopper or regenerative unit",
+     "any": [
+      "braking resistor",
+      "brake resistor",
+      "chopper",
+      "regen"
+     ]
+    },
+    {
+     "label": "Overvoltage controller / coast stop option",
+     "any": [
+      "overvoltage control",
+      "coast",
+      "controller"
+     ]
+    }
+   ],
+   "model": "When the drive slows a high-inertia or overhauling load faster than friction alone would, the motor acts as a generator and pumps energy into the DC bus, raising its voltage until the drive trips. Fixes: lengthen the deceleration ramp, enable the drive's overvoltage controller, use coast stop if the process allows, or fit a braking chopper and resistor (or a regenerative unit) sized for the energy. Also check the supply voltage is not high."
+  },
+  {
+   "id": "t-vfd-4",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "vfd",
+    "safety"
+   ],
+   "text": "What precautions do you take before working on a VFD, given it has been isolated?",
+   "keyPoints": [
+    {
+     "label": "Wait for the DC bus capacitors to discharge (time on the label)",
+     "any": [
+      "capacitor",
+      "discharge",
+      "wait",
+      "dc bus",
+      "minutes"
+     ]
+    },
+    {
+     "label": "Measure DC bus voltage to prove dead",
+     "any": [
+      "measure",
+      "dc",
+      "prove",
+      "voltage"
+     ]
+    },
+    {
+     "label": "Isolate and lock off upstream",
+     "any": [
+      "isolat",
+      "lock"
+     ]
+    },
+    {
+     "label": "Motor can back-feed if turning (e.g. a fan windmilling)",
+     "any": [
+      "turning",
+      "rotate",
+      "windmill",
+      "back-feed",
+      "backfeed",
+      "spinning"
+     ]
+    }
+   ],
+   "model": "Isolate and lock off upstream, then wait the discharge time marked on the drive because the DC bus capacitors stay charged after isolation. Prove dead by measuring the DC bus with a suitable meter. Remember a motor that is still turning, such as a fan driven by airflow, can generate voltage back into the drive, so make sure it is stopped or secured. Also isolate any external control or auxiliary supplies."
+  },
+  {
+   "id": "t-ins-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "instruments"
+   ],
+   "text": "What is a 4–20 mA signal and why does it start at 4 mA rather than 0?",
+   "keyPoints": [
+    {
+     "label": "Current loop carries the measurement",
+     "any": [
+      "current",
+      "loop",
+      "signal"
+     ]
+    },
+    {
+     "label": "4 mA = 0% and 20 mA = 100%",
+     "any": [
+      "0%",
+      "100%",
+      "range",
+      "scale"
+     ]
+    },
+    {
+     "label": "Live zero detects wire break",
+     "any": [
+      "wire break",
+      "broken",
+      "live zero",
+      "0 ma",
+      "fault",
+      "open"
+     ]
+    },
+    {
+     "label": "Current not affected by cable resistance / noise",
+     "any": [
+      "resistance",
+      "noise",
+      "distance",
+      "immune"
+     ]
+    }
+   ],
+   "model": "It is an analogue current signal where 4 mA represents 0% of the range and 20 mA represents 100%. Current is used because it is not affected by cable resistance over long distances and resists electrical noise. Starting at 4 mA gives a \"live zero\": 0 mA means a fault, such as a broken wire or failed transmitter, rather than a valid low reading. It also leaves enough current to power a 2-wire transmitter."
+  },
+  {
+   "id": "t-ins-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "instruments",
+    "maintenance"
+   ],
+   "text": "How would you calibrate or check a pressure transmitter?",
+   "keyPoints": [
+    {
+     "label": "Permit, isolate the process and depressurise safely",
+     "any": [
+      "isolat",
+      "permit",
+      "depressur",
+      "vent",
+      "process"
+     ]
+    },
+    {
+     "label": "Use a calibrated reference / pressure source",
+     "any": [
+      "reference",
+      "calibrator",
+      "hand pump",
+      "dead weight",
+      "standard"
+     ]
+    },
+    {
+     "label": "Check several points (0, 25, 50, 75, 100%) up and down",
+     "any": [
+      "points",
+      "0%",
+      "25",
+      "50",
+      "100",
+      "five",
+      "up and down"
+     ]
+    },
+    {
+     "label": "Compare output mA/reading, adjust zero and span",
+     "any": [
+      "zero",
+      "span",
+      "adjust",
+      "ma",
+      "error",
+      "tolerance"
+     ]
+    },
+    {
+     "label": "Record as-found and as-left",
+     "any": [
+      "as found",
+      "as-found",
+      "record",
+      "certificate",
+      "as left"
+     ]
+    }
+   ],
+   "model": "Get the permit and tell operations because the loop may affect control or trips. Isolate the transmitter from the process with its manifold and vent it safely. Connect a calibrated pressure source and a meter or calibrator on the loop. Record the as-found readings at several points across the range, typically 0, 25, 50, 75 and 100%, rising and falling. If outside tolerance, adjust zero and span (or trim via HART) and repeat. Record as-left results, restore the manifold carefully and confirm the reading in the control room."
+  },
+  {
+   "id": "t-ins-3",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "instruments",
+    "maintenance"
+   ],
+   "text": "An analogue level reading in the control room is unstable and jumps around. What could cause it and how do you find out?",
+   "keyPoints": [
+    {
+     "label": "Check whether the process is really changing (turbulence, foam)",
+     "any": [
+      "process",
+      "turbulence",
+      "foam",
+      "agitator",
+      "real"
+     ]
+    },
+    {
+     "label": "Electrical noise / screen earthed at one end / cable routed near power",
+     "any": [
+      "noise",
+      "screen",
+      "shield",
+      "earth",
+      "vfd",
+      "power cable",
+      "interference"
+     ]
+    },
+    {
+     "label": "Loose or corroded terminals, moisture",
+     "any": [
+      "loose",
+      "corrod",
+      "terminal",
+      "moisture",
+      "water"
+     ]
+    },
+    {
+     "label": "Measure the loop current locally vs control room",
+     "any": [
+      "measure",
+      "ma",
+      "local",
+      "compare",
+      "loop"
+     ]
+    },
+    {
+     "label": "Check damping / filtering configuration",
+     "any": [
+      "damping",
+      "filter",
+      "configuration",
+      "range"
+     ]
+    }
+   ],
+   "model": "First decide whether the level is really moving: turbulence, foam or an agitator can make the measurement unsteady, which is a damping or installation issue. Then compare the mA at the transmitter with what the control system shows. If they differ, suspect the cable and terminations: loose or corroded terminals, water in junction boxes, a screen earthed at both ends, or a signal cable run beside VFD power cables. Check the transmitter configuration and damping too. Fix the cause rather than just adding heavy filtering, which hides real changes."
+  },
+  {
+   "id": "t-ins-4",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "instruments"
+   ],
+   "text": "What is PID control? Explain P, I and D in simple terms.",
+   "keyPoints": [
+    {
+     "label": "Controls a process variable to a setpoint using error",
+     "any": [
+      "setpoint",
+      "error",
+      "process variable",
+      "pv"
+     ]
+    },
+    {
+     "label": "P: output proportional to the error",
+     "any": [
+      "proportional",
+      "gain",
+      "p "
+     ]
+    },
+    {
+     "label": "I: removes steady offset over time",
+     "any": [
+      "integral",
+      "offset",
+      "accumulat",
+      "steady"
+     ]
+    },
+    {
+     "label": "D: reacts to the rate of change, damps overshoot",
+     "any": [
+      "derivative",
+      "rate of change",
+      "overshoot",
+      "damp"
+     ]
+    }
+   ],
+   "model": "A PID controller compares the process value with the setpoint and adjusts its output to remove the error. Proportional gives an output proportional to the error now; on its own it usually leaves an offset. Integral adds up the error over time and keeps pushing until the offset is gone. Derivative reacts to how fast the error is changing, which can reduce overshoot, but it amplifies noise so it is often set low or off."
+  },
+  {
+   "id": "t-net-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "networking"
+   ],
+   "text": "What is an IP address and a subnet mask, and why do devices on an industrial network need them set correctly?",
+   "keyPoints": [
+    {
+     "label": "IP address identifies each device",
+     "any": [
+      "identif",
+      "address",
+      "unique"
+     ]
+    },
+    {
+     "label": "Subnet mask defines which addresses are on the same network",
+     "any": [
+      "subnet",
+      "same network",
+      "mask",
+      "range"
+     ]
+    },
+    {
+     "label": "Duplicate or wrong addresses stop communication",
+     "any": [
+      "duplicate",
+      "conflict",
+      "communicat",
+      "wrong"
+     ]
+    }
+   ],
+   "model": "An IP address identifies each device on an Ethernet network, such as a PLC, HMI or drive. The subnet mask tells the device which addresses are on its own network; to talk to devices outside it, it needs a gateway. If two devices share an address or are on different subnets without routing, they cannot communicate, so addresses must be planned and documented."
+  },
+  {
+   "id": "t-net-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "networking",
+    "maintenance"
+   ],
+   "text": "A PROFINET (or EtherNet/IP) device keeps dropping off the network. How do you fault-find?",
+   "keyPoints": [
+    {
+     "label": "Check diagnostics in the PLC / switch",
+     "any": [
+      "diagnostic",
+      "buffer",
+      "fault",
+      "plc",
+      "web"
+     ]
+    },
+    {
+     "label": "Check cable, connectors, shielding and routing",
+     "any": [
+      "cable",
+      "connector",
+      "rj45",
+      "m12",
+      "shield",
+      "routing"
+     ]
+    },
+    {
+     "label": "Check device name / IP configuration and duplicates",
+     "any": [
+      "name",
+      "ip",
+      "duplicate",
+      "address"
+     ]
+    },
+    {
+     "label": "Check switch ports, power supply and noise sources",
+     "any": [
+      "switch",
+      "port",
+      "power",
+      "24",
+      "noise",
+      "vfd"
+     ]
+    }
+   ],
+   "model": "Start with diagnostics: the PLC diagnostic buffer, the device and switch LEDs, and the switch port statistics for errors. Inspect the cable and connectors, especially field-made ones, check the shield and routing away from power cables, and test the cable if you can. Check the device name and IP address for duplicates or configuration changes. Check the device's 24 V supply for dips. Intermittent faults often follow a pattern, such as a VFD starting nearby."
+  },
+  {
+   "id": "t-net-3",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "networking"
+   ],
+   "text": "What basic cyber security measures would you expect on an industrial control system?",
+   "keyPoints": [
+    {
+     "label": "Separate the control network from the office network (segmentation, firewall)",
+     "any": [
+      "segment",
+      "firewall",
+      "separate",
+      "zone",
+      "dmz",
+      "conduit"
+     ]
+    },
+    {
+     "label": "Controlled, logged remote access",
+     "any": [
+      "remote access",
+      "vpn",
+      "approved",
+      "log"
+     ]
+    },
+    {
+     "label": "Accounts and passwords: no defaults, least privilege",
+     "any": [
+      "password",
+      "default",
+      "account",
+      "privilege",
+      "user"
+     ]
+    },
+    {
+     "label": "Backups and patching / change control",
+     "any": [
+      "backup",
+      "patch",
+      "update",
+      "change control"
+     ]
+    },
+    {
+     "label": "Control removable media (USB) and awareness",
+     "any": [
+      "usb",
+      "removable",
+      "laptop",
+      "awareness",
+      "training"
+     ]
+    }
+   ],
+   "model": "Segment the control network from the business network with firewalls and only the traffic that is needed, following a zones-and-conduits approach. Remote access should be approved, time-limited, logged and secured, for example through a managed VPN. Change default passwords, use individual accounts with the least privilege needed, and disable unused ports and services. Keep tested backups of PLC and HMI programs, apply patches through change control, and control USB sticks and laptops connecting to the system. People awareness matters as much as technology."
+  },
+  {
+   "id": "t-hmi-1",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "hmi"
+   ],
+   "text": "What makes a good HMI screen or alarm for operators?",
+   "keyPoints": [
+    {
+     "label": "Clear, simple, consistent layout",
+     "any": [
+      "clear",
+      "simple",
+      "consistent",
+      "layout"
+     ]
+    },
+    {
+     "label": "Colour used for abnormal states, not decoration",
+     "any": [
+      "colour",
+      "color",
+      "abnormal",
+      "grey",
+      "high performance"
+     ]
+    },
+    {
+     "label": "Alarms that are meaningful and actionable, with priority",
+     "any": [
+      "alarm",
+      "priority",
+      "action",
+      "meaningful",
+      "flood"
+     ]
+    },
+    {
+     "label": "Avoid alarm floods / nuisance alarms",
+     "any": [
+      "flood",
+      "nuisance",
+      "too many",
+      "shelve"
+     ]
+    }
+   ],
+   "model": "A good HMI is clear and consistent, so operators can see the plant state at a glance. Colour should highlight abnormal conditions rather than decorate; many sites use a mainly grey \"high performance\" style. Every alarm should be meaningful, need an operator action, have a priority and tell the operator what to do. Avoid alarm floods and nuisance alarms that train people to ignore them."
+  },
+  {
+   "id": "t-hmi-2",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "hmi",
+    "plc"
+   ],
+   "text": "What is the difference between a PLC, an HMI and a SCADA system?",
+   "keyPoints": [
+    {
+     "label": "PLC does the control",
+     "any": [
+      "plc",
+      "control",
+      "logic"
+     ]
+    },
+    {
+     "label": "HMI is the local operator interface",
+     "any": [
+      "hmi",
+      "operator",
+      "screen",
+      "local"
+     ]
+    },
+    {
+     "label": "SCADA supervises a whole site: trends, alarms, history, multiple PLCs",
+     "any": [
+      "scada",
+      "supervis",
+      "site",
+      "trend",
+      "history",
+      "historian",
+      "multiple"
+     ]
+    }
+   ],
+   "model": "The PLC runs the control logic and connects to the field I/O. An HMI is an operator panel, usually at the machine, to view status and give commands. SCADA is a supervisory system across a plant or wide area: it collects data from many PLCs and RTUs, shows overviews, handles alarms, trends and history, and may send setpoints. The control itself should still run in the PLC."
+  },
+  {
+   "id": "t-mnt-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "maintenance"
+   ],
+   "text": "What is the difference between preventive, predictive and breakdown maintenance?",
+   "keyPoints": [
+    {
+     "label": "Breakdown: fix after failure",
+     "any": [
+      "breakdown",
+      "after",
+      "fail",
+      "reactive",
+      "run to failure"
+     ]
+    },
+    {
+     "label": "Preventive: planned at fixed intervals",
+     "any": [
+      "preventive",
+      "preventative",
+      "planned",
+      "interval",
+      "schedule",
+      "time"
+     ]
+    },
+    {
+     "label": "Predictive / condition-based: monitor condition and act before failure",
+     "any": [
+      "predictive",
+      "condition",
+      "vibration",
+      "thermograph",
+      "oil",
+      "monitor"
+     ]
+    }
+   ],
+   "model": "Breakdown (reactive) maintenance repairs equipment after it fails; it can be acceptable for cheap, non-critical items. Preventive maintenance is planned at fixed intervals or running hours, such as greasing or replacing filters. Predictive or condition-based maintenance monitors the equipment, using vibration, thermography, oil analysis or motor current, and acts when the condition shows a problem developing. A good strategy mixes all three based on criticality."
+  },
+  {
+   "id": "t-mnt-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "maintenance"
+   ],
+   "text": "Describe your step-by-step approach to fault finding on equipment you have not seen before.",
+   "keyPoints": [
+    {
+     "label": "Talk to the operator, gather symptoms and history",
+     "any": [
+      "operator",
+      "symptom",
+      "history",
+      "what happened",
+      "information"
+     ]
+    },
+    {
+     "label": "Get drawings and manuals",
+     "any": [
+      "drawing",
+      "manual",
+      "schematic",
+      "documentation"
+     ]
+    },
+    {
+     "label": "Work safely: isolate, test, permit",
+     "any": [
+      "safe",
+      "isolat",
+      "permit",
+      "lock",
+      "test"
+     ]
+    },
+    {
+     "label": "Split the circuit / half-split, measure, don't guess",
+     "any": [
+      "half",
+      "split",
+      "measure",
+      "test",
+      "logical",
+      "systematic"
+     ]
+    },
+    {
+     "label": "Fix root cause, test, record",
+     "any": [
+      "root cause",
+      "test",
+      "record",
+      "report",
+      "cmms"
+     ]
+    }
+   ],
+   "model": "Talk to the operator: what happened, when, any alarms, anything changed. Observe the symptom yourself if it is safe. Get the drawings and manuals. Plan the work safely: permit, isolation and proving dead where needed. Use a systematic method such as half-splitting: measure at the middle of the circuit to decide which half the fault is in, and keep narrowing. Do not swap parts on a guess. When found, fix the root cause, test the equipment with the operator, and record the fault and repair in the maintenance system."
+  },
+  {
+   "id": "t-mnt-3",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "maintenance"
+   ],
+   "text": "How would you carry out a root cause analysis after a repeated breakdown?",
+   "keyPoints": [
+    {
+     "label": "Gather facts and data, preserve evidence",
+     "any": [
+      "facts",
+      "data",
+      "evidence",
+      "history",
+      "log"
+     ]
+    },
+    {
+     "label": "Use a method: 5 Whys, fishbone, fault tree",
+     "any": [
+      "5 why",
+      "five why",
+      "fishbone",
+      "ishikawa",
+      "fault tree"
+     ]
+    },
+    {
+     "label": "Involve the team: operators, maintenance, engineering",
+     "any": [
+      "team",
+      "operator",
+      "involve",
+      "engineer"
+     ]
+    },
+    {
+     "label": "Corrective actions that remove the cause, with owners and dates",
+     "any": [
+      "action",
+      "corrective",
+      "owner",
+      "date",
+      "prevent"
+     ]
+    },
+    {
+     "label": "Check the actions worked",
+     "any": [
+      "verify",
+      "check",
+      "follow up",
+      "monitor",
+      "effective"
+     ]
+    }
+   ],
+   "model": "Gather the facts first: breakdown history, alarms and trends, failed parts and what operators saw. Bring the right people together and use a structured method, such as 5 Whys or a fishbone diagram, to go past the obvious symptom to the root cause, which is often a process, design or maintenance-practice issue. Agree corrective actions that remove the cause, each with an owner and a date. Later, check the actions worked by tracking the failure rate."
+  },
+  {
+   "id": "t-com-1",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "commissioning",
+    "instruments"
+   ],
+   "text": "What is a loop check, and how do you carry one out during commissioning?",
+   "keyPoints": [
+    {
+     "label": "Proves each instrument signal from field device to control system",
+     "any": [
+      "field",
+      "control system",
+      "signal",
+      "end to end",
+      "plc",
+      "dcs"
+     ]
+    },
+    {
+     "label": "Check wiring and tagging against the drawings/loop diagram",
+     "any": [
+      "drawing",
+      "loop diagram",
+      "tag",
+      "wiring",
+      "i/o list"
+     ]
+    },
+    {
+     "label": "Inject or simulate signals at several values",
+     "any": [
+      "inject",
+      "simulat",
+      "calibrator",
+      "4",
+      "12",
+      "20",
+      "value"
+     ]
+    },
+    {
+     "label": "Check scaling, alarms and actions on screen",
+     "any": [
+      "scaling",
+      "alarm",
+      "hmi",
+      "screen",
+      "range"
+     ]
+    },
+    {
+     "label": "Sign off and record",
+     "any": [
+      "sign",
+      "record",
+      "sheet",
+      "punch"
+     ]
+    }
+   ],
+   "model": "A loop check proves the whole signal path from the field device to the control system screen and back for outputs. Using the loop diagram and I/O list, confirm the wiring and tags. Inject or simulate signals, for example 4, 12 and 20 mA, and check the correct value, units and scaling appear on the HMI, plus alarms and trips. For outputs, drive the valve or motor and confirm it responds correctly. Record the results, raise punch items for faults, and sign off with the client."
+  },
+  {
+   "id": "t-com-2",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "commissioning",
+    "project"
+   ],
+   "text": "What is the difference between FAT and SAT, and what would you include in each?",
+   "keyPoints": [
+    {
+     "label": "FAT is at the supplier before shipping",
+     "any": [
+      "factory",
+      "supplier",
+      "before",
+      "workshop",
+      "fat"
+     ]
+    },
+    {
+     "label": "SAT is on site after installation",
+     "any": [
+      "site",
+      "installed",
+      "sat",
+      "after"
+     ]
+    },
+    {
+     "label": "Test procedure, I/O, functions, interlocks, alarms",
+     "any": [
+      "procedure",
+      "i/o",
+      "function",
+      "interlock",
+      "alarm",
+      "sequence"
+     ]
+    },
+    {
+     "label": "Witnessed by client, punch list, sign-off",
+     "any": [
+      "witness",
+      "client",
+      "punch",
+      "sign"
+     ]
+    }
+   ],
+   "model": "A Factory Acceptance Test is done at the supplier's works before delivery: the panel and software are tested against an agreed procedure, often with simulated I/O, covering functions, sequences, interlocks, alarms and documentation. A Site Acceptance Test is done after installation, with real field devices and process conditions, to prove the system works in place. Both are witnessed by the client, with faults recorded on a punch list and formal sign-off."
+  },
+  {
+   "id": "t-drw-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "drawings"
+   ],
+   "text": "What drawings would you use to fault-find a control panel, and what information do they give?",
+   "keyPoints": [
+    {
+     "label": "Schematic / circuit diagram",
+     "any": [
+      "schematic",
+      "circuit diagram",
+      "wiring diagram"
+     ]
+    },
+    {
+     "label": "Terminal and cable schedules",
+     "any": [
+      "terminal",
+      "cable schedule",
+      "terminal plan"
+     ]
+    },
+    {
+     "label": "Layout / general arrangement",
+     "any": [
+      "layout",
+      "general arrangement",
+      "ga"
+     ]
+    },
+    {
+     "label": "Device tags and cross-references",
+     "any": [
+      "tag",
+      "cross-reference",
+      "cross reference",
+      "reference"
+     ]
+    }
+   ],
+   "model": "The schematic shows how the circuit works, with each device tagged and contacts cross-referenced to their coils. The terminal plan and cable schedule show where each wire lands and which cable core it uses. The panel layout or general arrangement shows where each device physically sits. Together they let you go from a symptom to the exact terminal to measure."
+  },
+  {
+   "id": "t-drw-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "drawings",
+    "safety"
+   ],
+   "text": "You find the panel wiring does not match the drawings. What do you do?",
+   "keyPoints": [
+    {
+     "label": "Do not assume which one is right; investigate",
+     "any": [
+      "investigate",
+      "check",
+      "which",
+      "assume"
+     ]
+    },
+    {
+     "label": "Work safely; the difference could be a hazard",
+     "any": [
+      "safe",
+      "hazard",
+      "isolat"
+     ]
+    },
+    {
+     "label": "Report to supervisor/engineer",
+     "any": [
+      "report",
+      "supervisor",
+      "engineer",
+      "inform"
+     ]
+    },
+    {
+     "label": "Mark up and update as-built drawings",
+     "any": [
+      "mark up",
+      "markup",
+      "as-built",
+      "as built",
+      "update",
+      "redline"
+     ]
+    }
+   ],
+   "model": "I would not assume the drawing or the wiring is right. A mismatch can be a hazard, for example an unexpected feed, so take extra care with isolation and testing. Investigate and trace what is really there, then report it to the supervisor or engineer. Once the correct arrangement is agreed, mark up the drawings in red and make sure the as-built set is updated, so the next person is not caught out."
+  },
+  {
+   "id": "t-haz-1",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "hazardous",
+    "safety"
+   ],
+   "text": "What is a hazardous area, and what changes for you when you work in one?",
+   "keyPoints": [
+    {
+     "label": "Area where a flammable gas, vapour or dust atmosphere may be present",
+     "any": [
+      "flammable",
+      "gas",
+      "vapour",
+      "dust",
+      "explosive"
+     ]
+    },
+    {
+     "label": "Zones classify how likely it is",
+     "any": [
+      "zone",
+      "zone 0",
+      "zone 1",
+      "zone 2",
+      "classif"
+     ]
+    },
+    {
+     "label": "Only certified Ex equipment, installed and maintained correctly",
+     "any": [
+      "certified",
+      "ex",
+      "protection",
+      "atex",
+      "iecex",
+      "flameproof",
+      "intrinsic"
+     ]
+    },
+    {
+     "label": "Competence / permit / gas testing / no ignition sources",
+     "any": [
+      "competen",
+      "compex",
+      "permit",
+      "gas test",
+      "ignition",
+      "hot work"
+     ]
+    }
+   ],
+   "model": "A hazardous area is where a flammable gas, vapour or dust atmosphere may be present in amounts that could ignite. Areas are zoned by how likely that atmosphere is. Only equipment certified for the zone and gas or dust group may be used, and it must be installed, inspected and maintained to its certificate by competent people. In practice you work under a permit, often with gas testing, control any ignition source including tools and phones, and never modify Ex equipment."
+  },
+  {
+   "id": "t-haz-2",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "hazardous",
+    "instruments"
+   ],
+   "text": "Explain intrinsic safety (Ex i) and why you cannot just connect any meter or calibrator to an IS loop.",
+   "keyPoints": [
+    {
+     "label": "Limits energy so a spark cannot ignite the atmosphere",
+     "any": [
+      "energy",
+      "limit",
+      "spark",
+      "ignite"
+     ]
+    },
+    {
+     "label": "Uses barriers or isolators in the safe area",
+     "any": [
+      "barrier",
+      "isolator",
+      "zener",
+      "galvanic"
+     ]
+    },
+    {
+     "label": "Test equipment must be certified for the area / entity parameters",
+     "any": [
+      "certified",
+      "intrinsically safe meter",
+      "is meter",
+      "approved",
+      "entity",
+      "parameter"
+     ]
+    },
+    {
+     "label": "Keep IS wiring segregated and identified",
+     "any": [
+      "segregat",
+      "blue",
+      "separate",
+      "identified"
+     ]
+    }
+   ],
+   "model": "Intrinsic safety limits the voltage, current and stored energy in a circuit so that even a fault spark cannot ignite the hazardous atmosphere. Barriers or isolators in the safe area do the limiting, and the cable and field device parameters must fit within the system's calculated limits. An ordinary meter or calibrator can add energy or storage that breaks that calculation, so only test equipment certified for the area, used as the certificate allows, should be connected. IS wiring is kept segregated and identified, often in light blue."
+  },
+  {
+   "id": "t-mec-1",
+   "category": "technical",
+   "difficulty": "easy",
+   "skills": [
+    "mechanical",
+    "maintenance"
+   ],
+   "text": "What should you check when a pneumatic cylinder moves slowly or not at all?",
+   "keyPoints": [
+    {
+     "label": "Air supply pressure and leaks",
+     "any": [
+      "pressure",
+      "supply",
+      "air",
+      "leak",
+      "regulator"
+     ]
+    },
+    {
+     "label": "Solenoid valve operating (coil, signal, manual override)",
+     "any": [
+      "solenoid",
+      "valve",
+      "coil",
+      "signal",
+      "override"
+     ]
+    },
+    {
+     "label": "Flow controls, filters and blockages",
+     "any": [
+      "flow control",
+      "restrictor",
+      "filter",
+      "blocked",
+      "exhaust"
+     ]
+    },
+    {
+     "label": "Mechanical binding, worn seals",
+     "any": [
+      "seal",
+      "binding",
+      "mechanical",
+      "worn",
+      "lubric"
+     ]
+    }
+   ],
+   "model": "Check the air supply pressure at the regulator and listen for leaks. Check the solenoid valve: is the signal and coil voltage present, does it switch, does the manual override move the cylinder? Check flow controls and exhaust silencers for blockage and filters for water or dirt. Then check the mechanics: binding guides, worn seals or lack of lubrication. Always release stored air pressure before working on the system."
+  },
+  {
+   "id": "t-mec-2",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "mechanical",
+    "motors",
+    "maintenance"
+   ],
+   "text": "Why do pumps and conveyors fail, from an electrical and mechanical point of view, and how can you spot problems early?",
+   "keyPoints": [
+    {
+     "label": "Bearings, misalignment, vibration",
+     "any": [
+      "bearing",
+      "alignment",
+      "misalign",
+      "vibration"
+     ]
+    },
+    {
+     "label": "Belt, coupling, lubrication issues",
+     "any": [
+      "belt",
+      "coupling",
+      "lubric",
+      "grease",
+      "chain"
+     ]
+    },
+    {
+     "label": "Electrical: overcurrent, single phasing, insulation breakdown",
+     "any": [
+      "current",
+      "phase",
+      "insulation",
+      "overload",
+      "winding"
+     ]
+    },
+    {
+     "label": "Early detection: vibration, thermography, current trends, inspections",
+     "any": [
+      "vibration",
+      "thermograph",
+      "trend",
+      "inspect",
+      "monitor",
+      "noise"
+     ]
+    }
+   ],
+   "model": "Common causes are bearing wear, misalignment, poor lubrication, belt or coupling wear, and for pumps cavitation or running dry. Electrically: sustained overload, a missing phase, poor connections and insulation breakdown from heat or moisture. Spot them early with routine inspections, listening and feeling for vibration and heat, vibration analysis, thermal imaging of motors and panels, and trending motor current against normal values."
+  },
+  {
+   "id": "t-prj-1",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "project",
+    "commissioning"
+   ],
+   "text": "How would you plan the installation of a new motor control panel on a running site?",
+   "keyPoints": [
+    {
+     "label": "Scope, drawings and materials list",
+     "any": [
+      "scope",
+      "drawing",
+      "material",
+      "bill of materials",
+      "bom"
+     ]
+    },
+    {
+     "label": "Sequence of tasks and time estimate / schedule",
+     "any": [
+      "sequence",
+      "schedule",
+      "gantt",
+      "time",
+      "duration",
+      "plan"
+     ]
+    },
+    {
+     "label": "Shutdown / outage coordination with production",
+     "any": [
+      "shutdown",
+      "outage",
+      "production",
+      "coordinat",
+      "window"
+     ]
+    },
+    {
+     "label": "Risk assessment, permits, method statement",
+     "any": [
+      "risk",
+      "permit",
+      "method statement",
+      "rams",
+      "isolation"
+     ]
+    },
+    {
+     "label": "Testing, commissioning and handover",
+     "any": [
+      "test",
+      "commission",
+      "handover",
+      "sign"
+     ]
+    }
+   ],
+   "model": "Confirm the scope and drawings and order materials early, especially long-lead items. Break the work into tasks: install and wire the panel, run cables, terminate, test and commission. Estimate each, then build a schedule that keeps as much work as possible outside the shutdown, leaving only the final connection for the outage window agreed with production. Prepare the risk assessment, method statement and permits. Plan the tests, commissioning and a rollback if something goes wrong, then hand over with as-built drawings."
+  },
+  {
+   "id": "t-prj-2",
+   "category": "technical",
+   "difficulty": "hard",
+   "skills": [
+    "project"
+   ],
+   "text": "Your project is running behind schedule two weeks before handover. What do you do?",
+   "keyPoints": [
+    {
+     "label": "Find out why and how far behind (critical path)",
+     "any": [
+      "critical path",
+      "why",
+      "behind",
+      "delay",
+      "assess"
+     ]
+    },
+    {
+     "label": "Options: re-sequence, add resources, overtime, reduce scope",
+     "any": [
+      "resource",
+      "re-sequence",
+      "resequence",
+      "overtime",
+      "scope",
+      "parallel"
+     ]
+    },
+    {
+     "label": "Communicate early and honestly with the client/manager",
+     "any": [
+      "communicat",
+      "inform",
+      "client",
+      "manager",
+      "honest",
+      "early"
+     ]
+    },
+    {
+     "label": "Do not compromise safety or quality to catch up",
+     "any": [
+      "safety",
+      "quality",
+      "compromise",
+      "cut corners"
+     ]
+    }
+   ],
+   "model": "Find out exactly where the delay is and whether it is on the critical path. Look at options: re-sequencing work, running tasks in parallel, adding people or overtime, or agreeing a phased handover. Tell the manager and client early and honestly, with a recovery plan and new dates, rather than hiding it. What I would not do is cut corners on safety or testing to hit a date."
+  },
+  {
+   "id": "t-rob-1",
+   "category": "technical",
+   "difficulty": "medium",
+   "skills": [
+    "robotics",
+    "safety"
+   ],
+   "text": "What safety measures are needed around an industrial robot cell?",
+   "keyPoints": [
+    {
+     "label": "Guarding / fences with interlocked doors",
+     "any": [
+      "guard",
+      "fence",
+      "interlock",
+      "door"
+     ]
+    },
+    {
+     "label": "Light curtains, area scanners, safety mats",
+     "any": [
+      "light curtain",
+      "scanner",
+      "mat",
+      "presence"
+     ]
+    },
+    {
+     "label": "Emergency stops and safe speed/teach mode with enabling device",
+     "any": [
+      "emergency stop",
+      "e-stop",
+      "teach",
+      "enabling",
+      "reduced speed",
+      "t1"
+     ]
+    },
+    {
+     "label": "Risk assessment and lockout for maintenance",
+     "any": [
+      "risk assessment",
+      "lockout",
+      "lock",
+      "isolat"
+     ]
+    }
+   ],
+   "model": "A robot cell needs perimeter guarding with interlocked access doors so the robot stops before anyone can reach it, and often light curtains or area scanners at load points. Emergency stops must be reachable. Teaching is done in a reduced-speed mode with a three-position enabling device on the pendant. Maintenance inside the cell needs lockout of all energy sources, including air and stored energy. All of this comes from a risk assessment."
+  },
+  {
+   "id": "s-1",
+   "category": "safety",
+   "difficulty": "easy",
+   "skills": [
+    "safety"
+   ],
+   "text": "Describe the steps of safe isolation before working on electrical equipment.",
+   "keyPoints": [
+    {
+     "label": "Identify the correct circuit and source(s)",
+     "any": [
+      "identify",
+      "correct",
+      "source",
+      "drawing"
+     ]
+    },
+    {
+     "label": "Switch off and isolate with a suitable isolator",
+     "any": [
+      "isolat",
+      "switch off",
+      "isolator"
+     ]
+    },
+    {
+     "label": "Lock off and tag / personal lock",
+     "any": [
+      "lock",
+      "tag",
+      "padlock",
+      "loto"
+     ]
+    },
+    {
+     "label": "Prove the tester, test dead, prove the tester again",
+     "any": [
+      "prove",
+      "tester",
+      "test",
+      "dead",
+      "proving unit",
+      "voltage indicator"
+     ]
+    },
+    {
+     "label": "Permit / tell others",
+     "any": [
+      "permit",
+      "inform",
+      "authoris"
+     ]
+    }
+   ],
+   "model": "Identify the equipment and every source of supply using the drawings. Get permission or a permit and tell those affected. Switch off and isolate at a suitable isolation point, lock it off with your own lock and tag it. Prove your voltage tester on a known source, test the circuit dead on all conductors, then prove the tester again. Only then start work. Remember stored energy such as capacitors, air pressure and springs."
+  },
+  {
+   "id": "s-2",
+   "category": "safety",
+   "difficulty": "medium",
+   "skills": [
+    "safety"
+   ],
+   "text": "You are asked to do a job quickly and your supervisor says to skip the isolation because \"it's only a small job\". What do you do?",
+   "keyPoints": [
+    {
+     "label": "Refuse politely / do not skip isolation",
+     "any": [
+      "refuse",
+      "not",
+      "won't",
+      "decline",
+      "would not",
+      "stop"
+     ]
+    },
+    {
+     "label": "Explain the risk calmly",
+     "any": [
+      "explain",
+      "risk",
+      "danger",
+      "why"
+     ]
+    },
+    {
+     "label": "Offer a safe alternative or way to speed up safely",
+     "any": [
+      "alternative",
+      "plan",
+      "help",
+      "quick",
+      "safe way"
+     ]
+    },
+    {
+     "label": "Escalate if pressured; stop-work authority",
+     "any": [
+      "escalate",
+      "safety officer",
+      "manager",
+      "stop work",
+      "report"
+     ]
+    }
+   ],
+   "model": "I would politely say I can't skip isolation, and explain why: small jobs still kill people. I would offer to make it as quick as possible safely, for example by preparing tools and the isolation together. If I was still pressured, I would use my right to stop work and raise it with the safety officer or a manager. I'd rather have an awkward conversation than an accident."
+  },
+  {
+   "id": "s-3",
+   "category": "safety",
+   "difficulty": "medium",
+   "skills": [
+    "safety"
+   ],
+   "text": "What is a risk assessment and how do you use one on the job?",
+   "keyPoints": [
+    {
+     "label": "Identify hazards",
+     "any": [
+      "hazard",
+      "identify"
+     ]
+    },
+    {
+     "label": "Assess who could be harmed and how likely/severe",
+     "any": [
+      "likelihood",
+      "severity",
+      "who",
+      "harm",
+      "risk rating"
+     ]
+    },
+    {
+     "label": "Put controls in place (hierarchy of controls)",
+     "any": [
+      "control",
+      "eliminat",
+      "substitut",
+      "engineering",
+      "ppe",
+      "hierarchy"
+     ]
+    },
+    {
+     "label": "Review on site when conditions change",
+     "any": [
+      "review",
+      "change",
+      "dynamic",
+      "on site",
+      "toolbox"
+     ]
+    }
+   ],
+   "model": "A risk assessment identifies the hazards of a task, who could be harmed and how, and rates the risk by likelihood and severity. Then you choose controls, starting with eliminating the hazard, then engineering controls, procedures, and PPE as the last line. On the job I read and sign it, check the controls are really in place, and review it if conditions change, for example if more people arrive or the weather turns."
+  },
+  {
+   "id": "s-4",
+   "category": "safety",
+   "difficulty": "hard",
+   "skills": [
+    "safety"
+   ],
+   "text": "Tell me about a time you stopped a job or raised a safety concern. What happened?",
+   "keyPoints": [
+    {
+     "label": "Situation and the hazard you saw",
+     "any": [
+      "situation",
+      "hazard",
+      "saw",
+      "noticed",
+      "when"
+     ]
+    },
+    {
+     "label": "What you did: stopped, spoke up, reported",
+     "any": [
+      "stop",
+      "spoke",
+      "raised",
+      "reported",
+      "told"
+     ]
+    },
+    {
+     "label": "How others responded and the outcome",
+     "any": [
+      "result",
+      "outcome",
+      "fixed",
+      "changed",
+      "resolved"
+     ]
+    },
+    {
+     "label": "What you learned",
+     "any": [
+      "learn",
+      "lesson",
+      "since",
+      "now"
+     ]
+    }
+   ],
+   "model": "A strong answer uses STAR: describe the job and the hazard you noticed, what you did (stopped work, spoke to the person or supervisor, made the area safe), what happened next and what changed, such as a revised procedure. Finish with what you learned. If you have not had to stop a job, describe a concern you raised or how you would act."
+  },
+  {
+   "id": "s-5",
+   "category": "safety",
+   "difficulty": "easy",
+   "skills": [
+    "safety"
+   ],
+   "text": "What PPE would you expect to wear for electrical maintenance work in a plant, and is PPE enough on its own?",
+   "keyPoints": [
+    {
+     "label": "Safety boots, glasses, gloves, hard hat, hearing protection as required",
+     "any": [
+      "boots",
+      "glasses",
+      "gloves",
+      "hard hat",
+      "helmet",
+      "hearing",
+      "overalls"
+     ]
+    },
+    {
+     "label": "Arc-rated clothing / face protection where there is arc flash risk",
+     "any": [
+      "arc",
+      "flame",
+      "face shield",
+      "fr",
+      "rated"
+     ]
+    },
+    {
+     "label": "PPE is the last line of defence; isolate first",
+     "any": [
+      "last line",
+      "not enough",
+      "isolat",
+      "dead",
+      "hierarchy"
+     ]
+    }
+   ],
+   "model": "Typically safety boots, safety glasses, gloves suited to the task, a hard hat and hearing protection where needed, and flame-resistant or arc-rated clothing and face protection where the arc flash assessment requires it. But PPE is the last line of defence: the main control is to work dead with proper isolation, and PPE reduces harm if something still goes wrong."
+  },
+  {
+   "id": "s-6",
+   "category": "safety",
+   "difficulty": "medium",
+   "skills": [
+    "safety"
+   ],
+   "text": "What is a permit-to-work system and why is it used?",
+   "keyPoints": [
+    {
+     "label": "Formal written system to control high-risk work",
+     "any": [
+      "formal",
+      "written",
+      "control",
+      "high risk",
+      "authoris"
+     ]
+    },
+    {
+     "label": "Defines the work, hazards, isolations and precautions",
+     "any": [
+      "isolation",
+      "precaution",
+      "hazard",
+      "scope"
+     ]
+    },
+    {
+     "label": "Coordinates people and prevents conflicting work",
+     "any": [
+      "coordinat",
+      "conflict",
+      "other teams",
+      "communicat"
+     ]
+    },
+    {
+     "label": "Handback / cancellation when work is complete",
+     "any": [
+      "hand back",
+      "handback",
+      "cancel",
+      "close",
+      "complete"
+     ]
+    }
+   ],
+   "model": "A permit to work is a formal written system for controlling higher-risk work such as electrical, hot work, confined spaces or work at height. It states the work, the hazards, the isolations and precautions, who is authorised and for how long. It makes sure different teams do not create danger for each other, and that the plant is only returned to service when the permit is formally handed back and cancelled."
+  },
+  {
+   "id": "s-7",
+   "category": "safety",
+   "difficulty": "hard",
+   "skills": [
+    "safety"
+   ],
+   "text": "You find a colleague's lock still on an isolator at the end of the shift and they have gone home. What do you do?",
+   "keyPoints": [
+    {
+     "label": "Never remove someone else's lock yourself",
+     "any": [
+      "never",
+      "not remove",
+      "don't remove",
+      "do not remove"
+     ]
+    },
+    {
+     "label": "Contact the person",
+     "any": [
+      "contact",
+      "call",
+      "phone"
+     ]
+    },
+    {
+     "label": "Follow the site lock removal procedure via the supervisor",
+     "any": [
+      "procedure",
+      "supervisor",
+      "authoris",
+      "manager",
+      "formal"
+     ]
+    },
+    {
+     "label": "Check the equipment and area are safe before restoring",
+     "any": [
+      "check",
+      "safe",
+      "inspect",
+      "everyone clear"
+     ]
+    }
+   ],
+   "model": "I would not remove it. That lock means someone may still be relying on the isolation. I would try to contact the person, and tell my supervisor. If they can't be reached, the site's formal lock removal procedure applies, normally authorised by a manager after confirming the person is off site and the equipment is safe and complete. Only then is the lock removed and the equipment restored."
+  },
+  {
+   "id": "s-8",
+   "category": "safety",
+   "difficulty": "easy",
+   "skills": [
+    "safety"
+   ],
+   "text": "What would you do if you saw someone receive an electric shock?",
+   "keyPoints": [
+    {
+     "label": "Do not touch them while they may be in contact with the supply",
+     "any": [
+      "do not touch",
+      "don't touch",
+      "not touch"
+     ]
+    },
+    {
+     "label": "Switch off / isolate the supply or separate with non-conductive material",
+     "any": [
+      "switch off",
+      "isolat",
+      "emergency stop",
+      "non-conductive",
+      "insulat"
+     ]
+    },
+    {
+     "label": "Call for help / emergency services and first aid",
+     "any": [
+      "call",
+      "help",
+      "emergency",
+      "first aid",
+      "ambulance",
+      "cpr"
+     ]
+    },
+    {
+     "label": "Report the incident",
+     "any": [
+      "report",
+      "incident"
+     ]
+    }
+   ],
+   "model": "Do not touch them if they may still be in contact with the supply. Switch off or isolate the supply, or if that is impossible, separate them using something non-conductive and dry. Call for help and the emergency services, give first aid such as CPR if trained and needed, and get medical attention even if they seem fine. Report the incident."
+  },
+  {
+   "id": "b-1",
+   "category": "behavioural",
+   "difficulty": "easy",
+   "skills": [],
+   "text": "Tell me about a time you worked as part of a team to finish a difficult job.",
+   "keyPoints": [
+    {
+     "label": "Situation and the team",
+     "any": [
+      "team",
+      "situation",
+      "job",
+      "project"
+     ]
+    },
+    {
+     "label": "Your role specifically (I)",
+     "any": [
+      "my role",
+      "i was",
+      "i did",
+      "responsible"
+     ]
+    },
+    {
+     "label": "Actions you took to work together",
+     "any": [
+      "communicat",
+      "helped",
+      "agreed",
+      "split",
+      "coordinat"
+     ]
+    },
+    {
+     "label": "Result",
+     "any": [
+      "result",
+      "finished",
+      "completed",
+      "outcome",
+      "on time"
+     ]
+    }
+   ],
+   "model": "Use STAR. Situation: the job and why it was hard. Task: your part. Action: what you personally did, such as how you shared work, communicated and helped others. Result: the outcome, ideally with a measure (finished a day early, no incidents). Say \"I\" for your actions.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-2",
+   "category": "behavioural",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "Describe a time you made a mistake at work. How did you handle it?",
+   "keyPoints": [
+    {
+     "label": "Owned up honestly",
+     "any": [
+      "admitted",
+      "owned",
+      "honest",
+      "told",
+      "reported"
+     ]
+    },
+    {
+     "label": "Fixed it or limited the impact",
+     "any": [
+      "fixed",
+      "corrected",
+      "repaired",
+      "limited"
+     ]
+    },
+    {
+     "label": "What you learned / changed",
+     "any": [
+      "learn",
+      "lesson",
+      "now i",
+      "since",
+      "check"
+     ]
+    }
+   ],
+   "model": "Choose a real but not disastrous mistake. Explain what happened, that you owned up quickly, what you did to fix it or limit the damage, and what you changed afterwards (a checklist, double-checking terminations). Interviewers want honesty and learning, not perfection.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-3",
+   "category": "behavioural",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "Tell me about a time you disagreed with a colleague or supervisor. What happened?",
+   "keyPoints": [
+    {
+     "label": "Situation and the disagreement",
+     "any": [
+      "disagree",
+      "situation",
+      "different view"
+     ]
+    },
+    {
+     "label": "Stayed calm and listened",
+     "any": [
+      "listen",
+      "calm",
+      "respect",
+      "understand"
+     ]
+    },
+    {
+     "label": "Used facts / found a solution",
+     "any": [
+      "facts",
+      "evidence",
+      "compromise",
+      "solution",
+      "agreed"
+     ]
+    },
+    {
+     "label": "Outcome and relationship afterwards",
+     "any": [
+      "result",
+      "outcome",
+      "relationship",
+      "worked"
+     ]
+    }
+   ],
+   "model": "Show that you stayed calm, listened to understand their view, used facts (drawings, measurements, procedures) rather than opinion, and found a solution or accepted the decision while raising any safety concern properly. End with the outcome and how the working relationship stayed good.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-4",
+   "category": "behavioural",
+   "difficulty": "hard",
+   "skills": [],
+   "text": "Tell me about the most difficult fault you have ever found. How did you find it?",
+   "keyPoints": [
+    {
+     "label": "Describe the equipment and symptom",
+     "any": [
+      "symptom",
+      "equipment",
+      "machine",
+      "fault"
+     ]
+    },
+    {
+     "label": "Systematic method and measurements",
+     "any": [
+      "measure",
+      "tested",
+      "systematic",
+      "half",
+      "drawings",
+      "logical"
+     ]
+    },
+    {
+     "label": "Persistence and teamwork / asking for help",
+     "any": [
+      "asked",
+      "help",
+      "team",
+      "persist",
+      "didn't give up"
+     ]
+    },
+    {
+     "label": "Result and prevention",
+     "any": [
+      "result",
+      "fixed",
+      "root cause",
+      "prevent",
+      "record"
+     ]
+    }
+   ],
+   "model": "Describe the equipment and the symptom, then your systematic method: information from operators, drawings, safe isolation, measurements, half-splitting. Mention any help you asked for. Finish with the cause, the fix, and what was done to stop it recurring.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-5",
+   "category": "behavioural",
+   "difficulty": "easy",
+   "skills": [],
+   "text": "Give an example of when you had to learn something new quickly.",
+   "keyPoints": [
+    {
+     "label": "What you needed to learn and why",
+     "any": [
+      "learn",
+      "new",
+      "needed"
+     ]
+    },
+    {
+     "label": "How you learned (manuals, courses, asking, practice)",
+     "any": [
+      "manual",
+      "course",
+      "asked",
+      "practice",
+      "training",
+      "read",
+      "online"
+     ]
+    },
+    {
+     "label": "Result / how you applied it",
+     "any": [
+      "applied",
+      "result",
+      "used",
+      "able to"
+     ]
+    }
+   ],
+   "model": "Explain what you had to learn and why (new equipment, software, a standard). Describe how: manuals, training, asking experienced people, practising on a test setup. End with how you used it and the result.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-6",
+   "category": "behavioural",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "Tell me about a time you had several urgent jobs at once. How did you prioritise?",
+   "keyPoints": [
+    {
+     "label": "Situation and the competing jobs",
+     "any": [
+      "urgent",
+      "several",
+      "jobs",
+      "at once"
+     ]
+    },
+    {
+     "label": "Prioritised by safety, production impact, urgency",
+     "any": [
+      "safety",
+      "priority",
+      "prioriti",
+      "impact",
+      "production",
+      "critical"
+     ]
+    },
+    {
+     "label": "Communicated with supervisor/people waiting",
+     "any": [
+      "communicat",
+      "told",
+      "informed",
+      "supervisor",
+      "updated"
+     ]
+    },
+    {
+     "label": "Outcome",
+     "any": [
+      "result",
+      "completed",
+      "outcome"
+     ]
+    }
+   ],
+   "model": "Explain how you ranked the jobs: safety first, then impact on production or customers, then time needed. Say how you informed the people waiting and your supervisor, and the outcome.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-7",
+   "category": "behavioural",
+   "difficulty": "hard",
+   "skills": [],
+   "text": "Describe a time you improved a process, saved money or reduced downtime.",
+   "keyPoints": [
+    {
+     "label": "Problem you noticed",
+     "any": [
+      "problem",
+      "noticed",
+      "downtime",
+      "waste"
+     ]
+    },
+    {
+     "label": "What you proposed and did",
+     "any": [
+      "proposed",
+      "suggested",
+      "changed",
+      "implemented",
+      "i "
+     ]
+    },
+    {
+     "label": "Measured result (numbers)",
+     "any": [
+      "%",
+      "hours",
+      "saved",
+      "reduced",
+      "result",
+      "minutes",
+      "money"
+     ]
+    },
+    {
+     "label": "How you got support from others",
+     "any": [
+      "manager",
+      "support",
+      "approval",
+      "team"
+     ]
+    }
+   ],
+   "model": "Describe the problem, your idea, how you got approval and support, what you changed, and a measured result such as hours of downtime saved, cost, or fewer call-outs. Numbers make this answer strong.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-8",
+   "category": "behavioural",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "Tell me about a time you had to explain something technical to a non-technical person.",
+   "keyPoints": [
+    {
+     "label": "Who and what",
+     "any": [
+      "operator",
+      "manager",
+      "client",
+      "customer",
+      "explain"
+     ]
+    },
+    {
+     "label": "Simple language / analogy / visuals",
+     "any": [
+      "simple",
+      "analogy",
+      "example",
+      "drawing",
+      "plain"
+     ]
+    },
+    {
+     "label": "Checked understanding",
+     "any": [
+      "check",
+      "understood",
+      "question",
+      "confirm"
+     ]
+    },
+    {
+     "label": "Result",
+     "any": [
+      "result",
+      "outcome",
+      "agreed",
+      "decision"
+     ]
+    }
+   ],
+   "model": "Say who it was and what needed explaining. Show how you used plain language, an everyday comparison or a sketch, and checked they understood. End with what decision or result followed.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-9",
+   "category": "behavioural",
+   "difficulty": "hard",
+   "skills": [],
+   "text": "Tell me about a time you led others or took charge of a situation.",
+   "keyPoints": [
+    {
+     "label": "Situation",
+     "any": [
+      "situation",
+      "when",
+      "job"
+     ]
+    },
+    {
+     "label": "What you did to lead: plan, delegate, motivate",
+     "any": [
+      "plan",
+      "delegat",
+      "organis",
+      "motivat",
+      "led",
+      "took charge"
+     ]
+    },
+    {
+     "label": "Handled difficulties",
+     "any": [
+      "difficult",
+      "problem",
+      "challenge"
+     ]
+    },
+    {
+     "label": "Result",
+     "any": [
+      "result",
+      "outcome",
+      "finished",
+      "safe"
+     ]
+    }
+   ],
+   "model": "Describe the situation, how you took charge (planning, giving clear roles, keeping people safe and informed), how you handled any difficulty, and the result. Leadership is about the team succeeding, not giving orders.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-10",
+   "category": "behavioural",
+   "difficulty": "easy",
+   "skills": [],
+   "text": "Describe a time you went beyond what was expected of you.",
+   "keyPoints": [
+    {
+     "label": "Situation",
+     "any": [
+      "situation",
+      "when"
+     ]
+    },
+    {
+     "label": "What extra you did",
+     "any": [
+      "extra",
+      "beyond",
+      "stayed",
+      "volunteer",
+      "took on"
+     ]
+    },
+    {
+     "label": "Result and impact",
+     "any": [
+      "result",
+      "impact",
+      "thanked",
+      "helped"
+     ]
+    }
+   ],
+   "model": "Give a specific example where you did more than your role required, why you did it, and the impact it had for the team or customer.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-11",
+   "category": "behavioural",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "Tell me about a time you received criticism. How did you respond?",
+   "keyPoints": [
+    {
+     "label": "Listened without getting defensive",
+     "any": [
+      "listen",
+      "accepted",
+      "not defensive",
+      "calm"
+     ]
+    },
+    {
+     "label": "Asked questions / understood",
+     "any": [
+      "asked",
+      "understand",
+      "clarif"
+     ]
+    },
+    {
+     "label": "Acted on it and improved",
+     "any": [
+      "improved",
+      "changed",
+      "acted",
+      "better"
+     ]
+    }
+   ],
+   "model": "Show you listened without getting defensive, asked questions to understand, and acted on the feedback. Give the improvement that followed.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "b-12",
+   "category": "behavioural",
+   "difficulty": "hard",
+   "skills": [],
+   "text": "Tell me about a time you worked under pressure to restore a breakdown.",
+   "keyPoints": [
+    {
+     "label": "Situation and pressure (production stopped)",
+     "any": [
+      "breakdown",
+      "pressure",
+      "production",
+      "stopped",
+      "downtime"
+     ]
+    },
+    {
+     "label": "Stayed safe despite pressure",
+     "any": [
+      "safe",
+      "isolat",
+      "permit",
+      "did not rush"
+     ]
+    },
+    {
+     "label": "Method and actions",
+     "any": [
+      "measure",
+      "found",
+      "replaced",
+      "fixed",
+      "method"
+     ]
+    },
+    {
+     "label": "Result and follow-up",
+     "any": [
+      "result",
+      "restored",
+      "root cause",
+      "report",
+      "time"
+     ]
+    }
+   ],
+   "model": "Describe the breakdown and the pressure, then show you still worked safely (permit, isolation) while working quickly and methodically. End with the restored time and any follow-up to prevent it happening again.",
+   "followUp": "What exactly did you do yourself, and what was the result?"
+  },
+  {
+   "id": "sit-1",
+   "category": "situational",
+   "difficulty": "easy",
+   "skills": [
+    "maintenance"
+   ],
+   "text": "You arrive for a breakdown and the operator is angry because production has stopped. How do you handle it?",
+   "keyPoints": [
+    {
+     "label": "Stay calm and listen",
+     "any": [
+      "calm",
+      "listen",
+      "understand"
+     ]
+    },
+    {
+     "label": "Gather information from them",
+     "any": [
+      "information",
+      "what happened",
+      "symptom",
+      "ask"
+     ]
+    },
+    {
+     "label": "Keep them updated with realistic times",
+     "any": [
+      "update",
+      "inform",
+      "realistic",
+      "time"
+     ]
+    },
+    {
+     "label": "Work safely despite pressure",
+     "any": [
+      "safe",
+      "isolat",
+      "permit"
+     ]
+    }
+   ],
+   "model": "Stay calm and acknowledge their frustration. Use them as a source of information: what happened, when, any alarms. Explain what you're going to do, keep them updated with honest time estimates, and don't let the pressure make you skip safety steps. Afterwards, explain what failed and what will stop it recurring."
+  },
+  {
+   "id": "sit-2",
+   "category": "situational",
+   "difficulty": "medium",
+   "skills": [
+    "safety"
+   ],
+   "text": "You are given a task you have never done and you are not sure how to do it safely. What do you do?",
+   "keyPoints": [
+    {
+     "label": "Do not guess or carry on unsure",
+     "any": [
+      "not guess",
+      "don't guess",
+      "stop",
+      "not start"
+     ]
+    },
+    {
+     "label": "Ask the supervisor or an experienced colleague",
+     "any": [
+      "ask",
+      "supervisor",
+      "colleague",
+      "experienced",
+      "help"
+     ]
+    },
+    {
+     "label": "Read procedures, manuals, risk assessment",
+     "any": [
+      "procedure",
+      "manual",
+      "risk assessment",
+      "instructions"
+     ]
+    },
+    {
+     "label": "Be honest about your experience",
+     "any": [
+      "honest",
+      "admit",
+      "experience",
+      "training"
+     ]
+    }
+   ],
+   "model": "I would be honest that I haven't done it before and not start until I understood it. I would read the procedure and manual and the risk assessment, and ask my supervisor or an experienced colleague to explain or supervise the first time. That way the job is done safely and I learn it properly."
+  },
+  {
+   "id": "sit-3",
+   "category": "situational",
+   "difficulty": "medium",
+   "skills": [
+    "maintenance"
+   ],
+   "text": "Near the end of your shift a machine fails, and the next shift is short of people. What do you do?",
+   "keyPoints": [
+    {
+     "label": "Make the machine and area safe",
+     "any": [
+      "safe",
+      "isolat",
+      "secure"
+     ]
+    },
+    {
+     "label": "Communicate with supervisor about priority and overtime",
+     "any": [
+      "supervisor",
+      "communicat",
+      "overtime",
+      "inform"
+     ]
+    },
+    {
+     "label": "Clear handover: what was found and done, what remains",
+     "any": [
+      "handover",
+      "hand over",
+      "log",
+      "notes",
+      "what was done"
+     ]
+    },
+    {
+     "label": "Respect fatigue limits",
+     "any": [
+      "fatigue",
+      "tired",
+      "hours",
+      "limit"
+     ]
+    }
+   ],
+   "model": "I would make the machine and area safe first, then speak to my supervisor about how critical it is. If it needs fixing now and I'm fit to stay, I'd offer to stay within the site's working hours limits. Either way I'd do a clear handover: what failed, what I checked and found, what parts are needed, and the isolation status."
+  },
+  {
+   "id": "sit-4",
+   "category": "situational",
+   "difficulty": "hard",
+   "skills": [
+    "safety"
+   ],
+   "text": "You notice a contractor working on a live panel without a permit. What do you do?",
+   "keyPoints": [
+    {
+     "label": "Stop the work safely (if it is safe to intervene)",
+     "any": [
+      "stop",
+      "intervene",
+      "halt"
+     ]
+    },
+    {
+     "label": "Speak to them respectfully",
+     "any": [
+      "speak",
+      "respect",
+      "explain",
+      "ask"
+     ]
+    },
+    {
+     "label": "Report to the permit authority / supervisor",
+     "any": [
+      "report",
+      "supervisor",
+      "permit",
+      "authority",
+      "safety officer"
+     ]
+    },
+    {
+     "label": "Do not ignore it",
+     "any": [
+      "not ignore",
+      "responsib",
+      "everyone"
+     ]
+    }
+   ],
+   "model": "I would stop the work as soon as it was safe to do so without startling them, speak to them respectfully and ask about the permit. I would report it to my supervisor and the person in charge of permits, and make sure the work only continues under a proper permit and isolation. Ignoring it would make me part of the problem if someone got hurt."
+  },
+  {
+   "id": "sit-5",
+   "category": "situational",
+   "difficulty": "easy",
+   "skills": [
+    "safety"
+   ],
+   "text": "A customer asks you to bypass an alarm or interlock so the machine can keep running. What do you say?",
+   "keyPoints": [
+    {
+     "label": "Do not bypass without authorisation",
+     "any": [
+      "not",
+      "no",
+      "won't",
+      "refuse",
+      "decline"
+     ]
+    },
+    {
+     "label": "Explain why the interlock is there",
+     "any": [
+      "explain",
+      "protect",
+      "reason",
+      "risk"
+     ]
+    },
+    {
+     "label": "Follow the formal override/bypass procedure with approval and risk assessment",
+     "any": [
+      "procedure",
+      "authoris",
+      "approval",
+      "override",
+      "risk assessment",
+      "management"
+     ]
+    },
+    {
+     "label": "Find and fix the root cause",
+     "any": [
+      "root cause",
+      "fault",
+      "fix",
+      "why it trips"
+     ]
+    }
+   ],
+   "model": "I would explain that I can't bypass a safety interlock or alarm on my own, because it protects people or the equipment. If a temporary override is genuinely needed, it must go through the site's formal override procedure with approval, a risk assessment, extra controls and a time limit. The better answer is to find out why it is tripping and fix that."
+  },
+  {
+   "id": "sit-6",
+   "category": "situational",
+   "difficulty": "medium",
+   "skills": [
+    "project"
+   ],
+   "text": "You have been told to finish a panel by Friday but parts will arrive late. What do you do?",
+   "keyPoints": [
+    {
+     "label": "Tell the supervisor/client as early as possible",
+     "any": [
+      "inform",
+      "tell",
+      "early",
+      "supervisor",
+      "client"
+     ]
+    },
+    {
+     "label": "Look for alternatives: other suppliers, equivalent parts (approved)",
+     "any": [
+      "alternative",
+      "supplier",
+      "equivalent",
+      "substitute",
+      "approved"
+     ]
+    },
+    {
+     "label": "Re-plan: do everything else first",
+     "any": [
+      "re-plan",
+      "plan",
+      "other work",
+      "meanwhile",
+      "sequence"
+     ]
+    },
+    {
+     "label": "Agree a new date",
+     "any": [
+      "new date",
+      "agree",
+      "deadline"
+     ]
+    }
+   ],
+   "model": "I would tell my supervisor straight away rather than on Friday. Meanwhile I'd look for alternatives, such as another supplier or an approved equivalent part, and re-plan so all the other work is finished, leaving only the late parts to fit. Then we can agree a realistic date with the client."
+  },
+  {
+   "id": "sit-7",
+   "category": "situational",
+   "difficulty": "hard",
+   "skills": [
+    "safety"
+   ],
+   "text": "You start a new job and find that the site's practices are less safe than at your last employer. What do you do?",
+   "keyPoints": [
+    {
+     "label": "Follow safe practice yourself",
+     "any": [
+      "follow",
+      "myself",
+      "safe practice",
+      "won't lower"
+     ]
+    },
+    {
+     "label": "Raise it constructively with supervisor/safety",
+     "any": [
+      "raise",
+      "supervisor",
+      "safety officer",
+      "suggest",
+      "report"
+     ]
+    },
+    {
+     "label": "Understand the reasons first",
+     "any": [
+      "understand",
+      "why",
+      "learn",
+      "listen"
+     ]
+    },
+    {
+     "label": "Use proper channels (safety committee, near-miss reporting)",
+     "any": [
+      "near miss",
+      "committee",
+      "channel",
+      "report"
+     ]
+    }
+   ],
+   "model": "I would keep working safely myself and not lower my standards. I would first try to understand why things are done that way, then raise it constructively with my supervisor or the safety representative, suggesting improvements from my experience, and use the near-miss or safety suggestion system. New people often see risks others have stopped noticing."
+  },
+  {
+   "id": "sit-8",
+   "category": "situational",
+   "difficulty": "easy",
+   "skills": [
+    "maintenance"
+   ],
+   "text": "You finish a repair but the operator says the machine \"doesn't feel right\". What do you do?",
+   "keyPoints": [
+    {
+     "label": "Take it seriously and listen",
+     "any": [
+      "listen",
+      "serious",
+      "ask"
+     ]
+    },
+    {
+     "label": "Observe and test together",
+     "any": [
+      "observe",
+      "test",
+      "run",
+      "check",
+      "together"
+     ]
+    },
+    {
+     "label": "Investigate before leaving",
+     "any": [
+      "investigate",
+      "check",
+      "before leaving",
+      "measure"
+     ]
+    },
+    {
+     "label": "Record and follow up",
+     "any": [
+      "record",
+      "follow up",
+      "report"
+     ]
+    }
+   ],
+   "model": "Take it seriously: operators know their machines. Ask exactly what is different, watch it run together, and check readings such as current, noise and temperature. If something is wrong, investigate before leaving. Record what was found and agree a follow-up if needed."
+  },
+  {
+   "id": "m-1",
+   "category": "motivation",
+   "difficulty": "easy",
+   "skills": [],
+   "text": "Tell me about yourself.",
+   "keyPoints": [
+    {
+     "label": "Current role / training",
+     "any": [
+      "currently",
+      "apprentice",
+      "work",
+      "job",
+      "role",
+      "trained",
+      "qualified",
+      "studying",
+      "site",
+      "plant"
+     ]
+    },
+    {
+     "label": "Relevant experience and skills",
+     "any": [
+      "experience",
+      "skills",
+      "worked on",
+      "plc",
+      "motor",
+      "maintenance",
+      "checked",
+      "tested",
+      "installed",
+      "fault",
+      "repaired"
+     ]
+    },
+    {
+     "label": "Why this role fits / what you want next",
+     "any": [
+      "this role",
+      "looking for",
+      "want to",
+      "interested",
+      "next"
+     ]
+    }
+   ],
+   "model": "Give a 1–2 minute summary, not your life story: where you are now (role or training), two or three relevant experiences or skills that match the advert, and why you want this role. End by linking yourself to the job."
+  },
+  {
+   "id": "m-2",
+   "category": "motivation",
+   "difficulty": "easy",
+   "skills": [],
+   "text": "Why do you want to work for us?",
+   "keyPoints": [
+    {
+     "label": "Researched the company (products, values, sites)",
+     "any": [
+      "research",
+      "company",
+      "products",
+      "values",
+      "reputation",
+      "industry"
+     ]
+    },
+    {
+     "label": "Link to your goals / development",
+     "any": [
+      "develop",
+      "grow",
+      "learn",
+      "career",
+      "goal"
+     ]
+    },
+    {
+     "label": "What you can offer them",
+     "any": [
+      "offer",
+      "contribute",
+      "bring",
+      "skills"
+     ]
+    }
+   ],
+   "model": "Show you have researched the company: what it makes, where it operates, its values or safety record. Link that to your goals, such as working with modern automation or developing towards a qualification, and say what you will bring to the team."
+  },
+  {
+   "id": "m-3",
+   "category": "motivation",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "What are your strengths and weaknesses?",
+   "keyPoints": [
+    {
+     "label": "Strength relevant to the job with an example",
+     "any": [
+      "strength",
+      "example",
+      "good at"
+     ]
+    },
+    {
+     "label": "Genuine weakness, not a disguised strength",
+     "any": [
+      "weakness",
+      "improve",
+      "working on"
+     ]
+    },
+    {
+     "label": "What you are doing to improve",
+     "any": [
+      "improv",
+      "course",
+      "practice",
+      "working on",
+      "learning"
+     ]
+    }
+   ],
+   "model": "Pick a strength that matters for the role and give a short example. For a weakness, choose something real but not critical to the job, and explain what you are doing about it, for example \"I was less confident with drives, so I've been doing a course and practising on our test rig.\""
+  },
+  {
+   "id": "m-4",
+   "category": "motivation",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "Where do you see yourself in five years?",
+   "keyPoints": [
+    {
+     "label": "Realistic growth in this field",
+     "any": [
+      "grow",
+      "develop",
+      "career",
+      "field"
+     ]
+    },
+    {
+     "label": "Qualifications or skills you plan to gain",
+     "any": [
+      "qualification",
+      "certificate",
+      "trade test",
+      "degree",
+      "skills",
+      "learn"
+     ]
+    },
+    {
+     "label": "Commitment to the company / role",
+     "any": [
+      "here",
+      "company",
+      "team",
+      "contribute"
+     ]
+    }
+   ],
+   "model": "Show ambition that fits the company: becoming fully qualified, taking on more complex systems, leading jobs or a small team. Mention the qualifications or skills you plan to gain, and that you would like to grow with them."
+  },
+  {
+   "id": "m-5",
+   "category": "motivation",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "Why are you leaving your current job (or why did you choose this trade)?",
+   "keyPoints": [
+    {
+     "label": "Positive reason: growth, new challenge",
+     "any": [
+      "growth",
+      "challenge",
+      "learn",
+      "opportunity",
+      "develop"
+     ]
+    },
+    {
+     "label": "No criticism of the current employer",
+     "any": [
+      "respect",
+      "good experience",
+      "learned a lot",
+      "grateful"
+     ]
+    },
+    {
+     "label": "Link to this role",
+     "any": [
+      "this role",
+      "here",
+      "why this"
+     ]
+    }
+   ],
+   "model": "Keep it positive and forward-looking: you want new challenges, more responsibility or experience with technology this role offers. Never criticise your current employer. Link the answer to what attracts you to this job."
+  },
+  {
+   "id": "m-6",
+   "category": "motivation",
+   "difficulty": "hard",
+   "skills": [],
+   "text": "What salary are you expecting?",
+   "keyPoints": [
+    {
+     "label": "Researched market range",
+     "any": [
+      "research",
+      "market",
+      "range",
+      "industry"
+     ]
+    },
+    {
+     "label": "Give a range or flexible answer",
+     "any": [
+      "range",
+      "between",
+      "flexible",
+      "negotiable",
+      "package"
+     ]
+    },
+    {
+     "label": "Consider the whole package",
+     "any": [
+      "benefits",
+      "package",
+      "training",
+      "medical",
+      "pension",
+      "overtime"
+     ]
+    }
+   ],
+   "model": "Research typical pay for the role and area first. Give a sensible range rather than one number, say you are open to discussion, and consider the whole package: overtime, training, medical aid, pension and transport. If unsure, you can ask what range they have budgeted."
+  },
+  {
+   "id": "m-7",
+   "category": "motivation",
+   "difficulty": "easy",
+   "skills": [],
+   "text": "Why should we hire you?",
+   "keyPoints": [
+    {
+     "label": "Match your skills to the job requirements",
+     "any": [
+      "skills",
+      "requirement",
+      "experience",
+      "match"
+     ]
+    },
+    {
+     "label": "Evidence / example",
+     "any": [
+      "example",
+      "evidence",
+      "did",
+      "achieved"
+     ]
+    },
+    {
+     "label": "Attitude: safety, reliability, willingness to learn",
+     "any": [
+      "safety",
+      "reliable",
+      "learn",
+      "attitude",
+      "hard working",
+      "team"
+     ]
+    }
+   ],
+   "model": "Summarise how you match the key requirements in the advert, with one or two pieces of evidence. Add the attitude they want: safety-minded, reliable, keen to learn, a good team member. Keep it confident but not arrogant."
+  },
+  {
+   "id": "m-8",
+   "category": "motivation",
+   "difficulty": "medium",
+   "skills": [],
+   "text": "What do you know about this role and what it involves day to day?",
+   "keyPoints": [
+    {
+     "label": "Main duties from the advert",
+     "any": [
+      "duties",
+      "responsib",
+      "maintain",
+      "install",
+      "program",
+      "fault"
+     ]
+    },
+    {
+     "label": "Equipment / systems mentioned",
+     "any": [
+      "plc",
+      "drive",
+      "motor",
+      "instrument",
+      "system",
+      "equipment"
+     ]
+    },
+    {
+     "label": "Working conditions: shifts, call-out, site",
+     "any": [
+      "shift",
+      "standby",
+      "call-out",
+      "overtime",
+      "site",
+      "travel"
+     ]
+    }
+   ],
+   "model": "Show you have read the advert closely: describe the main duties, the types of equipment and systems mentioned, and the working pattern such as shifts, standby or travel. You can then ask what a typical day looks like, which shows interest."
+  },
+  {
+   "id": "m-9",
+   "category": "motivation",
+   "difficulty": "hard",
+   "skills": [],
+   "text": "Describe your ideal manager or working environment.",
+   "keyPoints": [
+    {
+     "label": "Values like clear communication, support, feedback",
+     "any": [
+      "communicat",
+      "feedback",
+      "support",
+      "clear"
+     ]
+    },
+    {
+     "label": "Safety culture",
+     "any": [
+      "safety",
+      "safe"
+     ]
+    },
+    {
+     "label": "Flexible and fits the company",
+     "any": [
+      "adapt",
+      "flexible",
+      "fit",
+      "different"
+     ]
+    }
+   ],
+   "model": "Describe things most good workplaces have: clear communication, a strong safety culture, feedback and support for learning. Show you can adapt to different styles. Avoid describing something that clashes with what you know about the company."
+  },
+  {
+   "id": "c-1",
+   "category": "closing",
+   "difficulty": "easy",
+   "skills": [],
+   "text": "Do you have any questions for us?",
+   "keyPoints": [
+    {
+     "label": "Ask about the role, team or training",
+     "any": [
+      "role",
+      "team",
+      "training",
+      "development",
+      "typical day",
+      "equipment"
+     ]
+    },
+    {
+     "label": "Ask about next steps",
+     "any": [
+      "next step",
+      "when",
+      "process",
+      "hear"
+     ]
+    }
+   ],
+   "model": "Always have two or three questions ready, for example: What does a typical day look like? What equipment and systems would I work with most? What training and development do you offer? What are the next steps? Avoid asking about pay first, unless they raise it."
+  }
+ ]
+}

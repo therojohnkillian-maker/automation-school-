@@ -1,0 +1,19 @@
+Riverside Minerals (Pty) Ltd
+Job title: Instrumentation and Automation Technician
+
+Riverside Minerals is looking for an Instrumentation Technician to join our processing plant team.
+
+Responsibilities
+• Maintain and calibrate pressure, flow and level transmitters (4-20 mA, HART)
+• Fault finding on Siemens S7-1500 PLCs and TIA Portal, and Profinet networks
+• Install and commission VSDs (Sinamics) and motor control centres
+• Carry out preventive maintenance and record work in SAP PM
+• Comply with permit to work, lockout and risk assessment procedures
+
+Requirements
+- Trade test in Instrumentation or Electrical
+- Minimum 3 years experience in a mining environment
+- Knowledge of hazardous areas (Ex i) an advantage
+- Valid driver's licence (Code B)
+- Willing to work shifts and standby
+- Good communication skills and a team player

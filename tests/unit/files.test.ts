@@ -170,3 +170,20 @@ describe('progress import', () => {
     expect(() => parseBackup(progress)).toThrow(/Import progress/);
   });
 });
+
+describe('interview practice privacy', () => {
+  it('interviews are in the device backup but never in a progress file; the AI key is never in a backup and survives a restore', async () => {
+    const p = await createProfile({ name: 'Learner', role: 'technician' });
+    await db.interviews.add({ ...(await baseFields(p.id)), kind: 'interview', postText: 'My job advert' });
+    await db.settings.put({ key: 'ai.key', value: 'sk-ant-secret' });
+    await db.settings.put({ key: 'ai.enabled', value: true });
+    const progress = JSON.stringify(await buildProgress(p.id));
+    expect(progress).not.toContain('My job advert');
+    const backup = JSON.stringify(await buildBackup());
+    expect(backup).toContain('My job advert');
+    expect(backup).not.toContain('sk-ant-secret');
+    await restoreBackup(backup);
+    expect((await db.settings.get('ai.key'))?.value).toBe('sk-ant-secret');
+    expect(await db.interviews.count()).toBe(1);
+  });
+});

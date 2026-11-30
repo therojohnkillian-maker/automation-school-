@@ -37,8 +37,19 @@ export default defineConfig({
       workbox: {
         // Precache everything the app needs so every core feature works offline.
         globPatterns: ['**/*.{js,css,html,json,svg,png,woff2}'],
+        // The OCR engine (about 7 MB) is not precached: it is cached the first time a photo is read,
+        // or when the learner taps "Get photo reading ready for offline".
+        globIgnores: ['ocr/**'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/ocr/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'ocr-engine', expiration: { maxEntries: 10 } },
+          },
+        ],
       },
     }),
   ],

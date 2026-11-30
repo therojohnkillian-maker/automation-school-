@@ -5,6 +5,7 @@ import {
   APPEND_ONLY_TABLES,
   EDITABLE_TABLES,
   RECORD_TABLES,
+  PRIVATE_TABLES,
   type Profile,
   type BaseRecord,
   type RecordTableName,
@@ -83,7 +84,8 @@ type Rec = BaseRecord & Record<string, unknown>;
 const tableOf = (name: RecordTableName) => db.table<Rec, string>(name);
 
 /** Settings that belong to this browser only and must not travel. */
-const LOCAL_ONLY_SETTINGS = new Set(['deviceId']);
+/** Settings that stay on this device: never in a backup, and kept when a backup is restored. */
+const LOCAL_ONLY_SETTINGS = new Set(['deviceId', 'ai.key', 'ai.enabled', 'ai.model']);
 
 export async function buildBackup(): Promise<BackupFile> {
   const data: Record<string, unknown[]> = {};
@@ -105,7 +107,7 @@ export async function buildProgress(profileId: string): Promise<ProgressFile> {
   if (!profile || profile.deleted) throw new Error('Profile not found.');
   const data: Record<string, unknown[]> = {};
   for (const t of RECORD_TABLES) {
-    data[t] = await tableOf(t).where('profileId').equals(profileId).toArray();
+    data[t] = PRIVATE_TABLES.includes(t) ? [] : await tableOf(t).where('profileId').equals(profileId).toArray();
   }
   return {
     format: PROGRESS_FORMAT,
@@ -185,8 +187,10 @@ export async function restoreBackup(text: string): Promise<{ profiles: number; r
       await tableOf(t).bulkAdd(rows);
       records += rows.length;
     }
+    const keep = (await db.settings.toArray()).filter((r) => LOCAL_ONLY_SETTINGS.has(r.key));
     await db.settings.clear();
-    await db.settings.bulkPut(file.data.settings as SettingRow[]);
+    await db.settings.bulkPut((file.data.settings as SettingRow[]).filter((r) => !LOCAL_ONLY_SETTINGS.has(r.key)));
+    await db.settings.bulkPut(keep);
     await db.settings.put({ key: 'deviceId', value: deviceId });
   });
   return { profiles: file.data.profiles.length, records };

@@ -5,6 +5,7 @@ import { APP_VERSION, backupFileName, buildBackup, buildProgress, parseBackup, p
 import { formatBytes, getLastBackupAt, getStorageStatus, markBackupDone, requestPersistence, type StorageStatus } from '../../data/storage';
 import { Card, Modal, Notice, StatusChip, downloadText, useAction } from '../../components/ui';
 import { SafetyNotice } from './SafetyNotice';
+import { AiSettingsCard } from '../interview/AiSettingsCard';
 
 export function Settings({ onRestored }: { onRestored: () => void }) {
   const profile = useSession((s) => s.profile)!;
@@ -88,6 +89,8 @@ export function Settings({ onRestored }: { onRestored: () => void }) {
           </button>
         </Card>
       )}
+
+      {isTrainer && <AiSettingsCard />}
 
       <Card title="Offline use">
         <p>

@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { InterviewHome } from '../features/interview/InterviewHome';
+import { NewInterview } from '../features/interview/NewInterview';
+import { InterviewSessionPage } from '../features/interview/Session';
 import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import type { Profile } from '../data/db';
 import { listProfiles } from '../data/profiles';
@@ -61,6 +64,9 @@ export function App() {
           <Route path="/placement/:moduleId" element={<Placement />} />
           <Route path="/templates" element={<TemplateList />} />
           <Route path="/templates/:templateId" element={<TemplatePage />} />
+          <Route path="/interview" element={<InterviewHome />} />
+          <Route path="/interview/new" element={<NewInterview />} />
+          <Route path="/interview/:id" element={<InterviewSessionPage />} />
           {profile.role === 'trainer' && <Route path="/trainer" element={<Trainer />} />}
           <Route
             path="/settings"
@@ -93,6 +99,7 @@ function Shell({ profile, onSwitch, children }: { profile: Profile; onSwitch: ()
     { to: '/', label: 'Home', icon: '⌂' },
     { to: '/learn', label: 'Learn', icon: '▤' },
     { to: '/templates', label: 'Templates', icon: '◫' },
+    { to: '/interview', label: 'Interview', icon: '◎' },
     ...(profile.role === 'trainer' ? [{ to: '/trainer', label: 'Trainer', icon: '☑' }] : []),
     { to: '/settings', label: 'Settings', icon: '⚙' },
   ];
