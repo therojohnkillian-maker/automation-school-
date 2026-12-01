@@ -298,3 +298,5 @@ fieldset.plain { border: 0; padding: 0; margin: 0 0 1rem; }
 .your-answer { margin: 0.4rem 0; padding: 0.5rem 0.8rem; border-left: 4px solid var(--brand); background: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; }
 input[type="range"] { width: 100%; min-height: var(--tap); padding: 0; border: 0; }
 select, input, textarea { max-width: 100%; }
+/* Room below the page on phones so the last buttons are never under the bottom bar. */
+@media (max-width: 899px) { main { padding-bottom: 96px; } }

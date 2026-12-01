@@ -100,3 +100,19 @@ describe('answer feedback', () => {
     expect(s.notes.join(' ')).toMatch(/STAR/);
   });
 });
+
+describe('follow-up questions fit the question', () => {
+  it('a technical "what would you check" question gets a "what else" probe that names only what was covered', async () => {
+    const { followUpFor } = await import('../../src/engines/interview/score');
+    const q = bank.questions.find((x) => x.id === 't-mec-1')!;
+    const s = scoreAnswer(q, 'Air leakage');
+    const f = followUpFor(q, s);
+    expect(f).toMatch(/air supply pressure and leaks/i);
+    expect(f).toMatch(/What else would you check/);
+    expect(f).not.toMatch(/example/i);
+    expect(f).not.toMatch(/solenoid/i); // never gives away a missed point
+    expect(followUpFor(q, scoreAnswer(q, 'Not sure'))).toMatch(/step by step/);
+    const b = bank.questions.find((x) => x.id === 'b-1')!;
+    expect(followUpFor(b, scoreAnswer(b, 'We did it.'))).toMatch(/what exactly did you do/i);
+  });
+});

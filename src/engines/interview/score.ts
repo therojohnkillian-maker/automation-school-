@@ -70,3 +70,20 @@ export function overall(scores: (AnswerScore | null)[]): number {
   const s = scores.filter((x): x is AnswerScore => !!x);
   return s.length ? Math.round(s.reduce((a, b) => a + b.score, 0) / s.length) : 0;
 }
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/**
+ * The interviewer's follow-up to a short or weak answer, fitted to the kind of question:
+ * a "what else?" probe for technical and practical questions, a "what did you do?" probe for examples.
+ * It names what the answer already covered, never the points still missing.
+ */
+export function followUpFor(q: Question, s: AnswerScore): string {
+  if (q.category === 'behavioural' || q.category === 'role') return q.followUp ?? 'What exactly did you do yourself, and what was the result?';
+  if (q.category === 'technical' || q.category === 'safety' || q.category === 'situational') {
+    const verb = /\bcheck|fault|find|investigat|test/i.test(q.text) ? 'check' : 'do';
+    if (s.covered.length) return `You've mentioned ${lowerFirst(s.covered[0])}. What else would you ${verb}, and in what order?`;
+    return `Can you talk me through how you would approach that, step by step?`;
+  }
+  return q.followUp ?? 'Could you expand on that a little?';
+}

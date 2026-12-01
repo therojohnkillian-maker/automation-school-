@@ -5,7 +5,7 @@ import { Card, Notice, useAction } from '../../components/ui';
 import { Inline } from '../../components/Markup';
 import { newSeed } from '../../engines/core/rng';
 import { generate } from '../../engines/interview/generate';
-import { overall, scoreAnswer } from '../../engines/interview/score';
+import { followUpFor, overall, scoreAnswer } from '../../engines/interview/score';
 import type { AnswerScore, Category, Question } from '../../engines/interview/types';
 import { aiAssess, aiUsable, loadAi, type AiSettings } from './ai';
 import { bank, HR_NAME, HR_ROLE } from './bank';
@@ -57,7 +57,7 @@ function Interview({ s, onChange }: { s: InterviewSession; onChange: (s: Intervi
   const q = s.questions[i];
   useEffect(() => {
     started.current = Date.now();
-    bottom.current?.scrollIntoView({ block: 'end' });
+    bottom.current?.scrollIntoView({ block: 'center' });
   }, [i, pendingFollow, lastFeedback]);
 
   const submit = (skipped = false) =>
@@ -93,7 +93,7 @@ function Interview({ s, onChange }: { s: InterviewSession; onChange: (s: Intervi
           setThinking(false);
         }
       } else if (!skipped && q.category !== 'closing' && score && (score.band === 'work' || text.split(/\s+/).length < 40))
-        follow = q.followUp ?? 'Could you tell me a bit more? A specific example from your work or training would help.';
+        follow = followUpFor(q, score);
       if (follow) {
         record.followUp = follow;
         const next = { ...s, answers: [...s.answers, record] };
