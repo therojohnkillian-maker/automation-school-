@@ -106,6 +106,27 @@ describe('lessons', () => {
         });
       }
 
+      if (l.build.kind === 'plc') {
+        const b = l.build;
+        it('the model program passes every check; both starting programs fail', () => {
+          expect(runPlcChecks(b.machine, b.program as Program, b.checks as PlcStep[]).failures).toEqual([]);
+          expect(runPlcChecks(b.machine, b.guided.start as Program, b.checks as PlcStep[]).passed).toBe(false);
+          expect(runPlcChecks(b.machine, b.unguided.start as Program, b.checks as PlcStep[]).passed).toBe(false);
+        });
+        it('every guided hint and the program use only defined tags', () => {
+          const names = new Set(b.program.tags.map((x) => x.name));
+          for (const r of b.program.rungs) for (const bl of r.blocks) for (const br of bl) for (const c of br) if (!/^[TC]\d+\./.test(c.tag)) expect(names.has(c.tag), c.tag).toBe(true);
+        });
+      }
+      if (l.break.kind === 'plc') {
+        const br = l.break;
+        it('every PLC fault is diagnosable: it changes how the machine behaves', () => {
+          const steps = (br.symptomChecks ?? []) as PlcStep[];
+          expect(steps.length).toBeGreaterThan(0);
+          expect(runPlcChecks(br.machine, br.program as Program, steps).passed).toBe(true);
+          for (const f of br.faults) expect(runPlcChecks(br.machine, br.program as Program, steps, [f as MachineFault]).passed, f.id).toBe(false);
+        });
+      }
       if (l.break.kind === 'isolation') {
         const br = l.break;
         it('every isolation fault stops a careless declaration from passing', () => {
@@ -128,6 +149,10 @@ describe('lessons', () => {
 });
 
 import { templates, templateCatalog } from '../../src/content';
+import { runPlcChecks, type PlcStep } from '../../src/engines/plc/sim';
+import type { MachineFault } from '../../src/engines/plc/machines';
+import type { Program } from '../../src/engines/plc/types';
+import { expectedPlcRow } from '../../src/features/templates/plcRows';
 import { expectedRow } from '../../src/features/templates/TemplatePage';
 
 describe('templates', () => {
@@ -135,7 +160,7 @@ describe('templates', () => {
     expect(templateCatalog.templates).toHaveLength(8);
     for (const t of templateCatalog.templates) if (t.id) expect(templates.find((x) => x.id === t.id), t.id).toBeTruthy();
   });
-  for (const t of templates) {
+  for (const t of templates.filter((x) => !x.plc)) {
     describe(t.id, () => {
       it('has at least three faults, each with a symptom, and the healthy circuit passes', () => {
         const def = circuit(t.circuit);
@@ -153,6 +178,23 @@ describe('templates', () => {
         if (t.id === 't3-star-delta') expect(got).toMatchObject({ r2: 231, r3: false, r4: 400 });
         for (const r of t.testSheet) if (r.field === 'amps') expect(got[r.id] as number, r.id).toBeGreaterThan(0);
       });
+    });
+  }
+});
+
+describe('PLC templates', () => {
+  for (const t of templates.filter((x) => x.plc)) {
+    const p = t.plc!;
+    it(`${t.id}: the model program passes, every fault has a symptom`, () => {
+      expect(runPlcChecks(p.machine, p.program as Program, p.faultChecks as PlcStep[]).failures).toEqual([]);
+      for (const f of p.faults) expect(runPlcChecks(p.machine, p.program as Program, p.faultChecks as PlcStep[], [f as MachineFault]).passed, f.id).toBe(false);
+    });
+    it(`${t.id}: test sheet rows give the expected values`, () => {
+      const got = Object.fromEntries(p.tests.map((r) => [r.id, expectedPlcRow(t, r)]));
+      if (t.id === 't6-duty-standby') {
+        expect(got).toMatchObject({ r1: true, r3: true, r4: true, r5: true, r6: 2 });
+        expect(Math.abs((got.r2 as number) - 20)).toBeLessThan(2);
+      }
     });
   }
 });

@@ -1,0 +1,854 @@
+{
+  "id": "t6-duty-standby",
+  "number": 6,
+  "moduleId": "m6",
+  "version": "1.0.0",
+  "title": "Duty/standby pump station",
+  "summary": "Sump SP-3: two pumps controlled by a PLC from a level transmitter, with duty alternation, automatic changeover on a trip, and standby assist on heavy inflow.",
+  "brief": "**Client:** Riverside plant (fictional).\n**Equipment:** surface-water sump **SP-3** with pumps **P1** and **P2** (identical, DOL starters with motor protection), level transmitter **LT1** (4–20 mA, 0–100 %), a small PLC.\n\nThe client wants the two pumps to share the work equally, to keep pumping if one pump trips, and to cope with heavy rain.\n\n**Scope**\n- PLC inputs: AUTO selector, P1 and P2 healthy (motor protection auxiliary contacts, wired NC), LT1 on an analog input.\n- PLC outputs: P1 and P2 contactor coils (through interposing relays), common alarm lamp.\n- Duty pump starts above 60 % and stops below 20 %.\n- Duty alternates every cycle so run hours stay equal.\n- If the duty pump trips, the other pump takes over; alarm on any trip.\n- Standby assists above 80 % and stops below 40 %.\n- Independent high-level float alarm to the control room (hard-wired, by others).\n\n**Deliverables:** PLC program, I/O list, commissioning test sheet.",
+  "ioList": [
+    {
+      "tag": "S1 AUTO",
+      "description": "Hand-Off-Auto selector, AUTO position",
+      "type": "Digital input",
+      "range": "24 V DC",
+      "connection": "I0.0"
+    },
+    {
+      "tag": "P1 healthy",
+      "description": "P1 motor protection auxiliary, NC",
+      "type": "Digital input",
+      "range": "24 V DC",
+      "connection": "I0.1"
+    },
+    {
+      "tag": "P2 healthy",
+      "description": "P2 motor protection auxiliary, NC",
+      "type": "Digital input",
+      "range": "24 V DC",
+      "connection": "I0.2"
+    },
+    {
+      "tag": "LT1",
+      "description": "Sump level",
+      "type": "Analog input, 4–20 mA",
+      "range": "0–100 % (raw 0–27648)",
+      "connection": "IW64"
+    },
+    {
+      "tag": "P1",
+      "description": "P1 contactor via interposing relay",
+      "type": "Digital output",
+      "range": "24 V DC",
+      "connection": "Q0.0"
+    },
+    {
+      "tag": "P2",
+      "description": "P2 contactor via interposing relay",
+      "type": "Digital output",
+      "range": "24 V DC",
+      "connection": "Q0.1"
+    },
+    {
+      "tag": "H1",
+      "description": "Common alarm lamp",
+      "type": "Digital output",
+      "range": "24 V DC",
+      "connection": "Q0.2"
+    }
+  ],
+  "logic": [
+    {
+      "function": "Duty call",
+      "condition": "AUTO and level > 60 %",
+      "action": "Duty pump runs until level < 20 %"
+    },
+    {
+      "function": "Alternation",
+      "condition": "Each time the duty call ends",
+      "action": "Duty swaps P1 ↔ P2"
+    },
+    {
+      "function": "Changeover",
+      "condition": "Duty pump not healthy while called",
+      "action": "Other pump runs"
+    },
+    {
+      "function": "Assist",
+      "condition": "AUTO and level > 80 %",
+      "action": "Both pumps run until level < 40 %"
+    },
+    {
+      "function": "Alarm",
+      "condition": "Either pump not healthy, or level > 90 %",
+      "action": "H1 on"
+    },
+    {
+      "function": "Out of AUTO",
+      "condition": "AUTO off",
+      "action": "Calls reset, pumps stop"
+    }
+  ],
+  "logicNote": "The transmitter is a single point of failure: if it freezes, the PLC cannot see the sump rising. That is why the independent high-level float alarm is in the scope.",
+  "schedule": [
+    {
+      "step": "Review I/O list and functional description with the client",
+      "who": "Engineer",
+      "hours": 1
+    },
+    {
+      "step": "Write the PLC program and simulate it offline",
+      "who": "Engineer",
+      "hours": 4
+    },
+    {
+      "step": "Isolate, lock off, prove dead; wire I/O and interposing relays",
+      "who": "Technician",
+      "hours": 4
+    },
+    {
+      "step": "I/O check: every input and output from field device to PLC tag",
+      "who": "Technician + engineer",
+      "hours": 2
+    },
+    {
+      "step": "Functional test against this test sheet, including trips and heavy inflow",
+      "who": "Engineer + client",
+      "hours": 2
+    },
+    {
+      "step": "Hand over: program backup, as-built I/O list, test sheet signed",
+      "who": "Engineer",
+      "hours": 1
+    }
+  ],
+  "circuit": "",
+  "schematicIntro": "The PLC program is running. Switch AUTO on, watch the level, the duty pump and the DUTY word in rung R6. Use the trip and heavy inflow switches to test changeover and assist.",
+  "testIntro": "Do each test on the live system (press **Restart system** to start each test fresh), then record what you see.",
+  "testSheet": [],
+  "faults": [],
+  "faultChecks": [],
+  "plc": {
+    "machine": "pump-station",
+    "program": {
+      "tags": [
+        {
+          "name": "LEVEL_RAW",
+          "address": "IW64",
+          "type": "INT",
+          "comment": "LT1 sump level, raw 0–27648"
+        },
+        {
+          "name": "AUTO",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 AUTO selected"
+        },
+        {
+          "name": "P1_OK",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "P1 motor protection healthy (NC)"
+        },
+        {
+          "name": "P2_OK",
+          "address": "I0.2",
+          "type": "BOOL",
+          "comment": "P2 motor protection healthy (NC)"
+        },
+        {
+          "name": "P1",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "P1 pump contactor"
+        },
+        {
+          "name": "P2",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "P2 pump contactor"
+        },
+        {
+          "name": "ALARM",
+          "address": "Q0.2",
+          "type": "BOOL",
+          "comment": "H1 common alarm"
+        },
+        {
+          "name": "CALL",
+          "address": "M0.0",
+          "type": "BOOL",
+          "comment": "Duty pump called"
+        },
+        {
+          "name": "ASSIST",
+          "address": "M0.1",
+          "type": "BOOL",
+          "comment": "Standby pump called to assist"
+        },
+        {
+          "name": "LEVEL",
+          "address": "MD20",
+          "type": "REAL",
+          "comment": "Sump level %"
+        },
+        {
+          "name": "DUTY",
+          "address": "MW30",
+          "type": "INT",
+          "comment": "0 = P1 is duty, 1 = P2 is duty"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Scale the level",
+          "blocks": [],
+          "outputs": [
+            {
+              "kind": "MATH",
+              "op": "/",
+              "a": "LEVEL_RAW",
+              "b": 276.48,
+              "dst": "LEVEL"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Duty call above 60 % in AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "AUTO"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 60
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "SET",
+              "tag": "CALL"
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Duty off below 20 % or out of AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "AUTO"
+                }
+              ],
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": "<",
+                  "value": 20
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "RESET",
+              "tag": "CALL"
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "comment": "Assist above 80 % in AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "AUTO"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 80
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "SET",
+              "tag": "ASSIST"
+            }
+          ]
+        },
+        {
+          "id": "R5",
+          "comment": "Assist off below 40 % or out of AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "AUTO"
+                }
+              ],
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": "<",
+                  "value": 40
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "RESET",
+              "tag": "ASSIST"
+            }
+          ]
+        },
+        {
+          "id": "R6",
+          "comment": "Alternate the duty pump each time the duty call ends",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "N",
+                  "tag": "CALL"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "MATH",
+              "op": "-",
+              "a": 1,
+              "b": "DUTY",
+              "dst": "DUTY"
+            }
+          ]
+        },
+        {
+          "id": "R7",
+          "comment": "P1: duty, or covering for a failed P2, or assisting",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "CALL"
+                },
+                {
+                  "kind": "CMP",
+                  "tag": "DUTY",
+                  "op": "==",
+                  "value": 0
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "CALL"
+                },
+                {
+                  "kind": "NC",
+                  "tag": "P2_OK"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "ASSIST"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "P1_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "P1"
+            }
+          ]
+        },
+        {
+          "id": "R8",
+          "comment": "P2: duty, or covering for a failed P1, or assisting",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "CALL"
+                },
+                {
+                  "kind": "CMP",
+                  "tag": "DUTY",
+                  "op": "==",
+                  "value": 1
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "CALL"
+                },
+                {
+                  "kind": "NC",
+                  "tag": "P1_OK"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "ASSIST"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "P2_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "P2"
+            }
+          ]
+        },
+        {
+          "id": "R9",
+          "comment": "Common alarm: a pump tripped or level above 90 %",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "P1_OK"
+                }
+              ],
+              [
+                {
+                  "kind": "NC",
+                  "tag": "P2_OK"
+                }
+              ],
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 90
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "ALARM"
+            }
+          ]
+        }
+      ]
+    },
+    "faults": [
+      {
+        "id": "d-alt",
+        "kind": "program",
+        "rung": "R6",
+        "with": {
+          "id": "R6",
+          "comment": "Alternate the duty pump",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "N",
+                  "tag": "CALL"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "MATH",
+              "op": "-",
+              "a": "DUTY",
+              "b": 1,
+              "dst": "DUTY"
+            }
+          ]
+        },
+        "report": "The alternation maths is DUTY − 1 instead of 1 − DUTY: after the first cycle neither pump is duty, so nothing starts until the assist level."
+      },
+      {
+        "id": "d-p2ok",
+        "kind": "input-stuck",
+        "address": "I0.2",
+        "value": true,
+        "report": "The P2 healthy input I0.2 is stuck TRUE: when P2 trips, the PLC neither changes over to P1 nor raises the alarm."
+      },
+      {
+        "id": "d-p2out",
+        "kind": "output-dead",
+        "address": "Q0.1",
+        "report": "Output Q0.1 is on but P2 never runs: failed output channel, wiring or P2 starter."
+      },
+      {
+        "id": "d-lt",
+        "kind": "input-stuck",
+        "address": "IW64",
+        "value": 13824,
+        "report": "The level transmitter reads a steady 50 % whatever the real level: no pump is ever called and the sump overflows."
+      },
+      {
+        "id": "d-nochange",
+        "kind": "program",
+        "rung": "R7",
+        "with": {
+          "id": "R7",
+          "comment": "P1: duty or assisting",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "CALL"
+                },
+                {
+                  "kind": "CMP",
+                  "tag": "DUTY",
+                  "op": "==",
+                  "value": 0
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "ASSIST"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "P1_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "P1"
+            }
+          ]
+        },
+        "report": "Rung R7 is missing the changeover branch (CALL and not P2_OK): P1 does not take over when duty P2 trips."
+      }
+    ],
+    "faultChecks": [
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "AUTO"
+        }
+      },
+      {
+        "wait": 11000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "P1 should be the first duty pump above 60 %."
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": false
+        },
+        "fail": "Only one pump should run on a normal inflow."
+      },
+      {
+        "wait": 21000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The duty pump should stop below 20 %."
+      },
+      {
+        "wait": 20000
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "P2 should be duty on the second cycle (alternation)."
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "P1 should rest while P2 is duty."
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "P2TRIP"
+        }
+      },
+      {
+        "wait": 600
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "When duty P2 trips, P1 must take over."
+      },
+      {
+        "expect": {
+          "output": "Q0.2",
+          "on": true
+        },
+        "fail": "A pump trip must raise the alarm."
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "P2TRIP"
+        }
+      },
+      {
+        "wait": 600
+      },
+      {
+        "expect": {
+          "output": "Q0.2",
+          "on": false
+        },
+        "fail": "The alarm should clear when P2 is healthy again."
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "STORM"
+        }
+      },
+      {
+        "wait": 60000
+      },
+      {
+        "expect": {
+          "machine": "level",
+          "max": 88
+        },
+        "fail": "On heavy inflow the standby pump must assist above 80 %, keeping the level under control."
+      },
+      {
+        "expect": {
+          "machine": "spilled",
+          "value": false
+        },
+        "fail": "The sump overflowed."
+      }
+    ],
+    "tests": [
+      {
+        "id": "r1",
+        "text": "Switch **AUTO** on and wait about 11 s (level rises past 60 %). Is **P1** running?",
+        "setup": [
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "AUTO"
+            }
+          },
+          {
+            "wait": 11000
+          }
+        ],
+        "read": {
+          "output": "Q0.0"
+        },
+        "unit": "",
+        "tolerance": 0
+      },
+      {
+        "id": "r2",
+        "text": "Keep going until the duty pump stops (about 30 s after AUTO on). Read the sump level straight away, in %.",
+        "setup": [
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "AUTO"
+            }
+          },
+          {
+            "wait": 30500
+          }
+        ],
+        "read": {
+          "machine": "level"
+        },
+        "unit": "%",
+        "tolerance": 2
+      },
+      {
+        "id": "r3",
+        "text": "On the next fill (about 52 s from AUTO on), is **P2** running?",
+        "setup": [
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "AUTO"
+            }
+          },
+          {
+            "wait": 52000
+          }
+        ],
+        "read": {
+          "output": "Q0.1"
+        },
+        "unit": "",
+        "tolerance": 0
+      },
+      {
+        "id": "r4",
+        "text": "With P2 running as duty, switch on **P2 trip (test)**. Is **P1** running?",
+        "setup": [
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "AUTO"
+            }
+          },
+          {
+            "wait": 52000
+          },
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "P2TRIP"
+            }
+          },
+          {
+            "wait": 600
+          }
+        ],
+        "read": {
+          "output": "Q0.0"
+        },
+        "unit": "",
+        "tolerance": 0
+      },
+      {
+        "id": "r5",
+        "text": "With P2 tripped, is the **alarm** lamp lit?",
+        "setup": [
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "AUTO"
+            }
+          },
+          {
+            "wait": 52000
+          },
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "P2TRIP"
+            }
+          },
+          {
+            "wait": 600
+          }
+        ],
+        "read": {
+          "output": "Q0.2"
+        },
+        "unit": "",
+        "tolerance": 0
+      },
+      {
+        "id": "r6",
+        "text": "From a fresh start, switch **AUTO** and **Heavy inflow** on and wait about 30 s. How many pumps are running?",
+        "setup": [
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "AUTO"
+            }
+          },
+          {
+            "do": {
+              "kind": "toggle",
+              "control": "STORM"
+            }
+          },
+          {
+            "wait": 30000
+          }
+        ],
+        "read": {
+          "machine": "pumpsRunning"
+        },
+        "unit": "pumps",
+        "tolerance": 0
+      }
+    ]
+  },
+  "extraReports": [
+    "Nothing is wrong: the inflow is unusually high today."
+  ],
+  "modelAnswer": "**How each fault shows itself**\n- **Alternation maths wrong:** the first cycle is normal; on the second fill nothing starts at 60 %. DUTY reads −1 online. The pumps only start at 80 % on assist.\n- **P2 healthy stuck TRUE:** trip P2 while it is duty: nothing takes over, the alarm stays off, and the I/O table still shows I0.2 TRUE.\n- **Q0.1 dead:** Q0.1 is TRUE in the PLC but P2 does not run; the level keeps rising until assist starts P1.\n- **Transmitter frozen at 50 %:** LEVEL_RAW never changes while the real level rises; no call is ever made. Compare the PLC value with the real level (and the loop current).\n- **No changeover branch:** with P2 duty, trip it: the alarm lights but P1 does not start until 80 %.\n\n**Good practice:** test every input and output from the field device to the tag before functional testing, record forces used and remove them, and back up the final program."
+}

@@ -1,0 +1,1186 @@
+{
+  "id": "m6-l1",
+  "moduleId": "m6",
+  "version": "1.0.0",
+  "title": "PLC basics: the scan, I/O and a start/stop rung",
+  "minutes": 60,
+  "summary": "How a PLC scans, how inputs and outputs map to addresses, and why a NC STOP button is examined with a NO contact.",
+  "requires": [
+    "m3-l1"
+  ],
+  "why": {
+    "text": "Conveyor drive **CV-2** at the fictional Riverside plant is moving from a hard-wired DOL starter to a small PLC. The circuit you built in M3 (start, stop, seal-in, overload) now has to be written as a ladder rung.\n\nAlmost every machine you will meet has a PLC. Reading and writing basic ladder, and using the I/O table to fault-find, is everyday work."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "What a PLC does",
+        "text": "A PLC repeats one cycle, the **scan**, every few milliseconds:\n1. **Read inputs**: copy every input terminal into the input image (I0.0, I0.1…).\n2. **Solve the program**: work through the rungs from top to bottom, left to right.\n3. **Write outputs**: copy the output image (Q0.0…) to the output terminals.\n\nBecause outputs are written at the end, the **last rung that writes an output wins**. Writing the same coil in two rungs (a double coil) is a classic bug."
+      },
+      {
+        "title": "Addresses and tags",
+        "text": "- **I** = input, **Q** = output, **M** = internal memory bit. I0.2 is byte 0, bit 2.\n- **IW64** is a 16-bit analog input word; **MW** and **MD** are memory words.\n- A **tag** gives an address a name, like START for I0.0. Good tag names and comments make a program easy to fault-find.\n\nThe address style here is generic. Each PLC maker has its own style: check the manual for the PLC you use."
+      },
+      {
+        "title": "Contacts and coils",
+        "text": "- A **NO contact** `-| |-` is closed when its bit is TRUE.\n- A **NC contact** `-|/|-` is closed when its bit is FALSE.\n- A **coil** `-( )-` makes its bit TRUE while the rung has power, FALSE when not.\n\nContacts examine the **bit in the PLC**, not the physical button. That is the most important idea in this lesson."
+      },
+      {
+        "title": "Why STOP is wired NC, but programmed NO",
+        "text": "The STOP button is wired **normally closed**: its input is TRUE when nobody presses it. If the wire breaks, the input goes FALSE and the motor stops: it **fails safe**.\n\nSo in the program, STOP is examined with a **NO contact**: it is closed while the input is TRUE (button not pressed). A NC contact here would mean the motor can only run while STOP is pressed.\n\nThe overload contact is the same: wired NC, TRUE when healthy."
+      },
+      {
+        "title": "The start/stop rung",
+        "text": "`START` in parallel with `KM1` (the seal-in), then `STOP` and `OL_OK` in series, driving coil `KM1`.\n\nPressing START energises KM1; the KM1 contact holds the rung on after START is released. STOP or an overload breaks the rung and the motor stays off until START is pressed again: **no automatic restart**.\n\nOn a real machine, emergency stop must be hard-wired through a safety relay or safety PLC, not only in a standard PLC program."
+      },
+      {
+        "title": "Monitoring and forcing",
+        "text": "Online, the editor shows **power flow**: green contacts are closed. The I/O table shows each input and output as the PLC sees it.\n\nA **force** overrides a bit, whatever the field or program says. It is powerful for testing and fault-finding, and dangerous: Forcing on a real plant can start machinery. Only force with permission, with the area safe and everyone clear, and remove every force before you leave."
+      }
+    ]
+  },
+  "show": {
+    "kind": "plc",
+    "machine": "motor-station",
+    "program": {
+      "tags": [
+        {
+          "name": "START",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 START, NO button"
+        },
+        {
+          "name": "STOP",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "S0 STOP, NC button: TRUE when not pressed"
+        },
+        {
+          "name": "OL_OK",
+          "address": "I0.2",
+          "type": "BOOL",
+          "comment": "F2 overload NC: TRUE when healthy"
+        },
+        {
+          "name": "KM1",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "Motor contactor"
+        },
+        {
+          "name": "RUN_LAMP",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 RUN lamp"
+        },
+        {
+          "name": "FAULT_LAMP",
+          "address": "Q0.2",
+          "type": "BOOL",
+          "comment": "H2 FAULT lamp"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Start/stop with seal-in",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "START"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "KM1"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "STOP"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "OL_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "KM1"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Run lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "KM1"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "RUN_LAMP"
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Fault lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "OL_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "FAULT_LAMP"
+            }
+          ]
+        }
+      ]
+    },
+    "intro": "This program is already in the PLC and running. Use the operator buttons and watch the rungs: closed contacts turn green, and the I/O table shows the input and output bits.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Press and hold **S1 START**, then release it. KM1 pulls in and stays in: the KM1 contact in parallel is the seal-in.",
+        "when": [
+          {
+            "output": "Q0.0",
+            "on": true
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "text": "Press **S0 STOP**. Notice I0.1 goes FALSE while STOP is pressed (it is wired NC), so the NO contact opens.",
+        "when": [
+          {
+            "output": "Q0.0",
+            "on": false
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "text": "Switch on **Overload trip (test)**. I0.2 goes FALSE: the FAULT lamp lights through the NC contact.",
+        "when": [
+          {
+            "output": "Q0.2",
+            "on": true
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "text": "Switch the overload test off again. The motor does **not** restart by itself.",
+        "when": [
+          {
+            "output": "Q0.2",
+            "on": false
+          },
+          {
+            "output": "Q0.0",
+            "on": false
+          },
+          {
+            "machine": "overload",
+            "value": false
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "text": "Start the motor again with **S1 START**.",
+        "when": [
+          {
+            "output": "Q0.0",
+            "on": true
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "plc",
+    "machine": "motor-station",
+    "program": {
+      "tags": [
+        {
+          "name": "START",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 START, NO button"
+        },
+        {
+          "name": "STOP",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "S0 STOP, NC button: TRUE when not pressed"
+        },
+        {
+          "name": "OL_OK",
+          "address": "I0.2",
+          "type": "BOOL",
+          "comment": "F2 overload NC: TRUE when healthy"
+        },
+        {
+          "name": "KM1",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "Motor contactor"
+        },
+        {
+          "name": "RUN_LAMP",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 RUN lamp"
+        },
+        {
+          "name": "FAULT_LAMP",
+          "address": "Q0.2",
+          "type": "BOOL",
+          "comment": "H2 FAULT lamp"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Start/stop with seal-in",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "START"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "KM1"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "STOP"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "OL_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "KM1"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Run lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "KM1"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "RUN_LAMP"
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Fault lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "OL_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "FAULT_LAMP"
+            }
+          ]
+        }
+      ]
+    },
+    "checks": [
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The motor runs as soon as the PLC goes to RUN. It must only start when START is pressed."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "Pressing START does not run the motor (KM1, Q0.0). Remember STOP is wired NC: its input is TRUE when nobody presses it, so it needs a NO contact."
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 2000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The motor stops when START is released. KM1 needs a seal-in (hold-on) contact in parallel with START."
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "The RUN lamp H1 (Q0.1) is not lit while the motor runs."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "STOP does not stop the motor. STOP must be in series with the seal-in branch, not in parallel with it."
+      },
+      {
+        "wait": 1000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The motor restarted by itself after STOP was released."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "With START held down and STOP pressed, the motor must stay stopped: STOP has priority."
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "STOP"
+        }
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 300
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "START does not run the motor a second time."
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "OL"
+        }
+      },
+      {
+        "wait": 300
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The motor keeps running when the overload trips. OL_OK (I0.2) must be in series in the KM1 rung."
+      },
+      {
+        "expect": {
+          "output": "Q0.2",
+          "on": true
+        },
+        "fail": "The FAULT lamp H2 (Q0.2) does not light when the overload trips. Use an NC contact on OL_OK."
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "OL"
+        }
+      },
+      {
+        "wait": 500
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The motor restarted by itself when the overload was reset. A motor must never restart without START being pressed."
+      },
+      {
+        "expect": {
+          "output": "Q0.2",
+          "on": false
+        },
+        "fail": "The FAULT lamp stays lit after the overload was reset."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "START does not run the motor after the overload was reset."
+      }
+    ],
+    "guided": {
+      "intro": "Rung R1 only has START driving KM1, so the motor only runs while START is held and STOP does nothing. **Finish rung R1**: add the seal-in, STOP and the overload. Edit, then **Download to PLC and RUN** to try it, then **Check my program**.",
+      "start": {
+        "tags": [
+          {
+            "name": "START",
+            "address": "I0.0",
+            "type": "BOOL",
+            "comment": "S1 START, NO button"
+          },
+          {
+            "name": "STOP",
+            "address": "I0.1",
+            "type": "BOOL",
+            "comment": "S0 STOP, NC button: TRUE when not pressed"
+          },
+          {
+            "name": "OL_OK",
+            "address": "I0.2",
+            "type": "BOOL",
+            "comment": "F2 overload NC: TRUE when healthy"
+          },
+          {
+            "name": "KM1",
+            "address": "Q0.0",
+            "type": "BOOL",
+            "comment": "Motor contactor"
+          },
+          {
+            "name": "RUN_LAMP",
+            "address": "Q0.1",
+            "type": "BOOL",
+            "comment": "H1 RUN lamp"
+          },
+          {
+            "name": "FAULT_LAMP",
+            "address": "Q0.2",
+            "type": "BOOL",
+            "comment": "H2 FAULT lamp"
+          }
+        ],
+        "rungs": [
+          {
+            "id": "R1",
+            "comment": "Start/stop with seal-in",
+            "blocks": [
+              [
+                [
+                  {
+                    "kind": "NO",
+                    "tag": "START"
+                  }
+                ]
+              ]
+            ],
+            "outputs": [
+              {
+                "kind": "COIL",
+                "tag": "KM1"
+              }
+            ]
+          },
+          {
+            "id": "R2",
+            "comment": "Run lamp",
+            "blocks": [
+              [
+                [
+                  {
+                    "kind": "NO",
+                    "tag": "KM1"
+                  }
+                ]
+              ]
+            ],
+            "outputs": [
+              {
+                "kind": "COIL",
+                "tag": "RUN_LAMP"
+              }
+            ]
+          },
+          {
+            "id": "R3",
+            "comment": "Fault lamp",
+            "blocks": [
+              [
+                [
+                  {
+                    "kind": "NC",
+                    "tag": "OL_OK"
+                  }
+                ]
+              ]
+            ],
+            "outputs": [
+              {
+                "kind": "COIL",
+                "tag": "FAULT_LAMP"
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Click the START contact, then **+ parallel branch**, and set the new contact to NO, tag KM1. That is the seal-in.",
+        "Use **+ contact in series** to add STOP. STOP is wired NC, so its input is TRUE when not pressed: examine it with a **NO** contact.",
+        "Add OL_OK in series too, also as a NO contact."
+      ]
+    },
+    "unguided": {
+      "intro": "Write the whole program yourself from the tags: start/stop with seal-in and overload (KM1), the RUN lamp from KM1, and the FAULT lamp when the overload trips.",
+      "start": {
+        "tags": [
+          {
+            "name": "START",
+            "address": "I0.0",
+            "type": "BOOL",
+            "comment": "S1 START, NO button"
+          },
+          {
+            "name": "STOP",
+            "address": "I0.1",
+            "type": "BOOL",
+            "comment": "S0 STOP, NC button: TRUE when not pressed"
+          },
+          {
+            "name": "OL_OK",
+            "address": "I0.2",
+            "type": "BOOL",
+            "comment": "F2 overload NC: TRUE when healthy"
+          },
+          {
+            "name": "KM1",
+            "address": "Q0.0",
+            "type": "BOOL",
+            "comment": "Motor contactor"
+          },
+          {
+            "name": "RUN_LAMP",
+            "address": "Q0.1",
+            "type": "BOOL",
+            "comment": "H1 RUN lamp"
+          },
+          {
+            "name": "FAULT_LAMP",
+            "address": "Q0.2",
+            "type": "BOOL",
+            "comment": "H2 FAULT lamp"
+          }
+        ],
+        "rungs": []
+      }
+    }
+  },
+  "break": {
+    "kind": "plc",
+    "machine": "motor-station",
+    "program": {
+      "tags": [
+        {
+          "name": "START",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 START, NO button"
+        },
+        {
+          "name": "STOP",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "S0 STOP, NC button: TRUE when not pressed"
+        },
+        {
+          "name": "OL_OK",
+          "address": "I0.2",
+          "type": "BOOL",
+          "comment": "F2 overload NC: TRUE when healthy"
+        },
+        {
+          "name": "KM1",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "Motor contactor"
+        },
+        {
+          "name": "RUN_LAMP",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 RUN lamp"
+        },
+        {
+          "name": "FAULT_LAMP",
+          "address": "Q0.2",
+          "type": "BOOL",
+          "comment": "H2 FAULT lamp"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Start/stop with seal-in",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "START"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "KM1"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "STOP"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "OL_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "KM1"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Run lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "KM1"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "RUN_LAMP"
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Fault lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "OL_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "FAULT_LAMP"
+            }
+          ]
+        }
+      ]
+    },
+    "intro": "The same machine has **one hidden fault**: in the field wiring, an output, or the program. Operate it, watch the rungs and the I/O table, force bits if it helps, and decide what is wrong.",
+    "symptomChecks": [
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The motor runs as soon as the PLC goes to RUN. It must only start when START is pressed."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "Pressing START does not run the motor (KM1, Q0.0). Remember STOP is wired NC: its input is TRUE when nobody presses it, so it needs a NO contact."
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 2000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The motor stops when START is released. KM1 needs a seal-in (hold-on) contact in parallel with START."
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "The RUN lamp H1 (Q0.1) is not lit while the motor runs."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "STOP does not stop the motor. STOP must be in series with the seal-in branch, not in parallel with it."
+      },
+      {
+        "wait": 1000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The motor restarted by itself after STOP was released."
+      }
+    ],
+    "faults": [
+      {
+        "id": "p1-stopwire",
+        "kind": "input-stuck",
+        "address": "I0.1",
+        "value": false,
+        "report": "The STOP input I0.1 is always FALSE: a broken wire or open STOP contact. The motor cannot start, which is the NC wiring failing safe."
+      },
+      {
+        "id": "p1-outdead",
+        "kind": "output-dead",
+        "address": "Q0.0",
+        "report": "Output Q0.0 turns on in the PLC but KM1 never pulls in: a failed output channel or broken wire to the contactor coil."
+      },
+      {
+        "id": "p1-noseal",
+        "kind": "program",
+        "rung": "R1",
+        "with": {
+          "id": "R1",
+          "comment": "Start/stop",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "START"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "STOP"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "OL_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "KM1"
+            }
+          ]
+        },
+        "report": "Rung R1 has no seal-in contact: the motor only runs while START is held."
+      },
+      {
+        "id": "p1-ncstop",
+        "kind": "program",
+        "rung": "R1",
+        "with": {
+          "id": "R1",
+          "comment": "Start/stop with seal-in",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "START"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "KM1"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "STOP"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "OL_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "KM1"
+            }
+          ]
+        },
+        "report": "STOP is programmed with a NC contact. The button is wired NC, so the rung is only made while STOP is pressed: the motor will not start."
+      },
+      {
+        "id": "p1-olwire",
+        "kind": "input-stuck",
+        "address": "I0.2",
+        "value": false,
+        "report": "The overload input I0.2 is always FALSE although the overload is healthy: a broken wire to the F2 auxiliary contact. The FAULT lamp is lit and the motor will not start."
+      }
+    ],
+    "parMeasurements": 3,
+    "parSeconds": 420,
+    "extraReports": [
+      "Nothing is wrong: the operator is pressing the wrong button."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "What are the three parts of a PLC scan, in order?",
+        "options": [
+          "Read inputs, solve the program, write outputs",
+          "Write outputs, read inputs, solve the program",
+          "Solve the program, read inputs, write outputs",
+          "Read inputs, write outputs, solve the program"
+        ],
+        "answer": 0,
+        "explain": "Inputs are copied to the image, the rungs are solved, then outputs are written."
+      },
+      {
+        "id": "q2",
+        "text": "A STOP button is wired normally closed. Which contact examines it in the KM1 rung?",
+        "options": [
+          "A NO contact: the input is TRUE when STOP is not pressed",
+          "A NC contact, because the button is NC",
+          "Either, it makes no difference",
+          "A coil"
+        ],
+        "answer": 0,
+        "explain": "Contacts examine the bit, not the button. The bit is TRUE when not pressed, so a NO contact passes power until STOP is pressed.",
+        "critical": true
+      },
+      {
+        "id": "q3",
+        "text": "Why is the STOP button wired NC rather than NO?",
+        "options": [
+          "A broken wire then stops the machine: it fails safe",
+          "It is cheaper",
+          "NO buttons are not allowed",
+          "So the PLC can count presses"
+        ],
+        "answer": 0,
+        "explain": "With NC wiring, a broken wire looks like STOP being pressed.",
+        "critical": true
+      },
+      {
+        "id": "q4",
+        "text": "KM1 is written by a coil in rung R1 and again in rung R6. What happens?",
+        "options": [
+          "Rung R6 always decides KM1: the last write in the scan wins",
+          "Rung R1 always decides",
+          "KM1 flickers between both",
+          "The PLC adds them"
+        ],
+        "answer": 0,
+        "explain": "This is a double coil. The output image is written at the end of the scan with the last value."
+      },
+      {
+        "id": "q5",
+        "text": "What does the KM1 contact in parallel with START do?",
+        "options": [
+          "It seals in, holding the rung on after START is released",
+          "It stops the motor",
+          "It is the overload",
+          "It makes the motor reverse"
+        ],
+        "answer": 0,
+        "explain": "This is the same seal-in as in a hard-wired DOL starter."
+      },
+      {
+        "id": "q6",
+        "text": "Is a standard PLC program enough for an emergency stop?",
+        "options": [
+          "No: e-stop must use hard-wired or safety-rated devices such as a safety relay or safety PLC",
+          "Yes, if the rung is the first one",
+          "Yes, if you use a NC contact",
+          "Yes, if the PLC is new"
+        ],
+        "answer": 0,
+        "explain": "Safety functions need safety-rated components designed for the required performance level.",
+        "critical": true
+      },
+      {
+        "id": "q7",
+        "text": "You want to force output Q0.0 on to test a contactor. What must you do first?",
+        "options": [
+          "Get permission, make sure the machine and area are safe and people are clear",
+          "Nothing, forcing is only a test",
+          "Switch off the PLC",
+          "Remove the program"
+        ],
+        "answer": 0,
+        "explain": "A forced output really drives the machine."
+      },
+      {
+        "id": "q8",
+        "text": "In the I/O table, I0.0 stays FALSE while START is pressed. Where do you look?",
+        "options": [
+          "The field side: the button, its wiring, the input card and its supply",
+          "The KM1 rung",
+          "The FAULT lamp rung",
+          "The output card"
+        ],
+        "answer": 0,
+        "explain": "If the input bit never changes, the program never sees the button. The fault is before the PLC."
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench PLC while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Identifies the inputs and outputs on the bench PLC and matches them to the I/O list and tags."
+      },
+      {
+        "id": "a2",
+        "text": "Writes, downloads and tests a start/stop rung with seal-in and overload, with STOP wired NC."
+      },
+      {
+        "id": "a3",
+        "text": "Uses online monitoring and the I/O table to show the trainer what the PLC sees when each button is pressed."
+      },
+      {
+        "id": "a4",
+        "text": "Explains when forcing is acceptable, gets permission, and removes every force afterwards."
+      }
+    ]
+  }
+}

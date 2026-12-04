@@ -1,3 +1,4 @@
+import { BreakPlcStep, BuildPlcStep, ShowPlcStep } from './PlcSteps';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { lessonById, moduleById } from '../../content';
@@ -102,9 +103,10 @@ export function LessonPage() {
   const body = {
     why: <WhyStep {...props} />,
     learn: <LearnStep {...props} />,
-    show: kindShow === 'circuit' ? <ShowCircuitStep {...props} /> : <ShowIsolationStep {...props} />,
-    build: lesson.build.kind === 'circuit' ? <BuildCircuitStep {...props} /> : lesson.build.kind === 'measure' ? <BuildMeasureStep {...props} /> : <BuildIsolationStep {...props} />,
-    break: lesson.break.kind === 'circuit' ? <BreakCircuitStep {...props} /> : <BreakIsolationStep {...props} />,
+    show: kindShow === 'circuit' ? <ShowCircuitStep {...props} /> : kindShow === 'plc' ? <ShowPlcStep {...props} /> : <ShowIsolationStep {...props} />,
+    build:
+      lesson.build.kind === 'circuit' ? <BuildCircuitStep {...props} /> : lesson.build.kind === 'measure' ? <BuildMeasureStep {...props} /> : lesson.build.kind === 'plc' ? <BuildPlcStep {...props} /> : <BuildIsolationStep {...props} />,
+    break: lesson.break.kind === 'circuit' ? <BreakCircuitStep {...props} /> : lesson.break.kind === 'plc' ? <BreakPlcStep {...props} /> : <BreakIsolationStep {...props} />,
     prove: <ProveStep {...props} />,
     apply: <ApplyStep {...props} />,
   }[current];

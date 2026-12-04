@@ -15,6 +15,7 @@ import { allProgress, appPassed, recordAttempt } from '../../data/progress';
 import { useSim } from '../learn/useSim';
 import { EventLog } from '../learn/CircuitSteps';
 import { breakScore } from '../learn/scoring';
+import { PlcAnswer, PlcBreakTab, PlcRunTab, PlcTestTab } from './TemplatePlc';
 
 type Tab = 'brief' | 'run' | 'io' | 'logic' | 'schedule' | 'test' | 'break' | 'answer';
 const TABS: [Tab, string][] = [
@@ -45,12 +46,12 @@ export function TemplatePage() {
       <h1>T{t.number} · {t.title}</h1>
       <div className="tabs" role="tablist" aria-label="Template sections">
         {TABS.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{id === 'run' && t.plc ? 'Program' : label}</button>
         ))}
       </div>
       <div role="tabpanel" key={tab}>
         {tab === 'brief' && <div className="narrow-step"><Markup text={t.brief} /></div>}
-        {tab === 'run' && <RunTab t={t} />}
+        {tab === 'run' && (t.plc ? <PlcRunTab t={t} /> : <RunTab t={t} />)}
         {tab === 'io' && <Table head={['Tag', 'Description', 'Type', 'Range', 'Connection']} rows={t.ioList.map((r) => [r.tag, r.description, r.type, r.range, r.connection])} />}
         {tab === 'logic' && (
           <>
@@ -64,8 +65,8 @@ export function TemplatePage() {
             <p><strong>Total:</strong> {t.schedule.reduce((s, r) => s + r.hours, 0)} hours.</p>
           </>
         )}
-        {tab === 'test' && <TestTab t={t} profileId={profile.id} />}
-        {tab === 'break' && <BreakTab t={t} profileId={profile.id} />}
+        {tab === 'test' && (t.plc ? <PlcTestTab t={t} profileId={profile.id} /> : <TestTab t={t} profileId={profile.id} />)}
+        {tab === 'break' && (t.plc ? <PlcBreakTab t={t} profileId={profile.id} /> : <BreakTab t={t} profileId={profile.id} />)}
         {tab === 'answer' && <AnswerTab t={t} />}
       </div>
     </main>
@@ -291,12 +292,12 @@ function AnswerTab({ t }: { t: Template }) {
   }
   return (
     <div className="narrow-step">
-      <Card title="Expected test sheet">
+      {t.plc ? <PlcAnswer t={t} /> : <Card title="Expected test sheet">
         <Table head={['Test', 'Expected']} rows={t.testSheet.map((r) => {
           const e = expectedRow(t, r);
           return [r.text, typeof e === 'boolean' ? (e ? 'Yes' : 'No') : `${e} ${r.unit}`];
         })} />
-      </Card>
+      </Card>}
       <Markup text={t.modelAnswer} />
     </div>
   );

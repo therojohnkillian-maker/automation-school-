@@ -51,3 +51,8 @@ Items that must be checked before technicians train on the related content.
 | 45 | M5: drive current/torque model, overcurrent (2 × FLC) and regeneration trip thresholds | Engine | Open |
 | 46 | M5: PID tuning advice (Kp/Ti direction, D usually off on pumps) and example gains 5 Hz/bar, 2 s | M5 L3, T5 | Open |
 | 47 | M5: AI2 signal-loss threshold 2 mA | Engine | Open |
+| 48 | M6: analog raw range 0–27648 for 4–20 mA (card dependent) and scaling ÷ 276.48 | M6 L3, T6 | Open |
+| 49 | M6: generic address style (I/Q/M, IW/MW/MD) and instruction behaviour (TON/TOF/TP, CTU edge counting, last coil wins) | M6, engine | Open |
+| 50 | M6: statement that e-stop must not rely on a standard PLC program alone; start-up warning not a substitute for guarding | M6 L1, L2 | Open |
+| 51 | M6: under ~3.8 mA as broken-loop indication | M6 L3 | Open |
+| 52 | T6: duty/standby levels (60/20 %, assist 80/40 %, alarm 90 %) are example values only | T6 | Open |

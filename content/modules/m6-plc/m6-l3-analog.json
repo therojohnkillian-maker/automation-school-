@@ -1,0 +1,1157 @@
+{
+  "id": "m6-l3",
+  "moduleId": "m6",
+  "version": "1.0.0",
+  "title": "Analog inputs: scaling and tank level control",
+  "minutes": 75,
+  "summary": "Scaling a raw analog value to engineering units, SET/RESET with hysteresis, and an independent high-high trip.",
+  "requires": [
+    "m6-l2",
+    "m2-l2"
+  ],
+  "why": {
+    "text": "Header tank **TK-4** at the fictional Riverside plant is filled by pump P1. A 4–20 mA level transmitter gives the PLC a raw number; the program must turn that into % and keep the level between 30 % and 80 %, with an alarm, and a separate float that stops the pump if the transmitter fails.\n\nAnalog scaling and level control appear on almost every process plant."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "From 4–20 mA to a number",
+        "text": "The analog input card converts the transmitter current to a **raw integer**. On many PLCs, 4–20 mA becomes **0–27648** (this course uses that range). Other cards use 0–32767 or 0–4095: check the card manual.\n\nThe program must scale the raw value to engineering units before using it."
+      },
+      {
+        "title": "Scaling",
+        "text": "For a 0–100 % range on 0–27648:\n\n`LEVEL = RAW × 100 ÷ 27648 = RAW ÷ 276.48`\n\nFor any range: `value = low + (RAW ÷ 27648) × (high − low)`.\n\nUse a REAL (floating point) tag for the result so you keep the decimals. Comparing the raw value with 30 by mistake means comparing with 0.1 %."
+      },
+      {
+        "title": "SET, RESET and hysteresis",
+        "text": "**SET** (latch) makes a bit TRUE when its rung has power and leaves it TRUE. **RESET** makes it FALSE.\n\nStart below 30 %, stop above 80 %. Between the two the pump keeps doing what it was doing: this gap is **hysteresis**. Without it, the pump would start and stop many times a minute around one level and wear out.\n\nPut the RESET rung after the SET rung, so stopping wins if both are true."
+      },
+      {
+        "title": "Independent high-high protection",
+        "text": "The transmitter can fail and read a steady value. A separate **high-high float switch (LSHH)**, wired NC, stops the pump and raises the alarm whatever the transmitter says.\n\nOn a real plant, whether this needs to be a safety-rated function depends on the risk assessment. Here it is shown as good practice in a standard PLC."
+      },
+      {
+        "title": "Fault finding analog loops",
+        "text": "- Compare the raw value online with what you expect from the real level.\n- A value that never changes suggests a failed or frozen transmitter, or a wiring problem. Measure the loop current: 4 mA is empty, 20 mA is full, under about 3.8 mA usually means a broken loop.\n- Check the scaling maths and the tag type.\n- You can force an analog input to test the logic, with the plant safe."
+      }
+    ]
+  },
+  "show": {
+    "kind": "plc",
+    "machine": "tank",
+    "program": {
+      "tags": [
+        {
+          "name": "LEVEL_RAW",
+          "address": "IW64",
+          "type": "INT",
+          "comment": "LT1 level, raw 0–27648"
+        },
+        {
+          "name": "AUTO",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 AUTO selected"
+        },
+        {
+          "name": "LSHH_OK",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "High-high float NC: TRUE while level below 95 %"
+        },
+        {
+          "name": "PUMP",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "P1 fill pump"
+        },
+        {
+          "name": "ALARM",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 HIGH level alarm"
+        },
+        {
+          "name": "LEVEL",
+          "address": "MD20",
+          "type": "REAL",
+          "comment": "Level in %"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Scale the level: raw / 276.48 = %",
+          "blocks": [],
+          "outputs": [
+            {
+              "kind": "MATH",
+              "op": "/",
+              "a": "LEVEL_RAW",
+              "b": 276.48,
+              "dst": "LEVEL"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Start the pump below 30 % in AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "AUTO"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": "<",
+                  "value": 30
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "SET",
+              "tag": "PUMP"
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Stop above 80 %, out of AUTO, or high-high",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "AUTO"
+                }
+              ],
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 80
+                }
+              ],
+              [
+                {
+                  "kind": "NC",
+                  "tag": "LSHH_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "RESET",
+              "tag": "PUMP"
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "comment": "High level alarm",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 90
+                }
+              ],
+              [
+                {
+                  "kind": "NC",
+                  "tag": "LSHH_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "ALARM"
+            }
+          ]
+        }
+      ]
+    },
+    "intro": "This program is running. Watch LEVEL_RAW and the scaled LEVEL in rung R1, and the SET/RESET rungs as the tank fills and empties.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Switch **S1 AUTO** on, then click **Set 20 %**. LEVEL is below 30 so rung R2 SETs the pump.",
+        "when": [
+          {
+            "output": "Q0.0",
+            "on": true
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "text": "Watch the level rise. The pump keeps running past 30 % (it is latched) and RESETs above 80 %.",
+        "when": [
+          {
+            "output": "Q0.0",
+            "on": false
+          },
+          {
+            "machine": "level",
+            "min": 78
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "text": "Click **Set 92 %**. The HIGH alarm lights above 90 %.",
+        "when": [
+          {
+            "output": "Q0.1",
+            "on": true
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "text": "Wait for the level to fall below 90 %: the alarm clears.",
+        "when": [
+          {
+            "output": "Q0.1",
+            "on": false
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "plc",
+    "machine": "tank",
+    "program": {
+      "tags": [
+        {
+          "name": "LEVEL_RAW",
+          "address": "IW64",
+          "type": "INT",
+          "comment": "LT1 level, raw 0–27648"
+        },
+        {
+          "name": "AUTO",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 AUTO selected"
+        },
+        {
+          "name": "LSHH_OK",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "High-high float NC: TRUE while level below 95 %"
+        },
+        {
+          "name": "PUMP",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "P1 fill pump"
+        },
+        {
+          "name": "ALARM",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 HIGH level alarm"
+        },
+        {
+          "name": "LEVEL",
+          "address": "MD20",
+          "type": "REAL",
+          "comment": "Level in %"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Scale the level: raw / 276.48 = %",
+          "blocks": [],
+          "outputs": [
+            {
+              "kind": "MATH",
+              "op": "/",
+              "a": "LEVEL_RAW",
+              "b": 276.48,
+              "dst": "LEVEL"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Start the pump below 30 % in AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "AUTO"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": "<",
+                  "value": 30
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "SET",
+              "tag": "PUMP"
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Stop above 80 %, out of AUTO, or high-high",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "AUTO"
+                }
+              ],
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 80
+                }
+              ],
+              [
+                {
+                  "kind": "NC",
+                  "tag": "LSHH_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "RESET",
+              "tag": "PUMP"
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "comment": "High level alarm",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 90
+                }
+              ],
+              [
+                {
+                  "kind": "NC",
+                  "tag": "LSHH_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "ALARM"
+            }
+          ]
+        }
+      ]
+    },
+    "checks": [
+      {
+        "do": {
+          "kind": "set",
+          "control": "level",
+          "value": 20
+        }
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "AUTO"
+        }
+      },
+      {
+        "wait": 600
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "In AUTO at 20 % the pump does not start. Scale IW64 to % (÷ 276.48) and SET PUMP when LEVEL < 30."
+      },
+      {
+        "wait": 10000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The pump stopped before the tank was full. Use SET and RESET so it keeps running between 30 % and 80 %."
+      },
+      {
+        "expect": {
+          "machine": "level",
+          "min": 40,
+          "max": 50
+        },
+        "fail": "The level is not rising as expected while the pump runs."
+      },
+      {
+        "wait": 16000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The pump did not stop at 80 %. RESET PUMP when LEVEL > 80. Is the scaling right (raw ÷ 276.48)?"
+      },
+      {
+        "expect": {
+          "machine": "level",
+          "min": 76,
+          "max": 84
+        },
+        "fail": "The pump stopped at the wrong level. It should stop just above 80 %."
+      },
+      {
+        "wait": 20000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The pump restarted too early. It must stay off until the level falls below 30 %."
+      },
+      {
+        "wait": 15000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The pump did not restart when the level fell below 30 %."
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "AUTO"
+        }
+      },
+      {
+        "wait": 300
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The pump keeps running when AUTO is switched off."
+      },
+      {
+        "do": {
+          "kind": "set",
+          "control": "level",
+          "value": 92
+        }
+      },
+      {
+        "wait": 300
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "The HIGH alarm H1 (Q0.1) does not light above 90 %."
+      },
+      {
+        "do": {
+          "kind": "set",
+          "control": "level",
+          "value": 85
+        }
+      },
+      {
+        "wait": 300
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": false
+        },
+        "fail": "The HIGH alarm stays on below 90 %."
+      },
+      {
+        "do": {
+          "kind": "set",
+          "control": "level",
+          "value": 20
+        }
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "AUTO"
+        }
+      },
+      {
+        "wait": 400
+      },
+      {
+        "force": {
+          "address": "IW64",
+          "value": 5000
+        }
+      },
+      {
+        "do": {
+          "kind": "set",
+          "control": "level",
+          "value": 96
+        }
+      },
+      {
+        "wait": 400
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "With the transmitter reading low but the high-high float tripped, the pump must stop. Put NC LSHH_OK in the RESET rung."
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "The high-high float must also raise the alarm, whatever the transmitter says."
+      },
+      {
+        "force": {
+          "address": "IW64",
+          "value": null
+        }
+      }
+    ],
+    "guided": {
+      "intro": "The scaling and alarm rungs are written. **Add the pump control**: start below 30 % in AUTO, stop above 80 %, out of AUTO, or when the high-high float trips.",
+      "start": {
+        "tags": [
+          {
+            "name": "LEVEL_RAW",
+            "address": "IW64",
+            "type": "INT",
+            "comment": "LT1 level, raw 0–27648"
+          },
+          {
+            "name": "AUTO",
+            "address": "I0.0",
+            "type": "BOOL",
+            "comment": "S1 AUTO selected"
+          },
+          {
+            "name": "LSHH_OK",
+            "address": "I0.1",
+            "type": "BOOL",
+            "comment": "High-high float NC: TRUE while level below 95 %"
+          },
+          {
+            "name": "PUMP",
+            "address": "Q0.0",
+            "type": "BOOL",
+            "comment": "P1 fill pump"
+          },
+          {
+            "name": "ALARM",
+            "address": "Q0.1",
+            "type": "BOOL",
+            "comment": "H1 HIGH level alarm"
+          },
+          {
+            "name": "LEVEL",
+            "address": "MD20",
+            "type": "REAL",
+            "comment": "Level in %"
+          }
+        ],
+        "rungs": [
+          {
+            "id": "R1",
+            "comment": "Scale the level: raw / 276.48 = %",
+            "blocks": [],
+            "outputs": [
+              {
+                "kind": "MATH",
+                "op": "/",
+                "a": "LEVEL_RAW",
+                "b": 276.48,
+                "dst": "LEVEL"
+              }
+            ]
+          },
+          {
+            "id": "R4",
+            "comment": "High level alarm",
+            "blocks": [
+              [
+                [
+                  {
+                    "kind": "CMP",
+                    "tag": "LEVEL",
+                    "op": ">",
+                    "value": 90
+                  }
+                ],
+                [
+                  {
+                    "kind": "NC",
+                    "tag": "LSHH_OK"
+                  }
+                ]
+              ]
+            ],
+            "outputs": [
+              {
+                "kind": "COIL",
+                "tag": "ALARM"
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Add a rung: NO AUTO, then a **CMP** contact LEVEL < 30 → **SET** PUMP.",
+        "Add a rung with three parallel branches: NC AUTO, CMP LEVEL > 80, NC LSHH_OK → **RESET** PUMP.",
+        "The RESET rung must come after the SET rung so stopping wins."
+      ]
+    },
+    "unguided": {
+      "intro": "Write the whole program from the tags: scale IW64 into LEVEL (%), control the pump between 30 % and 80 % in AUTO, stop on high-high, and the HIGH alarm above 90 % or on high-high. A rung with no contacts always has power.",
+      "start": {
+        "tags": [
+          {
+            "name": "LEVEL_RAW",
+            "address": "IW64",
+            "type": "INT",
+            "comment": "LT1 level, raw 0–27648"
+          },
+          {
+            "name": "AUTO",
+            "address": "I0.0",
+            "type": "BOOL",
+            "comment": "S1 AUTO selected"
+          },
+          {
+            "name": "LSHH_OK",
+            "address": "I0.1",
+            "type": "BOOL",
+            "comment": "High-high float NC: TRUE while level below 95 %"
+          },
+          {
+            "name": "PUMP",
+            "address": "Q0.0",
+            "type": "BOOL",
+            "comment": "P1 fill pump"
+          },
+          {
+            "name": "ALARM",
+            "address": "Q0.1",
+            "type": "BOOL",
+            "comment": "H1 HIGH level alarm"
+          },
+          {
+            "name": "LEVEL",
+            "address": "MD20",
+            "type": "REAL",
+            "comment": "Level in %"
+          }
+        ],
+        "rungs": []
+      }
+    }
+  },
+  "break": {
+    "kind": "plc",
+    "machine": "tank",
+    "program": {
+      "tags": [
+        {
+          "name": "LEVEL_RAW",
+          "address": "IW64",
+          "type": "INT",
+          "comment": "LT1 level, raw 0–27648"
+        },
+        {
+          "name": "AUTO",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 AUTO selected"
+        },
+        {
+          "name": "LSHH_OK",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "High-high float NC: TRUE while level below 95 %"
+        },
+        {
+          "name": "PUMP",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "P1 fill pump"
+        },
+        {
+          "name": "ALARM",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 HIGH level alarm"
+        },
+        {
+          "name": "LEVEL",
+          "address": "MD20",
+          "type": "REAL",
+          "comment": "Level in %"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Scale the level: raw / 276.48 = %",
+          "blocks": [],
+          "outputs": [
+            {
+              "kind": "MATH",
+              "op": "/",
+              "a": "LEVEL_RAW",
+              "b": 276.48,
+              "dst": "LEVEL"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Start the pump below 30 % in AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "AUTO"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": "<",
+                  "value": 30
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "SET",
+              "tag": "PUMP"
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Stop above 80 %, out of AUTO, or high-high",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "AUTO"
+                }
+              ],
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 80
+                }
+              ],
+              [
+                {
+                  "kind": "NC",
+                  "tag": "LSHH_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "RESET",
+              "tag": "PUMP"
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "comment": "High level alarm",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": ">",
+                  "value": 90
+                }
+              ],
+              [
+                {
+                  "kind": "NC",
+                  "tag": "LSHH_OK"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "ALARM"
+            }
+          ]
+        }
+      ]
+    },
+    "intro": "The tank has **one hidden fault**. Run it in AUTO from a low level, compare the raw and scaled values with the real level, and find it. Forcing on a real plant can start machinery. Only force with permission, with the area safe and everyone clear, and remove every force before you leave.",
+    "symptomChecks": [
+      {
+        "do": {
+          "kind": "set",
+          "control": "level",
+          "value": 20
+        }
+      },
+      {
+        "do": {
+          "kind": "toggle",
+          "control": "AUTO"
+        }
+      },
+      {
+        "wait": 600
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "In AUTO at 20 % the pump does not start. Scale IW64 to % (÷ 276.48) and SET PUMP when LEVEL < 30."
+      },
+      {
+        "wait": 10000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The pump stopped before the tank was full. Use SET and RESET so it keeps running between 30 % and 80 %."
+      },
+      {
+        "expect": {
+          "machine": "level",
+          "min": 40,
+          "max": 50
+        },
+        "fail": "The level is not rising as expected while the pump runs."
+      },
+      {
+        "wait": 16000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The pump did not stop at 80 %. RESET PUMP when LEVEL > 80. Is the scaling right (raw ÷ 276.48)?"
+      },
+      {
+        "expect": {
+          "machine": "level",
+          "min": 76,
+          "max": 84
+        },
+        "fail": "The pump stopped at the wrong level. It should stop just above 80 %."
+      },
+      {
+        "wait": 20000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The pump restarted too early. It must stay off until the level falls below 30 %."
+      }
+    ],
+    "faults": [
+      {
+        "id": "t-scale",
+        "kind": "program",
+        "rung": "R1",
+        "with": {
+          "id": "R1",
+          "comment": "Scale the level",
+          "blocks": [],
+          "outputs": [
+            {
+              "kind": "MATH",
+              "op": "/",
+              "a": "LEVEL_RAW",
+              "b": 27648,
+              "dst": "LEVEL"
+            }
+          ]
+        },
+        "report": "The scaling divides by 27648 instead of 276.48: LEVEL reads 0–1, so the pump runs until the high-high float stops it."
+      },
+      {
+        "id": "t-raw",
+        "kind": "program",
+        "rung": "R2",
+        "with": {
+          "id": "R2",
+          "comment": "Start the pump below 30 % in AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "AUTO"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL_RAW",
+                  "op": "<",
+                  "value": 30
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "SET",
+              "tag": "PUMP"
+            }
+          ]
+        },
+        "report": "The start rung compares the raw value with 30 instead of the scaled level: the pump never starts."
+      },
+      {
+        "id": "t-coil",
+        "kind": "program",
+        "rung": "R2",
+        "with": {
+          "id": "R2",
+          "comment": "Start the pump below 30 % in AUTO",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "AUTO"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "CMP",
+                  "tag": "LEVEL",
+                  "op": "<",
+                  "value": 30
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "PUMP"
+            }
+          ]
+        },
+        "report": "The start rung uses a coil instead of SET: the pump stops as soon as the level rises above 30 %."
+      },
+      {
+        "id": "t-frozen",
+        "kind": "input-stuck",
+        "address": "IW64",
+        "value": 13824,
+        "report": "The level transmitter reads a steady 50 % (13824 raw) whatever the real level: failed or frozen transmitter. The pump never starts."
+      },
+      {
+        "id": "t-pump",
+        "kind": "output-dead",
+        "address": "Q0.0",
+        "report": "Output Q0.0 is on but pump P1 does not run: failed output channel, wiring or pump starter."
+      }
+    ],
+    "parMeasurements": 3,
+    "parSeconds": 480,
+    "extraReports": [
+      "Nothing is wrong: the outflow is higher than normal."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "The raw value is 13824 on a 0–27648 card scaled 0–100 %. What is the level?",
+        "options": [
+          "50 %",
+          "13.8 %",
+          "138 %",
+          "27.6 %"
+        ],
+        "answer": 0,
+        "explain": "13824 ÷ 276.48 = 50."
+      },
+      {
+        "id": "q2",
+        "text": "A level range is 0–4 m on 0–27648. The raw value is 6912. What is the level?",
+        "options": [
+          "1 m",
+          "0.25 m",
+          "2 m",
+          "4 m"
+        ],
+        "answer": 0,
+        "explain": "6912 ÷ 27648 = 0.25 of 4 m = 1 m."
+      },
+      {
+        "id": "q3",
+        "text": "Why start below 30 % and stop above 80 %, rather than switch at 50 %?",
+        "options": [
+          "Hysteresis stops the pump starting and stopping rapidly",
+          "It is required by the PLC",
+          "To save memory",
+          "It makes the alarm work"
+        ],
+        "answer": 0,
+        "explain": "A gap between start and stop prevents short cycling."
+      },
+      {
+        "id": "q4",
+        "text": "SET PUMP is in rung R2 and RESET PUMP in rung R3. Both rungs are true. What does the pump do?",
+        "options": [
+          "It stays off: R3 is solved last",
+          "It runs: SET always wins",
+          "It flickers",
+          "The PLC faults"
+        ],
+        "answer": 0,
+        "explain": "The last write in the scan wins."
+      },
+      {
+        "id": "q5",
+        "text": "The transmitter freezes at 50 % while the tank keeps filling. What stops an overflow?",
+        "options": [
+          "The independent high-high float, wired NC, stopping the pump",
+          "The scaling rung",
+          "The SET rung",
+          "Nothing can"
+        ],
+        "answer": 0,
+        "explain": "An independent device protects against a failed measurement.",
+        "critical": true
+      },
+      {
+        "id": "q6",
+        "text": "The loop current reads 2 mA. What does it most likely mean?",
+        "options": [
+          "A broken or faulty loop: below the 4 mA live zero",
+          "The tank is empty",
+          "The tank is full",
+          "Normal operation"
+        ],
+        "answer": 0,
+        "explain": "4 mA is the bottom of the range. Well below it suggests an open circuit or failed transmitter."
+      },
+      {
+        "id": "q7",
+        "text": "You force IW64 to test the pump logic on a real plant. What must be true?",
+        "options": [
+          "You have permission, the plant is in a safe state, and you remove the force afterwards",
+          "Nothing, analog forces are harmless",
+          "The pump must be running",
+          "The PLC must be in STOP"
+        ],
+        "answer": 0,
+        "explain": "A forced analog value can start or stop real equipment.",
+        "critical": true
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench PLC while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Scales a bench analog input to engineering units and checks it against a calibrator or meter at 0, 50 and 100 %."
+      },
+      {
+        "id": "a2",
+        "text": "Writes and tests level control with SET/RESET and hysteresis."
+      },
+      {
+        "id": "a3",
+        "text": "Shows that a high-high input stops the output whatever the analog value."
+      },
+      {
+        "id": "a4",
+        "text": "Finds a deliberately introduced scaling or analog fault on the bench."
+      }
+    ]
+  }
+}

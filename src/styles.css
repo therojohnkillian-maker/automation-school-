@@ -301,3 +301,53 @@ select, input, textarea { max-width: 100%; }
 /* Room below the page on phones so the last buttons are never under the bottom bar. */
 @media (max-width: 899px) { main { padding-bottom: 96px; } }
 .vfd-lcd { font: 600 12px ui-monospace, Menlo, Consolas, monospace; fill: #b8f5c4; }
+
+/* ---------- PLC ladder and lab (M6) ---------- */
+.plc-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+.plc-mode { font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 6px; border: 2px solid var(--line); }
+.plc-mode.run { background: #e5f4ea; border-color: var(--ok); color: var(--ok); }
+.plc-mode.stop { background: #fff4e5; border-color: var(--warn); color: var(--warn); }
+.ladder { display: flex; flex-direction: column; gap: 0.7rem; }
+.rung { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.5rem; background: var(--paper); }
+.rung-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.rung-comment { flex: 1; min-width: 10rem; }
+.rung-tools { margin-left: auto; }
+.rung-body { display: flex; align-items: center; flex-wrap: wrap; row-gap: 0.4rem; overflow-x: auto; }
+.rail { align-self: stretch; width: 5px; background: #1d2733; border-radius: 2px; min-height: 3rem; }
+.rail.pf { background: #1f9d55; }
+.wire { flex: 0 0 1.2rem; height: 3px; background: #1d2733; }
+.pf-always { flex: 0 0 auto; height: auto; background: none; font-size: 0.8rem; color: var(--muted); padding: 0 0.4rem; border-bottom: 3px solid #1f9d55; }
+.block { display: flex; flex-direction: column; gap: 0.3rem; padding: 0 0.2rem; }
+.block.parallel { border-left: 3px solid #1d2733; border-right: 3px solid #1d2733; padding: 0.2rem 0.3rem; }
+.branch { display: flex; align-items: center; gap: 0.2rem; }
+.cell { display: inline-flex; flex-direction: column; align-items: center; min-width: 5.2rem; min-height: 3.4rem; padding: 0.2rem 0.4rem; border: 2px solid var(--line); border-radius: 6px; background: #fff; font: inherit; line-height: 1.15; }
+.cell.flow { border-color: #1f9d55; background: #e5f4ea; box-shadow: inset 0 -4px 0 #1f9d55; }
+.cell.closed:not(.flow) { border-color: #9cc9a9; }
+.cell.sel { outline: 3px solid var(--brand); }
+.cell-tag { font-size: 0.78rem; font-weight: 700; }
+.cell-sym { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95rem; }
+.cell-val { font-size: 0.72rem; color: var(--muted); }
+.outs { display: flex; flex-direction: column; gap: 0.3rem; }
+.rung-add { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+.el-editor { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; margin-top: 0.5rem; padding: 0.5rem; border: 2px dashed var(--brand); border-radius: var(--radius); background: var(--info-bg); }
+.el-editor label { display: flex; flex-direction: column; font-size: 0.85rem; font-weight: 600; }
+.el-editor input { width: 8rem; }
+.machine { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.5rem; margin-bottom: 0.6rem; background: var(--paper); }
+.machine-pic { width: 100%; max-height: 160px; }
+.machine-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+.hw-btn { min-height: 44px; border-radius: 22px; background: #2e7d32; color: #fff; border: 3px solid #1b4d1f; font-weight: 700; touch-action: none; user-select: none; }
+.hw-btn.stop { background: #c62828; border-color: #7f1d1d; }
+.hw-btn.down { transform: translateY(2px); filter: brightness(0.85); }
+.hw-btn.toggle { background: #fff; color: var(--ink); border-color: var(--line); }
+.hw-btn.toggle.on { background: #fff4e5; border-color: var(--warn); }
+.io-table td, .io-table th { font-size: 0.85rem; }
+.io-table tr.forced td { background: #fff4e5; }
+.io-table .force button { min-height: 34px; padding: 0 0.5rem; margin-right: 0.2rem; }
+.led { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #1d2733; background: #fff; vertical-align: middle; }
+.led.on { background: #1f9d55; }
+.tag-table td { font-size: 0.85rem; }
+.plc-log { list-style: none; padding-left: 0; }
+@media (max-width: 899px) {
+  .plc-lab { display: flex; flex-direction: column; }
+  .plc-lab .lab-side { order: -1; }
+}

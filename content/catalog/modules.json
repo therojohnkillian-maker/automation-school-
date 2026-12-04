@@ -1,5 +1,5 @@
 {
-  "contentVersion": "0.10.0",
+  "contentVersion": "0.11.0",
   "modules": [
     {
       "id": "m0",
@@ -86,10 +86,15 @@
       "id": "m6",
       "code": "M6",
       "title": "PLC programming",
-      "summary": "Scan cycle, I/O, timers, counters, FB/FC/DB, sequences, analog, PID.",
+      "summary": "Scan cycle, I/O and tags, ladder logic, timers, counters, analog scaling and level control.",
       "required": false,
       "plannedPhase": 5,
-      "lessons": []
+      "lessons": [
+        "m6-l1",
+        "m6-l2",
+        "m6-l3"
+      ],
+      "placement": true
     },
     {
       "id": "m7",

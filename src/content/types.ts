@@ -108,6 +108,43 @@ const breakCommon = {
   extraReports: z.array(z.string()).default([]),
 };
 
+
+// ---------------- PLC (M6) ----------------
+const operand = z.union([z.number(), z.string()]);
+const plcContact = z.object({ kind: z.enum(['NO', 'NC', 'P', 'N', 'CMP']), tag: z.string(), op: z.enum(['>', '>=', '<', '<=', '==', '<>']).optional(), value: operand.optional() });
+const plcOutput = z.union([
+  z.object({ kind: z.enum(['COIL', 'SET', 'RESET']), tag: z.string() }),
+  z.object({ kind: z.enum(['TON', 'TOF', 'TP']), tag: z.string(), pt: z.number().int().positive() }),
+  z.object({ kind: z.literal('CTU'), tag: z.string(), pv: z.number().int().positive(), reset: z.string().optional() }),
+  z.object({ kind: z.literal('MOVE'), src: operand, dst: z.string() }),
+  z.object({ kind: z.literal('MATH'), op: z.enum(['+', '-', '*', '/']), a: operand, b: operand, dst: z.string() }),
+]);
+const plcRung = z.object({ id: z.string(), comment: z.string().optional(), blocks: z.array(z.array(z.array(plcContact))), outputs: z.array(plcOutput) });
+export const plcProgramSchema = z.object({
+  tags: z.array(z.object({ name: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/), address: z.string().regex(/^(I|Q|M)\d+\.\d$|^(IW|MW|MD)\d+$/), type: z.enum(['BOOL', 'INT', 'REAL']), comment: z.string().optional() })),
+  rungs: z.array(plcRung),
+});
+const machineCommand = z.union([
+  z.object({ kind: z.enum(['press', 'release', 'toggle']), control: z.string() }),
+  z.object({ kind: z.literal('set'), control: z.string(), value: z.number() }),
+]);
+const plcExpect = z.union([
+  z.object({ output: z.string(), on: z.boolean() }).strict(),
+  z.object({ tag: z.string(), value: z.union([z.boolean(), z.number()]).optional(), min: z.number().optional(), max: z.number().optional() }).strict(),
+  z.object({ machine: z.string(), value: z.union([z.boolean(), z.number(), z.string()]).optional(), min: z.number().optional(), max: z.number().optional() }).strict(),
+]);
+export const plcStepSchema = z.union([
+  z.object({ do: machineCommand }).strict(),
+  z.object({ wait: z.number().int().positive() }).strict(),
+  z.object({ expect: plcExpect, fail: z.string().min(10) }).strict(),
+  z.object({ force: z.object({ address: z.string(), value: z.union([z.boolean(), z.number(), z.null()]) }) }).strict(),
+]);
+export const machineFaultSchema = z.union([
+  z.object({ id: z.string(), kind: z.literal('input-stuck'), address: z.string(), value: z.union([z.boolean(), z.number()]), report: z.string() }),
+  z.object({ id: z.string(), kind: z.literal('output-dead'), address: z.string(), report: z.string() }),
+  z.object({ id: z.string(), kind: z.literal('program'), rung: z.string(), with: plcRung, report: z.string() }),
+]);
+
 export const lessonSchema = z.object({
   id: z.string(),
   moduleId: z.string(),
@@ -133,6 +170,7 @@ export const lessonSchema = z.object({
       ).min(1),
     }),
     z.object({ kind: z.literal('isolation'), scenario, intro: z.string(), demo: z.array(z.object({ say: z.string(), action: demoAction })).min(1) }),
+    z.object({ kind: z.literal('plc'), machine: z.string(), program: plcProgramSchema, intro: z.string(), tasks: z.array(z.object({ id: z.string(), text: z.string(), when: z.array(plcExpect).min(1) })).min(1) }),
   ]),
   build: z.discriminatedUnion('kind', [
     z.object({
@@ -148,6 +186,15 @@ export const lessonSchema = z.object({
     }),
     z.object({ kind: z.literal('isolation'), scenario, guided: z.object({ intro: z.string() }), unguided: z.object({ intro: z.string() }) }),
     z.object({
+      kind: z.literal('plc'),
+      machine: z.string(),
+      /** The model answer: never shown in Build, used to prove the checks are passable. */
+      program: plcProgramSchema,
+      checks: z.array(plcStepSchema).min(1),
+      guided: z.object({ intro: z.string(), hints: z.array(z.string()).min(1), start: plcProgramSchema }),
+      unguided: z.object({ intro: z.string(), start: plcProgramSchema }),
+    }),
+    z.object({
       kind: z.literal('measure'),
       circuit: z.string(),
       guided: z.object({ intro: z.string(), tasks: z.array(measureTask).min(3) }),
@@ -157,6 +204,18 @@ export const lessonSchema = z.object({
   break: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('circuit'), circuit: z.string(), ...breakCommon }),
     z.object({ kind: z.literal('isolation'), scenario, ...breakCommon }),
+    z.object({
+      kind: z.literal('plc'),
+      machine: z.string(),
+      program: plcProgramSchema,
+      intro: z.string(),
+      symptomChecks: z.array(plcStepSchema).optional(),
+      faults: z.array(machineFaultSchema).min(3),
+      /** Target number of forces and single scans used while fault-finding. */
+      parMeasurements: z.number().int().positive(),
+      parSeconds: z.number().int().positive(),
+      extraReports: z.array(z.string()).default([]),
+    }),
   ]),
   prove: z.object({ passMark: z.number().min(0).max(1), questions: z.array(question).min(5) }),
   apply: z.object({ intro: z.string(), items: z.array(z.object({ id: z.string(), text: z.string() })).min(3) }),
@@ -181,6 +240,25 @@ export const glossarySchema = z.record(z.string(), z.string());
 
 // ---------------- Templates ----------------
 
+const plcTemplate = z.object({
+  machine: z.string(),
+  program: plcProgramSchema,
+  faults: z.array(machineFaultSchema).min(3),
+  faultChecks: z.array(plcStepSchema).min(1),
+  /** Test-sheet rows: run the setup on a fresh system, then read an output (yes/no) or a machine value (number). */
+  tests: z
+    .array(
+      z.object({
+        id: z.string(),
+        text: z.string(),
+        setup: z.array(plcStepSchema).default([]),
+        read: z.union([z.object({ output: z.string() }).strict(), z.object({ machine: z.string() }).strict()]),
+        unit: z.string().default(''),
+        tolerance: z.number().nonnegative().default(0),
+      }),
+    )
+    .min(3),
+});
 export const templateSchema = z.object({
   id: z.string(),
   number: z.number().int().min(1).max(8),
@@ -188,7 +266,8 @@ export const templateSchema = z.object({
   version: z.string(),
   title: z.string(),
   summary: z.string(),
-  circuit: z.string(),
+  /** Wiring templates run on a circuit; PLC templates set `plc` instead. */
+  circuit: z.string().default(''),
   brief: z.string(),
   ioList: z.array(z.object({ tag: z.string(), description: z.string(), type: z.string(), range: z.string(), connection: z.string() })).min(1),
   logic: z.array(z.object({ function: z.string(), condition: z.string(), action: z.string() })).min(1),
@@ -210,16 +289,24 @@ export const templateSchema = z.object({
         b: z.string().optional(),
       }),
     )
-    .min(3),
-  faults: z.array(fault).min(3),
-  faultChecks: z.array(checkStep).min(1),
+    .default([]),
+  faults: z.array(fault).default([]),
+  faultChecks: z.array(checkStep).default([]),
+  plc: plcTemplate.optional(),
   extraReports: z.array(z.string()).default([]),
   modelAnswer: z.string(),
   /** Instructions above the working schematic. */
   schematicIntro: z.string().default('The working circuit. Operate it and watch the event log.'),
   /** Instructions above the test sheet. */
   testIntro: z.string().default('Do the tests on the live circuit, then record what you see, as you would on a real test sheet.'),
-});
+})
+  .superRefine((t, ctx) => {
+    if (t.plc) return;
+    if (!t.circuit) ctx.addIssue({ code: 'custom', message: 'A template needs a circuit or a PLC lab.' });
+    if (t.testSheet.length < 3) ctx.addIssue({ code: 'custom', message: 'At least 3 test-sheet rows.' });
+    if (t.faults.length < 3) ctx.addIssue({ code: 'custom', message: 'At least 3 faults.' });
+    if (!t.faultChecks.length) ctx.addIssue({ code: 'custom', message: 'Fault checks are needed.' });
+  });
 
 export type Template = z.infer<typeof templateSchema>;
 export type TestRow = Template['testSheet'][number];

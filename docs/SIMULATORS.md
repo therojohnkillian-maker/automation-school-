@@ -74,3 +74,10 @@ Learners and trainers should know where the simulators differ from real equipmen
 - Motor protection uses the rated current entered in the drive: I²t with a 60 s time constant, tripping at 1.44.
 - PID: PI only. Integral term clamped to the frequency limits (anti-windup). Pump pressure model: 8 bar × (f/50)² × (1 − 0.5 × demand), first-order lag 1.5 s. AI2 below 2 mA while it is the reference or feedback trips "AI2 signal lost".
 - No contactor-on-output transients: a motor disconnected on any phase while running gives "output phase loss" after 100 ms.
+
+## PLC and ladder (M6)
+
+- `src/engines/plc/plc.ts`: a small IEC 61131-3 style PLC. Each scan copies inputs (forces applied) into the process image, solves rungs top to bottom, then writes outputs. Rungs are blocks in series; each block is parallel branches of contacts in series. Contacts: NO, NC, rising/falling edge (P/N), compare (CMP). Outputs: COIL, SET, RESET, TON, TOF, TP (preset in ms), CTU (counts rising edges of rung power, reset tag), MOVE, MATH (INT results truncated). Scan time 10 ms. STOP mode turns outputs off; single scan solves the logic once with outputs off. Double coils are reported before the program runs.
+- Addresses are generic (I0.0, Q0.0, M0.0, IW64, MW, MD), not one maker's. Analog raw range 0–27648 = 0–100 %.
+- `machines.ts`: motor starter station, packing conveyor (25 %/s belt, B1 window 82–92 %), header tank (+4 %/s pump, 1.5 %/s outflow, LSHH at 95 %), sump pump station (2 or 5 %/s inflow, each pump −4 %/s). Faults: input stuck, output dead, program rung replaced.
+- `sim.ts`: PLC + machine stepped together; `runPlcChecks` drives Build checks, Break symptom checks and template T6.

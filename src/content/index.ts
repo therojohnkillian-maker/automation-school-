@@ -30,6 +30,9 @@ import m4l3 from '../../content/modules/m4-protection/m4-l3-motor-protection.jso
 import m5l1 from '../../content/modules/m5-vfd/m5-l1-vfd-basics.json';
 import m5l2 from '../../content/modules/m5-vfd/m5-l2-vfd-control.json';
 import m5l3 from '../../content/modules/m5-vfd/m5-l3-vfd-pid.json';
+import m6l1 from '../../content/modules/m6-plc/m6-l1-plc-basics.json';
+import m6l2 from '../../content/modules/m6-plc/m6-l2-timers-counters.json';
+import m6l3 from '../../content/modules/m6-plc/m6-l3-analog.json';
 import m1l1 from '../../content/modules/m1-fundamentals/m1-l1-measurement.json';
 import m1l2 from '../../content/modules/m1-fundamentals/m1-l2-drawings.json';
 import m2l1 from '../../content/modules/m2-instruments/m2-l1-sensors.json';
@@ -42,6 +45,7 @@ import t1 from '../../content/templates/t1-dol.json';
 import t2 from '../../content/templates/t2-fwd-rev.json';
 import t3 from '../../content/templates/t3-star-delta.json';
 import t5 from '../../content/templates/t5-vfd-pid.json';
+import t6 from '../../content/templates/t6-duty-standby.json';
 
 export interface ModuleInfo {
   id: string;
@@ -80,7 +84,7 @@ export const circuits: Record<string, CircuitJson> = {
   'm5-vfd-pid': m5Pid as unknown as CircuitJson,
 };
 
-const rawLessons: unknown[] = [m0l1, m1l1, m1l2, m2l1, m2l2, m3l1, m3l2, m3l3, m3l4, m3l5, m4l1, m4l2, m4l3, m5l1, m5l2, m5l3];
+const rawLessons: unknown[] = [m0l1, m1l1, m1l2, m2l1, m2l2, m3l1, m3l2, m3l3, m3l4, m3l5, m4l1, m4l2, m4l3, m5l1, m5l2, m5l3, m6l1, m6l2, m6l3];
 export const lessons: Lesson[] = rawLessons.map((l) => lessonSchema.parse(l));
 export const lessonById = (id: string) => lessons.find((l) => l.id === id);
 export const moduleById = (id: string) => catalog.modules.find((m) => m.id === id);
@@ -97,5 +101,5 @@ export function lessonsInOrder(): Lesson[] {
 }
 
 export const templateCatalog = templateCatalogJson as { templates: { number: number; title: string; moduleId: string; id: string | null }[] };
-export const templates: Template[] = [t1, t2, t3, t4, t5].map((t) => templateSchema.parse(t));
+export const templates: Template[] = [t1, t2, t3, t4, t5, t6].map((t) => templateSchema.parse(t));
 export const templateById = (id: string) => templates.find((t) => t.id === id);

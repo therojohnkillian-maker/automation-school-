@@ -1,0 +1,1549 @@
+{
+  "id": "m6-l2",
+  "moduleId": "m6",
+  "version": "1.0.0",
+  "title": "Timers and counters: a packing conveyor",
+  "minutes": 75,
+  "summary": "Memory bits, on-delay timers for a start-up warning, and an up-counter for batching, with a reset.",
+  "requires": [
+    "m6-l1"
+  ],
+  "why": {
+    "text": "The packing conveyor at the fictional Riverside plant must sound a horn for 3 seconds before the belt moves, so nobody is caught by it. It then counts boxes and stops after every batch of 5 until the packer presses RESET.\n\nStart-up warnings, delays and counting are in nearly every machine program."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "Memory bits",
+        "text": "An **M bit** (like M0.0) is an internal flag with no terminal. Here RUN_REQ remembers that the operator asked the conveyor to run. Other rungs then use RUN_REQ, keeping the logic simple."
+      },
+      {
+        "title": "On-delay timer (TON)",
+        "text": "A TON starts timing when its rung gets power. When the elapsed time (ET) reaches the preset (PT), its output **T1.Q** goes TRUE. If the rung loses power at any time, ET resets to zero.\n\n- **TOF** (off-delay): Q stays TRUE for PT after the rung loses power.\n- **TP** (pulse): Q is TRUE for exactly PT when the rung switches on."
+      },
+      {
+        "title": "A start-up warning",
+        "text": "- RUN_REQ starts timer T1 (3 s).\n- HORN = RUN_REQ **and not** T1.Q: sounds during the delay.\n- MOTOR = RUN_REQ **and** T1.Q: runs after the delay.\n\nPressing STOP drops RUN_REQ, which resets the timer, silences the horn and stops the belt. The next start gives a full 3 s warning again."
+      },
+      {
+        "title": "Up counter (CTU)",
+        "text": "A CTU adds one to its current value (**CV**) each time its rung goes from FALSE to TRUE (a rising edge). When CV reaches the preset (**PV**), **C1.Q** goes TRUE. The reset input sets CV back to 0.\n\nB1 is TRUE while a box passes in front of it. Each box is one rising edge, so one count, however long the box takes to pass."
+      },
+      {
+        "title": "Batch logic",
+        "text": "An NC contact on **C1.Q** in the run request rung stops the belt when 5 boxes have been counted, and stops it restarting until RESET clears the counter.\n\nThe batch lamp is simply C1.Q."
+      },
+      {
+        "title": "Fault finding timers and counters",
+        "text": "Watch the values online:\n- Does the timer ET count up? If not, its rung has no power.\n- Does the counter CV go up when a box passes B1? If the B1 LED never lights, the sensor or its wiring is the problem, not the program.\n- Is the reset input stuck TRUE? Then CV is held at 0.\n- Check presets: PT in seconds, PV in counts."
+      }
+    ]
+  },
+  "show": {
+    "kind": "plc",
+    "machine": "conveyor",
+    "program": {
+      "tags": [
+        {
+          "name": "START",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 START, NO"
+        },
+        {
+          "name": "STOP",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "S0 STOP, NC: TRUE when not pressed"
+        },
+        {
+          "name": "B1",
+          "address": "I0.2",
+          "type": "BOOL",
+          "comment": "Box at end photo-eye"
+        },
+        {
+          "name": "RESET",
+          "address": "I0.3",
+          "type": "BOOL",
+          "comment": "S2 RESET batch, NO"
+        },
+        {
+          "name": "MOTOR",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "M1 conveyor motor"
+        },
+        {
+          "name": "HORN",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 warning horn"
+        },
+        {
+          "name": "BATCH",
+          "address": "Q0.2",
+          "type": "BOOL",
+          "comment": "H2 BATCH COMPLETE lamp"
+        },
+        {
+          "name": "RUN_REQ",
+          "address": "M0.0",
+          "type": "BOOL",
+          "comment": "Run requested (memory bit)"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Run request: seal-in, stop, not while batch complete",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "START"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "STOP"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "C1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "RUN_REQ"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Start-up warning: 3 s",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "TON",
+              "tag": "T1",
+              "pt": 3000
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Horn during the warning",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "T1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "HORN"
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "comment": "Motor after the warning",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "T1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "MOTOR"
+            }
+          ]
+        },
+        {
+          "id": "R5",
+          "comment": "Count boxes, reset with S2",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "B1"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "CTU",
+              "tag": "C1",
+              "pv": 5,
+              "reset": "RESET"
+            }
+          ]
+        },
+        {
+          "id": "R6",
+          "comment": "Batch complete lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "C1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "BATCH"
+            }
+          ]
+        }
+      ]
+    },
+    "intro": "This program is running. Watch the timer and counter values in the rungs as you operate the conveyor.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Press **S1 START**. The horn sounds while timer T1 counts to 3 s.",
+        "when": [
+          {
+            "output": "Q0.1",
+            "on": true
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "text": "After 3 s, T1.Q goes TRUE: the horn stops and the belt runs.",
+        "when": [
+          {
+            "output": "Q0.0",
+            "on": true
+          },
+          {
+            "output": "Q0.1",
+            "on": false
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "text": "Watch C1 count each box at B1. At 5 the belt stops and BATCH COMPLETE lights.",
+        "when": [
+          {
+            "output": "Q0.2",
+            "on": true
+          },
+          {
+            "output": "Q0.0",
+            "on": false
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "text": "Press **S2 RESET batch**. The counter goes back to 0 and the lamp goes out.",
+        "when": [
+          {
+            "output": "Q0.2",
+            "on": false
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "plc",
+    "machine": "conveyor",
+    "program": {
+      "tags": [
+        {
+          "name": "START",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 START, NO"
+        },
+        {
+          "name": "STOP",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "S0 STOP, NC: TRUE when not pressed"
+        },
+        {
+          "name": "B1",
+          "address": "I0.2",
+          "type": "BOOL",
+          "comment": "Box at end photo-eye"
+        },
+        {
+          "name": "RESET",
+          "address": "I0.3",
+          "type": "BOOL",
+          "comment": "S2 RESET batch, NO"
+        },
+        {
+          "name": "MOTOR",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "M1 conveyor motor"
+        },
+        {
+          "name": "HORN",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 warning horn"
+        },
+        {
+          "name": "BATCH",
+          "address": "Q0.2",
+          "type": "BOOL",
+          "comment": "H2 BATCH COMPLETE lamp"
+        },
+        {
+          "name": "RUN_REQ",
+          "address": "M0.0",
+          "type": "BOOL",
+          "comment": "Run requested (memory bit)"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Run request: seal-in, stop, not while batch complete",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "START"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "STOP"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "C1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "RUN_REQ"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Start-up warning: 3 s",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "TON",
+              "tag": "T1",
+              "pt": 3000
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Horn during the warning",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "T1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "HORN"
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "comment": "Motor after the warning",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "T1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "MOTOR"
+            }
+          ]
+        },
+        {
+          "id": "R5",
+          "comment": "Count boxes, reset with S2",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "B1"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "CTU",
+              "tag": "C1",
+              "pv": 5,
+              "reset": "RESET"
+            }
+          ]
+        },
+        {
+          "id": "R6",
+          "comment": "Batch complete lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "C1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "BATCH"
+            }
+          ]
+        }
+      ]
+    },
+    "checks": [
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The conveyor runs before START is pressed."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "The horn H1 (Q0.1) does not sound when START is pressed."
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The belt starts at the same moment as the horn. It must wait for the 3 s warning (use T1.Q)."
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "The horn stopped too early. The warning must last 3 s (preset 3 s)."
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The belt started before the 3 s warning finished."
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The belt does not start after the 3 s warning."
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": false
+        },
+        "fail": "The horn keeps sounding after the belt has started."
+      },
+      {
+        "wait": 5500
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The belt stopped too early: the batch is 5 boxes. Check the counter preset and that B1 drives the counter."
+      },
+      {
+        "wait": 3000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The belt did not stop after 5 boxes. Check the counter preset (5), its input (B1) and that C1.Q stops the run request."
+      },
+      {
+        "expect": {
+          "output": "Q0.2",
+          "on": true
+        },
+        "fail": "The BATCH COMPLETE lamp (Q0.2) is not lit after 5 boxes."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "wait": 3500
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The belt restarted while the batch was complete. The batch must be reset first."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "RESET"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "RESET"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.2",
+          "on": false
+        },
+        "fail": "RESET (S2) does not clear the batch. Use RESET as the counter reset."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "wait": 3500
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "After a reset, START does not run the belt again."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "STOP does not stop the belt."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "wait": 800
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "STOP"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": false
+        },
+        "fail": "Pressing STOP during the warning does not silence the horn."
+      },
+      {
+        "wait": 3000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The belt started even though STOP was pressed during the warning."
+      }
+    ],
+    "guided": {
+      "intro": "The run request, motor and batch lamp rungs are there, but the belt starts without warning and never counts. **Add the 3 s horn warning and the batch counter.**",
+      "start": {
+        "tags": [
+          {
+            "name": "START",
+            "address": "I0.0",
+            "type": "BOOL",
+            "comment": "S1 START, NO"
+          },
+          {
+            "name": "STOP",
+            "address": "I0.1",
+            "type": "BOOL",
+            "comment": "S0 STOP, NC: TRUE when not pressed"
+          },
+          {
+            "name": "B1",
+            "address": "I0.2",
+            "type": "BOOL",
+            "comment": "Box at end photo-eye"
+          },
+          {
+            "name": "RESET",
+            "address": "I0.3",
+            "type": "BOOL",
+            "comment": "S2 RESET batch, NO"
+          },
+          {
+            "name": "MOTOR",
+            "address": "Q0.0",
+            "type": "BOOL",
+            "comment": "M1 conveyor motor"
+          },
+          {
+            "name": "HORN",
+            "address": "Q0.1",
+            "type": "BOOL",
+            "comment": "H1 warning horn"
+          },
+          {
+            "name": "BATCH",
+            "address": "Q0.2",
+            "type": "BOOL",
+            "comment": "H2 BATCH COMPLETE lamp"
+          },
+          {
+            "name": "RUN_REQ",
+            "address": "M0.0",
+            "type": "BOOL",
+            "comment": "Run requested (memory bit)"
+          }
+        ],
+        "rungs": [
+          {
+            "id": "R1",
+            "comment": "Run request: seal-in, stop, not while batch complete",
+            "blocks": [
+              [
+                [
+                  {
+                    "kind": "NO",
+                    "tag": "START"
+                  }
+                ],
+                [
+                  {
+                    "kind": "NO",
+                    "tag": "RUN_REQ"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "kind": "NO",
+                    "tag": "STOP"
+                  }
+                ]
+              ],
+              [
+                [
+                  {
+                    "kind": "NC",
+                    "tag": "C1.Q"
+                  }
+                ]
+              ]
+            ],
+            "outputs": [
+              {
+                "kind": "COIL",
+                "tag": "RUN_REQ"
+              }
+            ]
+          },
+          {
+            "id": "R4",
+            "comment": "Motor (add the warning)",
+            "blocks": [
+              [
+                [
+                  {
+                    "kind": "NO",
+                    "tag": "RUN_REQ"
+                  }
+                ]
+              ]
+            ],
+            "outputs": [
+              {
+                "kind": "COIL",
+                "tag": "MOTOR"
+              }
+            ]
+          },
+          {
+            "id": "R6",
+            "comment": "Batch complete lamp",
+            "blocks": [
+              [
+                [
+                  {
+                    "kind": "NO",
+                    "tag": "C1.Q"
+                  }
+                ]
+              ]
+            ],
+            "outputs": [
+              {
+                "kind": "COIL",
+                "tag": "BATCH"
+              }
+            ]
+          }
+        ]
+      },
+      "hints": [
+        "Add a rung: NO RUN_REQ → **TON** with timer T1 and preset 3 s.",
+        "The horn: NO RUN_REQ and NC T1.Q → coil HORN. Change the motor rung to need NO T1.Q as well.",
+        "Add a rung: NO B1 → **CTU** counter C1, preset 5, reset tag RESET. R1 already stops on C1.Q."
+      ]
+    },
+    "unguided": {
+      "intro": "Write the whole conveyor program from the tags: run request with seal-in, 3 s horn before the belt moves, stop after 5 boxes with BATCH COMPLETE lit, and RESET to clear the batch.",
+      "start": {
+        "tags": [
+          {
+            "name": "START",
+            "address": "I0.0",
+            "type": "BOOL",
+            "comment": "S1 START, NO"
+          },
+          {
+            "name": "STOP",
+            "address": "I0.1",
+            "type": "BOOL",
+            "comment": "S0 STOP, NC: TRUE when not pressed"
+          },
+          {
+            "name": "B1",
+            "address": "I0.2",
+            "type": "BOOL",
+            "comment": "Box at end photo-eye"
+          },
+          {
+            "name": "RESET",
+            "address": "I0.3",
+            "type": "BOOL",
+            "comment": "S2 RESET batch, NO"
+          },
+          {
+            "name": "MOTOR",
+            "address": "Q0.0",
+            "type": "BOOL",
+            "comment": "M1 conveyor motor"
+          },
+          {
+            "name": "HORN",
+            "address": "Q0.1",
+            "type": "BOOL",
+            "comment": "H1 warning horn"
+          },
+          {
+            "name": "BATCH",
+            "address": "Q0.2",
+            "type": "BOOL",
+            "comment": "H2 BATCH COMPLETE lamp"
+          },
+          {
+            "name": "RUN_REQ",
+            "address": "M0.0",
+            "type": "BOOL",
+            "comment": "Run requested (memory bit)"
+          }
+        ],
+        "rungs": []
+      }
+    }
+  },
+  "break": {
+    "kind": "plc",
+    "machine": "conveyor",
+    "program": {
+      "tags": [
+        {
+          "name": "START",
+          "address": "I0.0",
+          "type": "BOOL",
+          "comment": "S1 START, NO"
+        },
+        {
+          "name": "STOP",
+          "address": "I0.1",
+          "type": "BOOL",
+          "comment": "S0 STOP, NC: TRUE when not pressed"
+        },
+        {
+          "name": "B1",
+          "address": "I0.2",
+          "type": "BOOL",
+          "comment": "Box at end photo-eye"
+        },
+        {
+          "name": "RESET",
+          "address": "I0.3",
+          "type": "BOOL",
+          "comment": "S2 RESET batch, NO"
+        },
+        {
+          "name": "MOTOR",
+          "address": "Q0.0",
+          "type": "BOOL",
+          "comment": "M1 conveyor motor"
+        },
+        {
+          "name": "HORN",
+          "address": "Q0.1",
+          "type": "BOOL",
+          "comment": "H1 warning horn"
+        },
+        {
+          "name": "BATCH",
+          "address": "Q0.2",
+          "type": "BOOL",
+          "comment": "H2 BATCH COMPLETE lamp"
+        },
+        {
+          "name": "RUN_REQ",
+          "address": "M0.0",
+          "type": "BOOL",
+          "comment": "Run requested (memory bit)"
+        }
+      ],
+      "rungs": [
+        {
+          "id": "R1",
+          "comment": "Run request: seal-in, stop, not while batch complete",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "START"
+                }
+              ],
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "STOP"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "C1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "RUN_REQ"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "comment": "Start-up warning: 3 s",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "TON",
+              "tag": "T1",
+              "pt": 3000
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "comment": "Horn during the warning",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NC",
+                  "tag": "T1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "HORN"
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "comment": "Motor after the warning",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "T1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "MOTOR"
+            }
+          ]
+        },
+        {
+          "id": "R5",
+          "comment": "Count boxes, reset with S2",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "B1"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "CTU",
+              "tag": "C1",
+              "pv": 5,
+              "reset": "RESET"
+            }
+          ]
+        },
+        {
+          "id": "R6",
+          "comment": "Batch complete lamp",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "C1.Q"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "BATCH"
+            }
+          ]
+        }
+      ]
+    },
+    "intro": "The conveyor has **one hidden fault**. Run a batch, watch the timer and counter values and the I/O LEDs, and find it. Forcing on a real plant can start machinery. Only force with permission, with the area safe and everyone clear, and remove every force before you leave.",
+    "symptomChecks": [
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The conveyor runs before START is pressed."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "control": "START"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "The horn H1 (Q0.1) does not sound when START is pressed."
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The belt starts at the same moment as the horn. It must wait for the 3 s warning (use T1.Q)."
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": true
+        },
+        "fail": "The horn stopped too early. The warning must last 3 s (preset 3 s)."
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The belt started before the 3 s warning finished."
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The belt does not start after the 3 s warning."
+      },
+      {
+        "expect": {
+          "output": "Q0.1",
+          "on": false
+        },
+        "fail": "The horn keeps sounding after the belt has started."
+      },
+      {
+        "wait": 5500
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": true
+        },
+        "fail": "The belt stopped too early: the batch is 5 boxes. Check the counter preset and that B1 drives the counter."
+      },
+      {
+        "wait": 3000
+      },
+      {
+        "expect": {
+          "output": "Q0.0",
+          "on": false
+        },
+        "fail": "The belt did not stop after 5 boxes. Check the counter preset (5), its input (B1) and that C1.Q stops the run request."
+      },
+      {
+        "expect": {
+          "output": "Q0.2",
+          "on": true
+        },
+        "fail": "The BATCH COMPLETE lamp (Q0.2) is not lit after 5 boxes."
+      }
+    ],
+    "faults": [
+      {
+        "id": "c-pt",
+        "kind": "program",
+        "rung": "R2",
+        "with": {
+          "id": "R2",
+          "comment": "Start-up warning",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "TON",
+              "tag": "T1",
+              "pt": 300
+            }
+          ]
+        },
+        "report": "Timer T1 preset is 0.3 s instead of 3 s: the belt starts almost without warning."
+      },
+      {
+        "id": "c-pv",
+        "kind": "program",
+        "rung": "R5",
+        "with": {
+          "id": "R5",
+          "comment": "Count boxes, reset with S2",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "B1"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "CTU",
+              "tag": "C1",
+              "pv": 50,
+              "reset": "RESET"
+            }
+          ]
+        },
+        "report": "Counter C1 preset is 50 instead of 5: the batch never completes."
+      },
+      {
+        "id": "c-reset",
+        "kind": "input-stuck",
+        "address": "I0.3",
+        "value": true,
+        "report": "The RESET input I0.3 is stuck TRUE (jammed button or short): the counter is held at 0, so the batch never completes."
+      },
+      {
+        "id": "c-b1",
+        "kind": "input-stuck",
+        "address": "I0.2",
+        "value": false,
+        "report": "Photo-eye B1 (I0.2) never switches: dirty or misaligned. No boxes are counted."
+      },
+      {
+        "id": "c-horn",
+        "kind": "output-dead",
+        "address": "Q0.1",
+        "report": "Output Q0.1 is on in the PLC but the horn is silent: failed output channel, wiring or horn."
+      },
+      {
+        "id": "c-nowarn",
+        "kind": "program",
+        "rung": "R4",
+        "with": {
+          "id": "R4",
+          "comment": "Motor",
+          "blocks": [
+            [
+              [
+                {
+                  "kind": "NO",
+                  "tag": "RUN_REQ"
+                }
+              ]
+            ]
+          ],
+          "outputs": [
+            {
+              "kind": "COIL",
+              "tag": "MOTOR"
+            }
+          ]
+        },
+        "report": "The motor rung is missing T1.Q: the belt starts at the same time as the horn."
+      }
+    ],
+    "parMeasurements": 3,
+    "parSeconds": 480,
+    "extraReports": [
+      "Nothing is wrong: the batch size was changed on purpose."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "A TON has a preset of 3 s. Its rung has power for 2 s, then loses it, then has power again. When does Q go TRUE?",
+        "options": [
+          "3 s after power returns: ET resets when the rung loses power",
+          "1 s after power returns",
+          "Immediately",
+          "Never"
+        ],
+        "answer": 0,
+        "explain": "A TON resets its elapsed time whenever its rung goes FALSE."
+      },
+      {
+        "id": "q2",
+        "text": "Which timer keeps its output on for a time after its rung switches off?",
+        "options": [
+          "TOF, off-delay",
+          "TON, on-delay",
+          "TP, pulse",
+          "A counter"
+        ],
+        "answer": 0,
+        "explain": "Off-delay: Q stays on for PT after the input goes FALSE, for example a fan run-on."
+      },
+      {
+        "id": "q3",
+        "text": "A box stays in front of B1 for 0.4 s. How many counts does CTU add?",
+        "options": [
+          "One: it counts rising edges",
+          "40, one per scan",
+          "Four",
+          "None"
+        ],
+        "answer": 0,
+        "explain": "A counter counts FALSE→TRUE transitions, not scans."
+      },
+      {
+        "id": "q4",
+        "text": "The counter never goes above 0, and the RESET LED is lit all the time. What is likely?",
+        "options": [
+          "The RESET input is stuck TRUE, holding the counter at 0",
+          "The preset is too high",
+          "The timer is wrong",
+          "The motor output has failed"
+        ],
+        "answer": 0,
+        "explain": "While reset is TRUE the counter is held at zero."
+      },
+      {
+        "id": "q5",
+        "text": "Why does the conveyor sound a horn before moving?",
+        "options": [
+          "To warn people near the belt before it starts: a safety measure from the risk assessment",
+          "To count boxes",
+          "To test the PLC",
+          "To save energy"
+        ],
+        "answer": 0,
+        "explain": "A start-up warning is a common risk-reduction measure where a machine can start out of sight of people.",
+        "critical": true
+      },
+      {
+        "id": "q6",
+        "text": "The belt should start after the horn, but starts at the same time. Which rung do you check?",
+        "options": [
+          "The motor rung: it must include T1.Q",
+          "The counter rung",
+          "The batch lamp rung",
+          "The input card"
+        ],
+        "answer": 0,
+        "explain": "The motor must wait for the timer output."
+      },
+      {
+        "id": "q7",
+        "text": "Can a start-up warning in a standard PLC replace guarding on the conveyor?",
+        "options": [
+          "No: guards and safety devices from the risk assessment are still needed",
+          "Yes, if the horn is loud",
+          "Yes, if the delay is long enough",
+          "Yes, on small conveyors"
+        ],
+        "answer": 0,
+        "explain": "A warning reduces risk but does not replace guarding or safety-rated controls.",
+        "critical": true
+      },
+      {
+        "id": "q8",
+        "text": "Where in this program does C1.Q stop the belt?",
+        "options": [
+          "An NC C1.Q contact in the run request rung",
+          "The horn rung",
+          "The timer rung",
+          "Nowhere, the motor stops by itself"
+        ],
+        "answer": 0,
+        "explain": "C1.Q opens the run request and blocks restarting until reset."
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench PLC while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Writes and tests an on-delay start-up warning, and shows that STOP during the warning resets it."
+      },
+      {
+        "id": "a2",
+        "text": "Writes and tests an up-counter with a reset, using a real sensor or button input."
+      },
+      {
+        "id": "a3",
+        "text": "Monitors timer ET and counter CV online and explains them to the trainer."
+      },
+      {
+        "id": "a4",
+        "text": "Finds a deliberately introduced timer, counter or sensor fault on the bench PLC."
+      }
+    ]
+  }
+}
