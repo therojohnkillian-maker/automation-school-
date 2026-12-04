@@ -28,7 +28,7 @@
       "number": 5,
       "title": "VFD pump with pressure PID",
       "moduleId": "m5",
-      "id": null
+      "id": "t5-vfd-pid"
     },
     {
       "number": 6,

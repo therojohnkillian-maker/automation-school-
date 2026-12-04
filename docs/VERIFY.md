@@ -45,3 +45,9 @@ Items that must be checked before technicians train on the related content.
 | 39 | M4: PTC thermistor resistance values (≈250 Ω cold, steep rise at response temperature) and relay trip/reset 3.6 kΩ / 1.6 kΩ | M4 L3, engine | Open |
 | 40 | M4: trip class definitions (10/20/30) and the class × 28 s time constant | M4 L3, engine | Open |
 | 41 | M4: example circuits (3 kW heater on a 20 A cable, 2.2 kW motor on a 16 A cable) and the advice B for resistive / C or D for motors | M4 L1 | Open |
+| 42 | M5: DC bus about 560 V on 400 V supply; discharge wait time "on the label, often several minutes" | M5 L1 | Open |
+| 43 | M5: drive RCD advice ("use the RCD type the drive maker recommends") and screened cable bonding wording | M5 L1 | Open |
+| 44 | M5: generic terminal names (DI1, +24, DICOM, AI1, +10, AGND, AI2, RO1/RO2) and PNP input threshold 15 V | M5 L2, engine | Open |
+| 45 | M5: drive current/torque model, overcurrent (2 × FLC) and regeneration trip thresholds | Engine | Open |
+| 46 | M5: PID tuning advice (Kp/Ti direction, D usually off on pumps) and example gains 5 Hz/bar, 2 s | M5 L3, T5 | Open |
+| 47 | M5: AI2 signal-loss threshold 2 mA | Engine | Open |

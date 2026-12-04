@@ -24,6 +24,9 @@ export type Expectation =
   | { part: string; connection: 'correct' | 'low' | 'high' }
   | { part: string; ampsBelow: number }
   | { insulation: [string, string]; minMOhm: number }
+  /** Drive output frequency (Hz, signed: reverse is negative) and PID process value within a range. */
+  | { part: string; hz: [number, number] }
+  | { part: string; pv: [number, number] }
   /** An appliance (heater) has supply. */
   | { part: string; powered: boolean }
   /** A device setting must be within limits, or one of a list. */
@@ -71,6 +74,8 @@ export function holds(c: Circuit, e: Expectation): boolean {
   if ('feedsMotor' in e) return c.motorFedBy(e.part) === e.feedsMotor;
   const s = c.status(e.part);
   if ('powered' in e) return !!s.on === e.powered;
+  if ('hz' in e) return s.hz !== undefined && s.hz >= e.hz[0] && s.hz <= e.hz[1];
+  if ('pv' in e) return s.pv !== undefined && s.pv >= e.pv[0] && s.pv <= e.pv[1];
   if ('input' in e) return !!s.inputs?.[e.input] === e.on;
   if ('output' in e) return !!s.output === e.output;
   if ('mA' in e) return s.mA !== undefined && s.mA >= e.mA[0] && s.mA <= e.mA[1];

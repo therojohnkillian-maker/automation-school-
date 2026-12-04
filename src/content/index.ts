@@ -15,6 +15,9 @@ import m3SoftStarter from '../../content/circuits/m3-soft-starter.json';
 import m4Overcurrent from '../../content/circuits/m4-overcurrent.json';
 import m4Rcd from '../../content/circuits/m4-rcd.json';
 import m4MotorProt from '../../content/circuits/m4-motor-prot.json';
+import m5Basic from '../../content/circuits/m5-vfd-basic.json';
+import m5Control from '../../content/circuits/m5-vfd-control.json';
+import m5Pid from '../../content/circuits/m5-vfd-pid.json';
 import m0l1 from '../../content/modules/m0-safety/m0-l1-safe-isolation.json';
 import m3l1 from '../../content/modules/m3-motors/m3-l1-dol-starter.json';
 import m3l2 from '../../content/modules/m3-motors/m3-l2-links-insulation.json';
@@ -24,6 +27,9 @@ import m3l5 from '../../content/modules/m3-motors/m3-l5-soft-starter.json';
 import m4l1 from '../../content/modules/m4-protection/m4-l1-overcurrent.json';
 import m4l2 from '../../content/modules/m4-protection/m4-l2-rcd.json';
 import m4l3 from '../../content/modules/m4-protection/m4-l3-motor-protection.json';
+import m5l1 from '../../content/modules/m5-vfd/m5-l1-vfd-basics.json';
+import m5l2 from '../../content/modules/m5-vfd/m5-l2-vfd-control.json';
+import m5l3 from '../../content/modules/m5-vfd/m5-l3-vfd-pid.json';
 import m1l1 from '../../content/modules/m1-fundamentals/m1-l1-measurement.json';
 import m1l2 from '../../content/modules/m1-fundamentals/m1-l2-drawings.json';
 import m2l1 from '../../content/modules/m2-instruments/m2-l1-sensors.json';
@@ -35,6 +41,7 @@ import t4 from '../../content/templates/t4-tank.json';
 import t1 from '../../content/templates/t1-dol.json';
 import t2 from '../../content/templates/t2-fwd-rev.json';
 import t3 from '../../content/templates/t3-star-delta.json';
+import t5 from '../../content/templates/t5-vfd-pid.json';
 
 export interface ModuleInfo {
   id: string;
@@ -68,9 +75,12 @@ export const circuits: Record<string, CircuitJson> = {
   'm4-overcurrent': m4Overcurrent as unknown as CircuitJson,
   'm4-rcd': m4Rcd as unknown as CircuitJson,
   'm4-motor-prot': m4MotorProt as unknown as CircuitJson,
+  'm5-vfd-basic': m5Basic as unknown as CircuitJson,
+  'm5-vfd-control': m5Control as unknown as CircuitJson,
+  'm5-vfd-pid': m5Pid as unknown as CircuitJson,
 };
 
-const rawLessons: unknown[] = [m0l1, m1l1, m1l2, m2l1, m2l2, m3l1, m3l2, m3l3, m3l4, m3l5, m4l1, m4l2, m4l3];
+const rawLessons: unknown[] = [m0l1, m1l1, m1l2, m2l1, m2l2, m3l1, m3l2, m3l3, m3l4, m3l5, m4l1, m4l2, m4l3, m5l1, m5l2, m5l3];
 export const lessons: Lesson[] = rawLessons.map((l) => lessonSchema.parse(l));
 export const lessonById = (id: string) => lessons.find((l) => l.id === id);
 export const moduleById = (id: string) => catalog.modules.find((m) => m.id === id);
@@ -87,5 +97,5 @@ export function lessonsInOrder(): Lesson[] {
 }
 
 export const templateCatalog = templateCatalogJson as { templates: { number: number; title: string; moduleId: string; id: string | null }[] };
-export const templates: Template[] = [t1, t2, t3, t4].map((t) => templateSchema.parse(t));
+export const templates: Template[] = [t1, t2, t3, t4, t5].map((t) => templateSchema.parse(t));
 export const templateById = (id: string) => templates.find((t) => t.id === id);

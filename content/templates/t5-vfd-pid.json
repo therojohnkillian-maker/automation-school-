@@ -1,0 +1,263 @@
+{
+  "id": "t5-vfd-pid",
+  "number": 5,
+  "moduleId": "m5",
+  "version": "1.0.0",
+  "title": "VFD pump with pressure PID",
+  "summary": "Washdown pump P-21: a 2.2 kW pump on a variable speed drive holding 4 bar with the drive's PID and a 4–20 mA transmitter.",
+  "circuit": "m5-vfd-pid",
+  "brief": "**Client:** Riverside food plant (fictional).\n**Equipment:** washdown pump **P-21**, 2.2 kW motor (4.6 A, 1430 rpm), drive **T1**, pressure transmitter **PT-101** (0–10 bar, 2-wire 4–20 mA).\n\nThe pump must hold **4 bar** in the washdown ring main whatever the number of hoses in use, and stop safely if the pressure signal is lost.\n\n**Scope**\n- Drive supply via C16 breaker Q1; screened motor cable; earthing.\n- RUN switch to DI1 (terminal start/stop).\n- PT-101 loop-powered from the drive +24 V into AI2 (4–20 mA, 0–10 bar).\n- Drive PID: setpoint 4 bar, minimum 15 Hz, maximum 50 Hz, ramps 5 s / 10 s; AI2 signal-loss trip enabled.\n- Independent pressure relief valve (mechanical, by others).\n\n**Deliverables:** wired and commissioned drive, parameter record, test sheet.",
+  "ioList": [
+    {
+      "tag": "S1",
+      "description": "Pump RUN switch",
+      "type": "Maintained switch, NO",
+      "range": "24 V DC",
+      "connection": "T1 +24 → S1 → T1 DI1"
+    },
+    {
+      "tag": "PT-101",
+      "description": "Ring main pressure",
+      "type": "2-wire 4–20 mA transmitter",
+      "range": "0–10 bar",
+      "connection": "T1 +24 → PT1 + ; PT1 − → T1 AI2"
+    },
+    {
+      "tag": "T1",
+      "description": "Variable speed drive",
+      "type": "400 V 3~ drive with PID",
+      "range": "15–50 Hz",
+      "connection": "L1-L3 from Q1; U-V-W to M1"
+    },
+    {
+      "tag": "M1",
+      "description": "Pump motor",
+      "type": "3-phase induction",
+      "range": "2.2 kW, 4.6 A, 1430 rpm",
+      "connection": "U1 V1 W1, PE"
+    }
+  ],
+  "logic": [
+    {
+      "function": "Run",
+      "condition": "S1 on, no fault",
+      "action": "Drive starts at 15 Hz, PID takes over"
+    },
+    {
+      "function": "Hold pressure",
+      "condition": "Running",
+      "action": "Speed = PID(4 bar − PV), limited 15–50 Hz"
+    },
+    {
+      "function": "Demand rises",
+      "condition": "Pressure falls",
+      "action": "Drive speeds up"
+    },
+    {
+      "function": "Signal lost",
+      "condition": "AI2 < 2 mA while running",
+      "action": "Drive trips \"AI2 signal lost\", pump coasts to stop"
+    },
+    {
+      "function": "Stop",
+      "condition": "S1 off",
+      "action": "Ramp to stop over 10 s"
+    }
+  ],
+  "logicNote": "The PID cannot protect against a transmitter that fails with a low but valid signal: the relief valve (independent protection) covers that.",
+  "schedule": [
+    {
+      "step": "Isolate, lock off, prove dead (wait DC bus discharge on existing drive)",
+      "who": "Technician",
+      "hours": 0.5
+    },
+    {
+      "step": "Mount drive, run screened motor cable, earth",
+      "who": "Technician",
+      "hours": 2
+    },
+    {
+      "step": "Wire RUN switch and PT-101 loop",
+      "who": "Technician",
+      "hours": 1
+    },
+    {
+      "step": "Dead tests: continuity, insulation (drive disconnected), loop polarity",
+      "who": "Technician",
+      "hours": 1
+    },
+    {
+      "step": "Enter motor data, ramps, limits, AI2 range, PID setpoint and gains",
+      "who": "Technician",
+      "hours": 1
+    },
+    {
+      "step": "Run, tune with step changes, test signal loss; record parameters",
+      "who": "Technician + supervisor",
+      "hours": 1.5
+    }
+  ],
+  "schematicIntro": "The working system. Switch S1 on and use the water demand buttons under the drive display to open and close hoses.",
+  "testIntro": "Run the system and record each result. Start each row from rest: switch S1 off and let the pump stop.",
+  "testSheet": [
+    {
+      "id": "r1",
+      "text": "S1 on, after 30 s: pressure shown on the drive",
+      "setup": [
+        {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      ],
+      "wait": 30000,
+      "part": "T1",
+      "field": "pv",
+      "unit": "bar"
+    },
+    {
+      "id": "r2",
+      "text": "S1 on, after 30 s: drive output frequency",
+      "setup": [
+        {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      ],
+      "wait": 30000,
+      "part": "T1",
+      "field": "hz",
+      "unit": "Hz"
+    },
+    {
+      "id": "r3",
+      "text": "S1 on, after 30 s: loop current from PT-101",
+      "setup": [
+        {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      ],
+      "wait": 30000,
+      "part": "PT1",
+      "field": "mA",
+      "unit": "mA"
+    },
+    {
+      "id": "r4",
+      "text": "Demand 100%, after 30 s: drive output frequency",
+      "setup": [
+        {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        },
+        {
+          "kind": "setting",
+          "part": "T1",
+          "param": "demand",
+          "value": 1
+        }
+      ],
+      "wait": 30000,
+      "part": "T1",
+      "field": "hz",
+      "unit": "Hz"
+    },
+    {
+      "id": "r5",
+      "text": "Running, then S1 off and wait 15 s: is the drive output on?",
+      "setup": [
+        {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        },
+        {
+          "kind": "switch",
+          "part": "S1",
+          "on": false
+        }
+      ],
+      "wait": 15000,
+      "part": "T1",
+      "field": "energised",
+      "unit": ""
+    }
+  ],
+  "faults": [
+    {
+      "id": "t5-loop",
+      "kind": "wire-open",
+      "wire": "c5",
+      "report": "The PT-101 loop wire to AI2 is broken: the drive trips on AI2 signal loss."
+    },
+    {
+      "id": "t5-range",
+      "kind": "setting",
+      "part": "T1",
+      "param": "ai2Max",
+      "value": 16,
+      "report": "AI2 is scaled 0–16 bar instead of 0–10 bar: the ring main runs at about 2.5 bar."
+    },
+    {
+      "id": "t5-tx",
+      "kind": "tx-failed",
+      "part": "PT1",
+      "report": "PT-101 has failed low: the drive runs the pump at full speed."
+    },
+    {
+      "id": "t5-ref",
+      "kind": "setting",
+      "part": "T1",
+      "param": "refSource",
+      "value": "AI1",
+      "report": "The speed reference is set to AI1 (nothing connected) instead of PID: the pump runs at minimum speed."
+    }
+  ],
+  "faultChecks": [
+    {
+      "do": {
+        "kind": "switch",
+        "part": "S1",
+        "on": true
+      }
+    },
+    {
+      "wait": 30000
+    },
+    {
+      "expect": {
+        "part": "T1",
+        "tripped": false
+      },
+      "fail": "The drive tripped."
+    },
+    {
+      "expect": {
+        "part": "PT1",
+        "mA": [
+          10.0,
+          10.8
+        ]
+      },
+      "fail": "The real pressure is not 4 bar."
+    },
+    {
+      "expect": {
+        "part": "T1",
+        "pv": [
+          3.8,
+          4.2
+        ]
+      },
+      "fail": "The drive does not read 4 bar."
+    }
+  ],
+  "extraReports": [
+    "Nothing is wrong: the system works as specified."
+  ],
+  "modelAnswer": "**Test sheet:** pressure **4.0 bar**; frequency about **41 Hz** at 50% demand; loop current about **10.4 mA** (4 + 4/10 × 16). At 100% demand the drive reaches about **50 Hz** and still holds 4 bar. After S1 off the drive ramps down and its output goes off.\n\n**Parameter record:** motor 400 V / 4.6 A / 50 Hz / 1430 rpm; ramps 5 s / 10 s; 15–50 Hz; reference PID; AI2 0–10 bar; SP 4 bar; Kp 5 Hz/bar; Ti 2 s.\n\n**Fault notes:** compare the drive's PV with the loop current measured in series with PT-101. If they disagree, check the AI2 scaling. If the pump runs flat out with a low reading, suspect the transmitter; the relief valve is the protection, not the PID."
+}

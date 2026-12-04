@@ -1,0 +1,481 @@
+{
+  "id": "m5-l3",
+  "moduleId": "m5",
+  "version": "1.0.0",
+  "title": "Pressure control with the drive's PID",
+  "minutes": 60,
+  "summary": "Wire a pressure transmitter to the drive, scale it, set the PID setpoint and gains, and keep a pump at constant pressure.",
+  "requires": [
+    "m5-l2",
+    "m2-l2"
+  ],
+  "why": {
+    "text": "The washdown pump at the fictional Riverside plant runs flat out all day, with a valve throttling it back. Hoses burst when demand drops. A drive with its built-in PID controller can run the pump only as fast as needed to hold a steady pressure, saving energy and protecting the pipework."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "Closed-loop control",
+        "text": "In **open loop** you set a speed and hope the pressure is right. In **closed loop** the drive measures the pressure (process value, PV), compares it with what you want (setpoint, SP), and adjusts the speed itself.\n\nWhen demand rises, pressure falls, so the drive speeds up. When demand falls, it slows down.",
+        "circuit": "m5-vfd-pid"
+      },
+      {
+        "title": "Wiring the transmitter",
+        "text": "A 2-wire 4–20 mA pressure transmitter can be powered by the drive: **+24 V → PT1 +**, **PT1 − → AI2**. AI2 has a 250 Ω input to AGND, so 4–20 mA gives 1–5 V across it.\n\nSet AI2's range to match the transmitter label: here 4 mA = 0 bar, 20 mA = 10 bar. A wrong range makes the drive control to the wrong real pressure."
+      },
+      {
+        "title": "PI in plain words",
+        "text": "- **Kp (gain)**: how hard the drive reacts to the error now. Too low: sluggish. Too high: the speed hunts up and down.\n- **Ti (integral time)**: how quickly it removes the remaining error. Shorter is faster, too short makes it oscillate.\n\nMost pump loops use P and I only; D (derivative) is usually left off because pressure signals are noisy."
+      },
+      {
+        "title": "Live zero and signal loss",
+        "text": "A 4–20 mA signal never goes below about 4 mA when healthy. If the loop breaks, the current drops to 0. A drive set to watch AI2 trips with \"AI2 signal lost\" instead of running the pump flat out.\n\nA failed transmitter that sends a low but valid-looking current is more dangerous: the drive thinks pressure is low and speeds up. That is why high-pressure protection should be independent of the control loop."
+      },
+      {
+        "title": "Tuning on site",
+        "text": "1. Start with the maker's suggested gains.\n2. Make a step change (open a valve, change the setpoint) and watch PV and speed.\n3. Sluggish? Raise Kp or shorten Ti a little. Hunting? Lower Kp or lengthen Ti.\n4. Change one thing at a time and record what you changed."
+      }
+    ]
+  },
+  "show": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-pid",
+    "intro": "The drive holds the pump at 4 bar using PT1 on AI2. Use the demand buttons under the display to open and close the water outlets.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Switch **S1 RUN** on. The drive starts at its minimum speed and the PID brings the pressure up to 4 bar.",
+        "when": [
+          {
+            "part": "T1",
+            "pv": [
+              3.8,
+              4.2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "text": "Measure **AI2 to AGND** in V=. At 4 bar PT1 sends about 10.4 mA, which is about 2.6 V across AI2's 250 Ω.",
+        "measure": {
+          "a": "T1:AI2",
+          "b": "T1:AGND",
+          "mode": "VDC"
+        }
+      },
+      {
+        "id": "t3",
+        "text": "Press **+ more** demand to 100%. Pressure dips, the drive speeds up and brings it back to 4 bar.",
+        "when": [
+          {
+            "part": "T1",
+            "hz": [
+              46,
+              51
+            ]
+          },
+          {
+            "part": "T1",
+            "pv": [
+              3.7,
+              4.3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "text": "Press **− less** down to 0% demand. The drive slows down to hold 4 bar, saving energy.",
+        "when": [
+          {
+            "part": "T1",
+            "hz": [
+              30,
+              38
+            ]
+          },
+          {
+            "part": "T1",
+            "pv": [
+              3.7,
+              4.3
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-pid",
+    "checks": [
+      {
+        "expect": {
+          "part": "T1",
+          "param": "setpoint",
+          "min": 3.9,
+          "max": 4.1
+        },
+        "fail": "Set the PID setpoint to 4 bar, as the job asks."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "param": "ai2Max",
+          "min": 9.9,
+          "max": 10.1
+        },
+        "fail": "The AI2 range must match PT1: 4–20 mA = 0–10 bar."
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      },
+      {
+        "wait": 30000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive tripped. AI2 signal lost means the 4–20 mA loop is open: +24 V → PT1 + ; PT1 − → AI2."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "pv": [
+            3.8,
+            4.2
+          ]
+        },
+        "fail": "After 30 s the drive's pressure reading is not at the 4 bar setpoint. Check the setpoint and the PID gains (Kp about 5 Hz/bar, Ti about 2 s)."
+      },
+      {
+        "expect": {
+          "part": "PT1",
+          "mA": [
+            10.0,
+            10.8
+          ]
+        },
+        "fail": "The real pressure is not 4 bar (PT1 should send about 10.4 mA). Does the AI2 range match the transmitter (0–10 bar)?"
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "T1",
+          "param": "demand",
+          "value": 1
+        }
+      },
+      {
+        "wait": 30000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "pv": [
+            3.7,
+            4.3
+          ]
+        },
+        "fail": "With more water demand the drive did not hold the pressure."
+      },
+      {
+        "expect": {
+          "part": "PT1",
+          "mA": [
+            9.8,
+            11.0
+          ]
+        },
+        "fail": "With more water demand the real pressure moved away from 4 bar."
+      }
+    ],
+    "guidedStart": [
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "setpoint",
+        "value": 0
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "ai2Max",
+        "value": 16
+      }
+    ],
+    "guided": {
+      "intro": "Wire the **pressure transmitter loop** to the drive, then set the **setpoint (4 bar)** and the **AI2 range** to match PT1 (0–10 bar).",
+      "removeWires": [
+        "c4",
+        "c5"
+      ],
+      "configure": [
+        "T1:setpoint,ai2Max"
+      ],
+      "hints": [
+        "Loop: T1:+24 to PT1:+, and PT1:- to T1:AI2. AI2 returns to AGND inside the drive.",
+        "Setpoint: 4 bar.",
+        "AI2 range: 20 mA = 10 bar (PT1's label)."
+      ]
+    },
+    "unguided": {
+      "intro": "The drive has been reset to poor settings. Wire the loop and the RUN switch, and set the setpoint, AI2 range and PID gains so it holds 4 bar within 30 s.",
+      "removeWires": [
+        "c1",
+        "c3",
+        "c4",
+        "c5"
+      ],
+      "configure": [
+        "T1:setpoint,ai2Max,kp,ti"
+      ]
+    },
+    "unguidedStart": [
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "setpoint",
+        "value": 0
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "ai2Max",
+        "value": 16
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "kp",
+        "value": 0.2
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "ti",
+        "value": 100
+      }
+    ]
+  },
+  "break": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-pid",
+    "intro": "This pump system has **one hidden fault**. Run it, compare the drive's pressure reading with what PT1 is really sending, and check the settings. In this simulator you may measure voltage with the power on. On a real drive, live testing is only allowed when it is justified, by a competent person, following the site risk assessment and GS38. Remember the DC bus stays charged after isolation.",
+    "symptomChecks": [
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      },
+      {
+        "wait": 30000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive tripped. AI2 signal lost means the 4–20 mA loop is open: +24 V → PT1 + ; PT1 − → AI2."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "pv": [
+            3.8,
+            4.2
+          ]
+        },
+        "fail": "After 30 s the drive's pressure reading is not at the 4 bar setpoint. Check the setpoint and the PID gains (Kp about 5 Hz/bar, Ti about 2 s)."
+      },
+      {
+        "expect": {
+          "part": "PT1",
+          "mA": [
+            10.0,
+            10.8
+          ]
+        },
+        "fail": "The real pressure is not 4 bar (PT1 should send about 10.4 mA). Does the AI2 range match the transmitter (0–10 bar)?"
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "T1",
+          "param": "demand",
+          "value": 1
+        }
+      },
+      {
+        "wait": 30000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "pv": [
+            3.7,
+            4.3
+          ]
+        },
+        "fail": "With more water demand the drive did not hold the pressure."
+      },
+      {
+        "expect": {
+          "part": "PT1",
+          "mA": [
+            9.8,
+            11.0
+          ]
+        },
+        "fail": "With more water demand the real pressure moved away from 4 bar."
+      }
+    ],
+    "faults": [
+      {
+        "id": "v3-loop",
+        "kind": "wire-open",
+        "wire": "c5",
+        "report": "The transmitter loop wire from PT1 − to AI2 is broken: AI2 signal lost."
+      },
+      {
+        "id": "v3-range",
+        "kind": "setting",
+        "part": "T1",
+        "param": "ai2Max",
+        "value": 16,
+        "report": "AI2 is scaled 0–16 bar but PT1 is 0–10 bar: the drive holds the wrong real pressure (too low)."
+      },
+      {
+        "id": "v3-gain",
+        "kind": "setting",
+        "part": "T1",
+        "param": "kp",
+        "value": 0.2,
+        "more": {
+          "ti": 100
+        },
+        "report": "The PID gains are far too low (Kp 0.2, Ti 100 s): the pressure never reaches the setpoint."
+      },
+      {
+        "id": "v3-tx",
+        "kind": "tx-failed",
+        "part": "PT1",
+        "report": "PT1 has failed with a low output: the drive thinks the pressure is low and drives the pump to full speed (over-pressure)."
+      }
+    ],
+    "parMeasurements": 4,
+    "parSeconds": 420,
+    "extraReports": [
+      "Nothing is wrong with the pump system."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "In closed-loop pressure control, what does the drive compare?",
+        "options": [
+          "The setpoint with the measured pressure (process value)",
+          "The motor current with the nameplate",
+          "AI1 with AI2",
+          "The speed with the ramp time"
+        ],
+        "answer": 0,
+        "explain": "The difference (error) drives the PID output, which sets the speed."
+      },
+      {
+        "id": "q2",
+        "text": "PT1 is 0–10 bar but AI2 is scaled 0–16 bar. Setpoint 4 bar. What real pressure does the pump hold?",
+        "options": [
+          "About 2.5 bar",
+          "4 bar",
+          "6.4 bar",
+          "10 bar"
+        ],
+        "answer": 0,
+        "explain": "The drive works out pressure on a 0–16 bar scale. It holds 4 bar on that wrong scale, which is only 4 × 10 ÷ 16 = 2.5 bar of real pressure."
+      },
+      {
+        "id": "q3",
+        "text": "The pressure hunts up and down around the setpoint. What do you try first?",
+        "options": [
+          "Reduce Kp or lengthen Ti a little",
+          "Increase Kp",
+          "Shorten Ti",
+          "Remove the transmitter"
+        ],
+        "answer": 0,
+        "explain": "Hunting means the loop is too aggressive."
+      },
+      {
+        "id": "q4",
+        "text": "The transmitter wire breaks. What should a well set-up drive do?",
+        "options": [
+          "Trip on AI2 signal loss, not run flat out",
+          "Run at maximum speed",
+          "Keep the last speed for ever",
+          "Reverse the pump"
+        ],
+        "answer": 0,
+        "explain": "Below about 4 mA is not a valid signal. Detecting it prevents uncontrolled running.",
+        "critical": true
+      },
+      {
+        "id": "q5",
+        "text": "Why should over-pressure protection be independent of the PID loop?",
+        "options": [
+          "If the transmitter fails low, the PID will speed the pump up and over-pressurise the system",
+          "It is cheaper",
+          "The PID cannot measure pressure",
+          "It is not needed"
+        ],
+        "answer": 0,
+        "explain": "A separate pressure switch or relief valve still works when the control loop is fooled.",
+        "critical": true
+      },
+      {
+        "id": "q6",
+        "text": "You are changing PID settings on a running pump. What is the safe way to work?",
+        "options": [
+          "Change one setting at a time, watch the result, record it, and stay within limits agreed with operations",
+          "Change everything at once",
+          "Turn off all protections first",
+          "Set maximum gain to finish quickly"
+        ],
+        "answer": 0,
+        "explain": "Small, recorded changes keep the process under control."
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Wires a loop-powered 4–20 mA transmitter to the drive analog input and checks the loop current."
+      },
+      {
+        "id": "a2",
+        "text": "Scales the analog input to the transmitter range and sets the PID setpoint."
+      },
+      {
+        "id": "a3",
+        "text": "Makes a step change and adjusts Kp/Ti one at a time, recording the effect."
+      },
+      {
+        "id": "a4",
+        "text": "Demonstrates the drive's response to a broken transmitter loop."
+      }
+    ]
+  }
+}

@@ -188,13 +188,16 @@ export function BuildCircuitStep({ lesson, progress, done, record }: StepProps) 
         <aside className="lab-side">
           {result && <Notice kind={result.passed ? 'ok' : 'error'}>{result.text}</Notice>}
           {warn && <Notice kind="warn">{warn}</Notice>}
-          {configure.map((part) => {
+          {configure.map((entry) => {
+            // "T1:motorAmps,accelS" shows only those settings of T1.
+            const [part, only] = entry.split(':');
             const st = sim.circuit.status(part);
             if (st.type !== 'ai' && st.type !== 'trip')
               return (
                 <SettingsPanel
                   key={part}
                   part={part}
+                  only={only ? only.split(',') : undefined}
                   status={st}
                   onApply={(param, value) => {
                     setSettings((cur) => ({ ...cur, [part]: { ...cur[part], [param]: value } }));

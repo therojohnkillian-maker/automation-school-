@@ -24,6 +24,8 @@ const expectation = z.union([
   z.object({ part: z.string(), motor: z.enum(['running', 'starting', 'stopped-or-coasting', 'not-powered']), direction: z.enum(['forward', 'reverse']).optional() }).strict(),
   z.object({ part: z.string(), locked: z.boolean() }).strict(),
   z.object({ part: z.string(), powered: z.boolean() }).strict(),
+  z.object({ part: z.string(), hz: z.tuple([z.number(), z.number()]) }).strict(),
+  z.object({ part: z.string(), pv: z.tuple([z.number(), z.number()]) }).strict(),
   z.object({ part: z.string(), timerDone: z.boolean() }).strict(),
   z.object({ part: z.string(), connection: z.enum(['correct', 'low', 'high']) }).strict(),
   z.object({ part: z.string(), ampsBelow: z.number().positive() }).strict(),
@@ -199,7 +201,7 @@ export const templateSchema = z.object({
         text: z.string(),
         setup: z.array(command).default([]),
         part: z.string(),
-        field: z.enum(['mA', 'eng', 'lit', 'energised', 'amps', 'rpm', 'vac']),
+        field: z.enum(['mA', 'eng', 'lit', 'energised', 'amps', 'rpm', 'vac', 'hz', 'pv']),
         unit: z.string(),
         /** Simulated time to let pass after the setup, ms (motors need time to start). */
         wait: z.number().int().nonnegative().default(0),

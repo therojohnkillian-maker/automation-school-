@@ -1,0 +1,645 @@
+{
+  "id": "m5-l2",
+  "moduleId": "m5",
+  "version": "1.0.0",
+  "title": "VFD control wiring: start, direction, speed reference and status",
+  "minutes": 60,
+  "summary": "Wire the drive's digital inputs, a speed potentiometer and its relay outputs, and find control wiring faults by measuring.",
+  "requires": [
+    "m5-l1"
+  ],
+  "why": {
+    "text": "Conveyor **CV-9** at the fictional Riverside plant has a drive in a local control box: a RUN switch, a REVERSE switch, a speed knob and two lamps. Operators say \"the knob does nothing\" and \"it starts on its own\". Both are control wiring faults you can find with a meter in minutes, if you know how drive terminals work."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "Control terminals",
+        "text": "Most drives have the same kinds of control terminals (names vary by maker):\n- **Digital inputs** (DI1, DI2…) for run, reverse, reset, preset speeds.\n- **Internal supplies**: +24 V for the inputs, +10 V for a speed potentiometer, and their common/0 V terminals.\n- **Analog inputs**: 0–10 V (AI1) and 4–20 mA (AI2) for a speed reference or feedback.\n- **Relay outputs** (RO1, RO2) for running, fault and similar signals.",
+        "circuit": "m5-vfd-control"
+      },
+      {
+        "title": "Digital inputs",
+        "text": "Here the inputs are PNP (sourcing): a switch connects the drive's **+24 V** to DI1, and the input reads ON above about 15 V measured to DICOM.\n\nThe drive is set to take start/stop \"from terminals\". DI1 = run forward, DI2 = reverse. Keep run commands maintained (a switch, or a PLC output), not a momentary push button, unless the drive is set for 3-wire control."
+      },
+      {
+        "title": "Speed potentiometer on AI1",
+        "text": "A 10 kΩ potentiometer: one end to **+10 V**, the other end to **AGND**, the wiper to **AI1**. The drive reads 0–10 V and scales it between the minimum and maximum frequency:\n\nf = fmin + (V ÷ 10) × (fmax − fmin)\n\nWith 10–50 Hz: 0 V → 10 Hz, 5 V → 30 Hz, 10 V → 50 Hz. Swapping the pot's ends makes the knob work backwards."
+      },
+      {
+        "title": "Relay outputs",
+        "text": "A relay output is a clean contact the drive closes for a condition: **RO1 closes while running**, **RO2 closes on a fault** here. Use it to light a lamp, tell a PLC, or trip something else.\n\nThe contact has no supply of its own: feed it from a suitable supply (here the drive's own +24 V) and return to that supply's 0 V."
+      },
+      {
+        "title": "Fault finding the control side",
+        "text": "1. Read the drive display: is it getting a run command? What reference does it see?\n2. Measure **DI1 to DICOM** with RUN on: about 24 V means the drive sees the command.\n3. Measure **AI1 to AGND** while turning the pot: it should move smoothly from 0 to 10 V.\n4. Check the parameters: is the reference source really AI1? Is the maximum frequency right?\n\nThese are low-voltage circuits, but the drive's power terminals next to them are not."
+      }
+    ]
+  },
+  "show": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-control",
+    "intro": "A drive in terminal control: RUN and REVERSE switches, a speed potentiometer, and lamps on its relay outputs. Speed range 10–50 Hz.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Switch **S1 RUN** on. The drive starts at the speed set by the pot (50% → about 30 Hz) and H1 lights.",
+        "when": [
+          {
+            "part": "M1",
+            "motor": "running"
+          },
+          {
+            "part": "H1",
+            "lit": true
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "text": "Measure **AI1 to AGND** in V=. About 5 V with the pot at 50%.",
+        "measure": {
+          "a": "T1:AI1",
+          "b": "T1:AGND",
+          "mode": "VDC"
+        }
+      },
+      {
+        "id": "t3",
+        "text": "Turn **P1 up to 100%**. The drive ramps to 50 Hz.",
+        "when": [
+          {
+            "part": "T1",
+            "hz": [
+              49,
+              51
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "text": "Switch **S2 REVERSE** on. The drive ramps down through zero and runs in reverse.",
+        "when": [
+          {
+            "part": "T1",
+            "hz": [
+              -51,
+              -49
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "text": "Switch **S1** off. The drive ramps to a stop and H1 goes out.",
+        "when": [
+          {
+            "part": "T1",
+            "energised": false
+          },
+          {
+            "part": "H1",
+            "lit": false
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-control",
+    "checks": [
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive shows a fault at power-up. Check for a short on its +24 V or +10 V terminals."
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "stopped-or-coasting"
+        },
+        "fail": "The motor runs without the RUN switch. Is DI1 wired straight to +24 V?"
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      },
+      {
+        "wait": 6000
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "running",
+          "direction": "forward"
+        },
+        "fail": "RUN (S1) does not start the drive forward. S1 switches the drive's +24 V to DI1."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            28,
+            32
+          ]
+        },
+        "fail": "With the pot at 50% the drive should run at about 30 Hz (range 10–50 Hz). Check the pot: +10 V to one end, AGND to the other, wiper to AI1."
+      },
+      {
+        "expect": {
+          "part": "H1",
+          "lit": true
+        },
+        "fail": "The RUNNING lamp H1 does not light. It is switched by relay RO1 from the drive's +24 V, returning to DICOM."
+      },
+      {
+        "do": {
+          "kind": "set",
+          "part": "P1",
+          "value": 100
+        }
+      },
+      {
+        "wait": 4000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            49,
+            51
+          ]
+        },
+        "fail": "With the pot at 100% the drive should reach 50 Hz. Are the pot's ends swapped, or the maximum frequency wrong?"
+      },
+      {
+        "do": {
+          "kind": "set",
+          "part": "P1",
+          "value": 0
+        }
+      },
+      {
+        "wait": 10000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            9,
+            11
+          ]
+        },
+        "fail": "With the pot at 0% the drive should run at its minimum, 10 Hz."
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S2",
+          "on": true
+        }
+      },
+      {
+        "wait": 8000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            -11,
+            -9
+          ]
+        },
+        "fail": "REVERSE (S2) does not reverse the drive. S2 switches +24 V to DI2."
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S2",
+          "on": false
+        }
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": false
+        }
+      },
+      {
+        "wait": 6000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "energised": false
+        },
+        "fail": "The drive did not stop when RUN was switched off."
+      },
+      {
+        "expect": {
+          "part": "H1",
+          "lit": false
+        },
+        "fail": "H1 stays lit with the drive stopped."
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "M1",
+          "param": "jammed",
+          "value": 1
+        }
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      },
+      {
+        "wait": 500
+      },
+      {
+        "expect": {
+          "part": "H2",
+          "lit": true
+        },
+        "fail": "With the drive in fault, the FAULT lamp H2 does not light. It is switched by relay RO2."
+      }
+    ],
+    "guided": {
+      "intro": "Wire the **RUN switch to DI1**, the **speed pot** (three wires) and the **RUNNING lamp**. The rest is done.",
+      "removeWires": [
+        "c3",
+        "c5",
+        "c6",
+        "c7",
+        "c10"
+      ],
+      "hints": [
+        "RUN: S1:14 to T1:DI1 (S1:13 is already fed from +24 V).",
+        "Pot: T1:+10 to P1:1, P1:3 to T1:AGND, and the wiper P1:2 to T1:AI1.",
+        "Lamp: T1:RO1NO to H1:X1 (RO1C is fed from +24 V, H1:X2 returns to DICOM)."
+      ]
+    },
+    "unguided": {
+      "intro": "Now wire all the control circuit: both switches, the pot, both relay outputs and both lamps.",
+      "removeWires": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11",
+        "c12",
+        "c13"
+      ]
+    }
+  },
+  "break": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-control",
+    "intro": "This drive has **one hidden control fault**. Operate it, read the display, and measure the control terminals. In this simulator you may measure voltage with the power on. On a real drive, live testing is only allowed when it is justified, by a competent person, following the site risk assessment and GS38. Remember the DC bus stays charged after isolation.",
+    "symptomChecks": [
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive shows a fault at power-up. Check for a short on its +24 V or +10 V terminals."
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "stopped-or-coasting"
+        },
+        "fail": "The motor runs without the RUN switch. Is DI1 wired straight to +24 V?"
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      },
+      {
+        "wait": 6000
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "running",
+          "direction": "forward"
+        },
+        "fail": "RUN (S1) does not start the drive forward. S1 switches the drive's +24 V to DI1."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            28,
+            32
+          ]
+        },
+        "fail": "With the pot at 50% the drive should run at about 30 Hz (range 10–50 Hz). Check the pot: +10 V to one end, AGND to the other, wiper to AI1."
+      },
+      {
+        "expect": {
+          "part": "H1",
+          "lit": true
+        },
+        "fail": "The RUNNING lamp H1 does not light. It is switched by relay RO1 from the drive's +24 V, returning to DICOM."
+      },
+      {
+        "do": {
+          "kind": "set",
+          "part": "P1",
+          "value": 100
+        }
+      },
+      {
+        "wait": 4000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            49,
+            51
+          ]
+        },
+        "fail": "With the pot at 100% the drive should reach 50 Hz. Are the pot's ends swapped, or the maximum frequency wrong?"
+      },
+      {
+        "do": {
+          "kind": "set",
+          "part": "P1",
+          "value": 0
+        }
+      },
+      {
+        "wait": 10000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            9,
+            11
+          ]
+        },
+        "fail": "With the pot at 0% the drive should run at its minimum, 10 Hz."
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S2",
+          "on": true
+        }
+      },
+      {
+        "wait": 8000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            -11,
+            -9
+          ]
+        },
+        "fail": "REVERSE (S2) does not reverse the drive. S2 switches +24 V to DI2."
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S2",
+          "on": false
+        }
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": false
+        }
+      },
+      {
+        "wait": 6000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "energised": false
+        },
+        "fail": "The drive did not stop when RUN was switched off."
+      },
+      {
+        "expect": {
+          "part": "H1",
+          "lit": false
+        },
+        "fail": "H1 stays lit with the drive stopped."
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "M1",
+          "param": "jammed",
+          "value": 1
+        }
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      },
+      {
+        "wait": 500
+      },
+      {
+        "expect": {
+          "part": "H2",
+          "lit": true
+        },
+        "fail": "With the drive in fault, the FAULT lamp H2 does not light. It is switched by relay RO2."
+      }
+    ],
+    "faults": [
+      {
+        "id": "v2-wiper",
+        "kind": "wire-open",
+        "wire": "c6",
+        "report": "The pot wiper wire to AI1 is broken: the drive always runs at minimum speed."
+      },
+      {
+        "id": "v2-di1",
+        "kind": "wire-open",
+        "wire": "c3",
+        "report": "The wire from S1 to DI1 is broken: the drive never gets a run command."
+      },
+      {
+        "id": "v2-ref",
+        "kind": "setting",
+        "part": "T1",
+        "param": "refSource",
+        "value": "keypad",
+        "report": "The speed reference is set to the keypad, not AI1: the pot is ignored."
+      },
+      {
+        "id": "v2-max",
+        "kind": "setting",
+        "part": "T1",
+        "param": "maxHz",
+        "value": 25,
+        "report": "The maximum frequency is set to 25 Hz: the drive never goes faster."
+      },
+      {
+        "id": "v2-bridge",
+        "kind": "extra-wire",
+        "a": "T1:DI1",
+        "b": "T1:+24",
+        "report": "DI1 is bridged to +24 V: the drive starts as soon as it is powered, without the RUN switch."
+      }
+    ],
+    "parMeasurements": 5,
+    "parSeconds": 420,
+    "extraReports": [
+      "Nothing is wrong with the control wiring."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "A 10 kΩ speed pot is wired to a drive. Which three terminals does it use?",
+        "options": [
+          "+10 V, AI1 (wiper) and AGND",
+          "+24 V, DI1 and DICOM",
+          "L1, L2 and L3",
+          "RO1C, RO1NO and DICOM"
+        ],
+        "answer": 0,
+        "explain": "The pot divides the drive's 10 V reference; the wiper voltage is the speed reference."
+      },
+      {
+        "id": "q2",
+        "text": "Speed range 10–50 Hz, AI1 reads 5 V. What frequency should the drive run at?",
+        "options": [
+          "30 Hz",
+          "25 Hz",
+          "50 Hz",
+          "10 Hz"
+        ],
+        "answer": 0,
+        "explain": "10 + (5/10) × (50 − 10) = 30 Hz."
+      },
+      {
+        "id": "q3",
+        "text": "The drive starts by itself as soon as it is switched on. What do you suspect?",
+        "options": [
+          "A run input bridged or a run command held on: treat it as a dangerous fault and isolate",
+          "A blown fuse",
+          "A faulty pot",
+          "Low supply voltage"
+        ],
+        "answer": 0,
+        "explain": "An unexpected start can injure someone. Isolate and find the cause before running it again.",
+        "critical": true
+      },
+      {
+        "id": "q4",
+        "text": "Turning the speed pot up makes the motor slow down. Why?",
+        "options": [
+          "The pot's ends (+10 V and AGND) are swapped",
+          "The motor phases are swapped",
+          "DI2 is on",
+          "The ramp is too short"
+        ],
+        "answer": 0,
+        "explain": "Swapping the ends reverses the voltage range of the wiper."
+      },
+      {
+        "id": "q5",
+        "text": "RUN is on but the drive does not start. You measure 24 V between DI1 and DICOM. What next?",
+        "options": [
+          "Check the drive settings and display: start source, faults, enable",
+          "Replace the switch",
+          "Check the motor insulation",
+          "Change the pot"
+        ],
+        "answer": 0,
+        "explain": "24 V at DI1 shows the command reaches the drive, so look at how the drive is set and what it reports."
+      },
+      {
+        "id": "q6",
+        "text": "What does a drive relay output (e.g. RO1) give you?",
+        "options": [
+          "A volt-free contact the drive closes for a condition such as running",
+          "A 230 V supply",
+          "A 4–20 mA signal",
+          "The motor current"
+        ],
+        "answer": 0,
+        "explain": "You supply the circuit it switches."
+      },
+      {
+        "id": "q7",
+        "text": "Before working on the drive's control terminals, what about the power terminals beside them?",
+        "options": [
+          "Treat them as live until isolated, discharged and proved dead",
+          "They are always safe",
+          "Only the motor terminals matter",
+          "Cover them with your hand"
+        ],
+        "answer": 0,
+        "explain": "Control terminals are low voltage; the DC bus and power terminals are not.",
+        "critical": true
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Wires run, reverse and a speed potentiometer to the drive control terminals to the drawing."
+      },
+      {
+        "id": "a2",
+        "text": "Sets the drive for terminal start/stop and AI1 speed reference with the required speed range."
+      },
+      {
+        "id": "a3",
+        "text": "Measures DI and AI signals at the drive terminals while operating the controls, and records them."
+      },
+      {
+        "id": "a4",
+        "text": "Wires a status lamp to a relay output and proves it works."
+      }
+    ]
+  }
+}

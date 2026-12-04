@@ -300,3 +300,4 @@ input[type="range"] { width: 100%; min-height: var(--tap); padding: 0; border: 0
 select, input, textarea { max-width: 100%; }
 /* Room below the page on phones so the last buttons are never under the bottom bar. */
 @media (max-width: 899px) { main { padding-bottom: 96px; } }
+.vfd-lcd { font: 600 12px ui-monospace, Menlo, Consolas, monospace; fill: #b8f5c4; }

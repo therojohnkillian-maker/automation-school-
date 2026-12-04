@@ -28,7 +28,7 @@ import type {
   WireJson,
 } from './types';
 
-type Source = 'L1' | 'L2' | 'L3' | 'N' | 'PE' | 'P24' | 'M0V';
+type Source = 'L1' | 'L2' | 'L3' | 'N' | 'PE' | 'P24' | 'M0V' | 'P10';
 export interface Pot {
   re: number;
   im: number;
@@ -47,6 +47,7 @@ export const SOURCE_POT: Record<Source, Pot> = {
   PE: ZERO,
   P24: { re: 0, im: 0, dc: 24 },
   M0V: ZERO,
+  P10: { re: 0, im: 0, dc: 10 },
 };
 
 export const PART_TERMINALS: Record<PartType, string[]> = {
@@ -77,7 +78,31 @@ export const PART_TERMINALS: Record<PartType, string[]> = {
   rcd2: ['1', '2', '3', '4'],
   heater: ['L', 'N', 'PE'],
   ptcrelay: ['A1', 'A2', 'T1', 'T2', '95', '96', '97', '98'],
+  vfd: ['L1', 'L2', 'L3', 'U', 'V', 'W', 'PE', '+24', 'DI1', 'DI2', 'DI3', 'DICOM', '+10', 'AI1', 'AI2', 'AGND', 'RO1C', 'RO1NO', 'RO2C', 'RO2NO'],
+  pot: ['1', '2', '3'],
 };
+
+/** Drive model constants (generic, simplified). */
+const VFD_OC = 2.0; // × motor FLC: hardware overcurrent trip
+const VFD_REGEN_TRIP = 0.15; // braking power (× rated) the drive can absorb without a braking resistor
+const VFD_AI_LOSS_MA = 2;
+const POT_OHMS = 10000;
+
+/** Live drive state. */
+interface DriveState {
+  freq: number; // signed Hz
+  output: boolean;
+  fault: string | null;
+  motorTh: number;
+  regenMs: number;
+  current: number;
+  dcBus: number;
+  keypadRun: boolean;
+  integ: number;
+  pv: number;
+  di3: boolean;
+  outLossMs: number;
+}
 
 /** MCB magnetic trip as a multiple of In, mid-band for each curve (VERIFY: bands B 3–5, C 5–10, D 10–20 × In). */
 export const MCB_MAGNETIC: Record<'B' | 'C' | 'D', number> = { B: 4, C: 7.5, D: 15 };
@@ -185,6 +210,7 @@ interface Runtime {
   tripCause: string;
   /** Motor winding temperature, °C. */
   wtemp: number;
+  drv: DriveState;
 }
 
 interface Analysis {
@@ -250,6 +276,7 @@ export class Circuit {
         leak: 0,
         tripCause: '',
         wtemp: MOTOR_AMBIENT,
+        drv: { freq: 0, output: false, fault: null, motorTh: 0, regenMs: 0, current: 0, dcBus: 0, keypadRun: false, integ: 0, pv: 0, di3: false, outLossMs: 0 },
       });
     }
     for (const f of faults) {
@@ -325,6 +352,11 @@ export class Circuit {
           this.note(`${name} is locked off. Remove the lock before switching on.`);
           return;
         }
+        if (p.def.type === 'vfd') {
+          p.drv.keypadRun = cmd.on;
+          this.note(`${name} keypad ${cmd.on ? 'RUN' : 'STOP'} pressed.`);
+          break;
+        }
         if (p.def.type === 'sw_no') {
           p.on = cmd.on;
           this.note(`${name} switched ${cmd.on ? 'on' : 'off'}.`);
@@ -355,7 +387,15 @@ export class Circuit {
         this.note(`${name} lock removed.`);
         break;
       case 'set':
-        if (p.def.type === 'tx2w') {
+        if (p.def.type === 'pot') {
+          p.value = Math.max(0, Math.min(100, cmd.value));
+          this.note(`${name} turned to ${Math.round(p.value)}%.`);
+        } else if (p.def.type === 'vfd') {
+          const lo = p.def.params?.minHz ?? 0;
+          const hi = p.def.params?.maxHz ?? 50;
+          p.def = { ...p.def, params: { ...p.def.params, keypadHz: Math.max(lo, Math.min(hi, cmd.value)) } };
+          this.note(`${name} keypad speed reference set to ${p.def.params?.keypadHz} Hz.`);
+        } else if (p.def.type === 'tx2w') {
           const lo = p.def.params?.rangeLo ?? 0;
           const hi = p.def.params?.rangeHi ?? 100;
           p.value = Math.min(hi + (hi - lo) * 0.1, Math.max(lo - (hi - lo) * 0.1, cmd.value));
@@ -397,6 +437,10 @@ export class Circuit {
         }
         break;
       case 'reset':
+        if (p.def.type === 'vfd') {
+          this.vfdReset(p.def.id);
+          break;
+        }
         if (p.def.type === 'ptcrelay') {
           if (!p.tripped) return;
           const r = this.ptcSensorOhms(p.def.id);
@@ -467,7 +511,10 @@ export class Circuit {
       if (t === 'isolator3' || t === 'mpcb3') add(p.on && !p.tripped, ['1', '2'], ['3', '4'], ['5', '6']);
       else if (t === 'mcb2' || t === 'rcd2') add(p.on && !p.tripped, ['1', '2'], ['3', '4']);
       else if (t === 'mcb3') add(p.on && !p.tripped, ['1', '2'], ['3', '4'], ['5', '6']);
-      else if (t === 'ptcrelay') {
+      else if (t === 'vfd') {
+        add(p.psuOn && p.drv.output && !p.drv.fault, ['RO1C', 'RO1NO']);
+        add(p.psuOn && !!p.drv.fault, ['RO2C', 'RO2NO']);
+      } else if (t === 'ptcrelay') {
         add(p.energised && !p.tripped, ['95', '96']);
         add(p.energised && p.tripped, ['97', '98']);
       }
@@ -504,6 +551,16 @@ export class Circuit {
     const out: [string, string, number][] = [];
     for (const [id, p] of this.parts) {
       if (hasCoil(p.def.type) && !p.burnt && !this.coilOpen(id)) out.push([key(id, 'A1'), key(id, 'A2'), COIL_OHMS]);
+      if (p.def.type === 'pot') {
+        const x = p.value / 100;
+        out.push([key(id, '1'), key(id, '2'), Math.max(1, POT_OHMS * (1 - x))]);
+        out.push([key(id, '2'), key(id, '3'), Math.max(1, POT_OHMS * x)]);
+      }
+      if (p.def.type === 'vfd') {
+        out.push([key(id, 'AI1'), key(id, 'AGND'), 100000]);
+        out.push([key(id, 'AI2'), key(id, 'AGND'), AI_OHMS]);
+        for (const d of ['DI1', 'DI2', 'DI3']) out.push([key(id, d), key(id, 'DICOM'), DI_OHMS]);
+      }
       if (p.def.type === 'heater') {
         out.push([key(id, 'L'), key(id, 'N'), p.def.params?.ohms ?? 26.45]);
         const ins = (this.faults.find((f) => f.kind === 'insulation' && f.part === id) as { megohms: number } | undefined)?.megohms ?? p.def.params?.insulationMOhm ?? 100;
@@ -565,6 +622,13 @@ export class Circuit {
       if (p.def.type === 'psu24' && p.psuOn && !p.tripped) {
         addSrc(key(id, 'P'), 'P24');
         addSrc(key(id, 'M'), 'M0V');
+      }
+      if (p.def.type === 'vfd' && p.psuOn && !p.tripped) {
+        // The drive's own control supplies: +24 V for inputs, +10 V for a speed potentiometer.
+        addSrc(key(id, '+24'), 'P24');
+        addSrc(key(id, '+10'), 'P10');
+        addSrc(key(id, 'DICOM'), 'M0V');
+        addSrc(key(id, 'AGND'), 'M0V');
       }
     }
     const conflicts: string[] = [];
@@ -718,6 +782,228 @@ export class Circuit {
     return amps;
   }
 
+  /** The drive feeding this motor's U1/V1/W1 directly, and +1/-1 for the order the phases are connected in. */
+  private vfdFor(motorId: string): { drive: Runtime; sense: 1 | -1 } | null {
+    const m = ['U1', 'V1', 'W1'].map((t) => this.nodeOf(key(motorId, t)));
+    for (const [id, p] of this.parts) {
+      if (p.def.type !== 'vfd') continue;
+      const o = ['U', 'V', 'W'].map((t) => this.nodeOf(key(id, t)));
+      if ([...o].sort().join('|') !== [...m].sort().join('|') || new Set(o).size < 3) continue;
+      const idx = o.map((n) => m.indexOf(n));
+      const even = (idx[0] === 0 && idx[1] === 1) || (idx[0] === 1 && idx[1] === 2) || (idx[0] === 2 && idx[1] === 0);
+      return { drive: p, sense: even ? 1 : -1 };
+    }
+    return null;
+  }
+
+  private vfdPrm(p: Runtime) {
+    const q = p.def.params ?? {};
+    return {
+      motorAmps: q.motorAmps ?? 1,
+      motorHz: q.motorHz ?? 50,
+      accelS: Math.max(0.1, q.accelS ?? 10),
+      decelS: Math.max(0.1, q.decelS ?? 10),
+      minHz: q.minHz ?? 0,
+      maxHz: q.maxHz ?? 50,
+      controlSource: q.controlSource ?? 'terminal',
+      refSource: q.refSource ?? 'AI1',
+      keypadHz: q.keypadHz ?? 0,
+      stopMode: q.stopMode ?? 'ramp',
+      brakingResistor: !!q.brakingResistor,
+      setpoint: q.setpoint ?? 0,
+      kp: q.kp ?? 1,
+      ti: Math.max(0.05, q.ti ?? 5),
+      ai2Max: q.ai2Max ?? 10,
+      loadType: q.loadType ?? 'constant',
+      loadTorque: q.loadTorque ?? 0.8,
+      inertia: q.inertia ?? 1,
+      pidTx: q.pidTx,
+      demand: q.demand ?? 0.5,
+    };
+  }
+
+  private vfdIO(id: string, a: Analysis) {
+    const v = (x: string, y: string) => voltageBetween(a.pots.get(a.uf.find(key(id, x))), a.pots.get(a.uf.find(key(id, y))));
+    return {
+      di1: v('DI1', 'DICOM').dc >= DI_ON_V,
+      di2: v('DI2', 'DICOM').dc >= DI_ON_V,
+      di3: v('DI3', 'DICOM').dc >= DI_ON_V,
+      ai1: Math.max(0, Math.min(10, v('AI1', 'AGND').dc)),
+      ai2mA: Math.max(0, (v('AI2', 'AGND').dc / AI_OHMS) * 1000),
+    };
+  }
+
+  /** Signed frequency the drive is heading for now. */
+  private vfdTarget(p: Runtime): number {
+    const q = this.vfdPrm(p);
+    const io = this.lastIO.get(p.def.id) ?? { di1: false, di2: false, di3: false, ai1: 0, ai2mA: 0 };
+    const run = q.controlSource === 'keypad' ? p.drv.keypadRun : io.di1;
+    if (!run || p.drv.fault || !p.psuOn) return 0;
+    const dir = q.controlSource === 'terminal' && io.di2 ? -1 : 1;
+    let f: number;
+    if (q.refSource === 'keypad') f = q.keypadHz;
+    else if (q.refSource === 'AI1') f = q.minHz + (io.ai1 / 10) * (q.maxHz - q.minHz);
+    else if (q.refSource === 'AI2') f = q.minHz + Math.max(0, Math.min(1, (io.ai2mA - 4) / 16)) * (q.maxHz - q.minHz);
+    else f = p.drv.integ + q.kp * (q.setpoint - p.drv.pv);
+    return dir * Math.max(q.minHz, Math.min(q.maxHz, f));
+  }
+
+  private lastIO = new Map<string, ReturnType<Circuit['vfdIO']>>();
+
+  private vfdFault(id: string, p: Runtime, why: string) {
+    p.drv.fault = why;
+    p.drv.output = false;
+    p.drv.freq = 0;
+    p.drv.current = 0;
+    this.note(`${id} FAULT: ${why}. The motor coasts to a stop.`);
+  }
+
+  private vfdReset(id: string) {
+    const p = this.parts.get(id)!;
+    if (!p.drv.fault) return;
+    if (p.drv.fault.startsWith('motor overload') && p.drv.motorTh >= 1) {
+      this.note(`${id} cannot be reset yet: the motor thermal model is still too hot.`);
+      return;
+    }
+    if (p.drv.fault.startsWith('control supply')) {
+      this.note(`${id}: switch the drive off and on to clear a control supply fault.`);
+      return;
+    }
+    p.drv.fault = null;
+    p.drv.regenMs = 0;
+    p.drv.outLossMs = 0;
+    this.note(`${id} fault reset.`);
+  }
+
+  /** Drives: ramps, PID, current, protection. Returns true if anything changed the circuit. */
+  private vfdStep(ms: number): boolean {
+    const drives = [...this.parts.entries()].filter(([, p]) => p.def.type === 'vfd');
+    if (!drives.length) return false;
+    const a = this.analyse();
+    let changed = false;
+    const dt = ms / 1000;
+    for (const [id, p] of drives) {
+      const q = this.vfdPrm(p);
+      const d = p.drv;
+      const io = this.vfdIO(id, a);
+      this.lastIO.set(id, io);
+      if (!p.psuOn) {
+        d.dcBus = 0;
+        continue;
+      }
+      if (io.di3 && !d.di3 && q.controlSource === 'terminal') this.vfdReset(id);
+      d.di3 = io.di3;
+      // Process (pump pressure) and its transmitter.
+      const tx = q.pidTx ? this.parts.get(q.pidTx) : undefined;
+      if (tx) {
+        const stat = 8 * (Math.abs(d.freq) / q.motorHz) ** 2 * (1 - 0.5 * q.demand);
+        tx.value += (stat - tx.value) * Math.min(1, dt / 1.5);
+      }
+      d.pv = Math.max(0, ((io.ai2mA - 4) / 16) * q.ai2Max);
+      const run = q.controlSource === 'keypad' ? d.keypadRun : io.di1;
+      if (d.fault) {
+        d.dcBus = 565;
+        continue;
+      }
+      if (run && (q.refSource === 'AI2' || q.refSource === 'PID') && io.ai2mA < VFD_AI_LOSS_MA) {
+        this.vfdFault(id, p, `AI2 signal lost (${io.ai2mA.toFixed(1)} mA: wire break?)`);
+        changed = true;
+        continue;
+      }
+      if (run && !d.output) {
+        d.output = true;
+        if (q.refSource === 'PID') d.integ = q.minHz;
+        this.note(`${id} RUN: output on, accelerating.`);
+        changed = true;
+      }
+      if (!d.output) {
+        d.current = 0;
+        d.dcBus = 565;
+        continue;
+      }
+      if (q.refSource === 'PID') {
+        const e = q.setpoint - d.pv;
+        d.integ = Math.max(q.minHz, Math.min(q.maxHz, d.integ + (q.kp * e * dt) / q.ti));
+      }
+      const target = run ? this.vfdTarget(p) : 0;
+      if (!run && q.stopMode === 'coast') {
+        d.output = false;
+        d.freq = 0;
+        d.current = 0;
+        this.note(`${id} STOP (coast): output off, the motor coasts.`);
+        changed = true;
+        continue;
+      }
+      const up = q.motorHz / q.accelS;
+      const down = q.motorHz / q.decelS;
+      const before = d.freq;
+      const speedingUp = Math.abs(target) > Math.abs(d.freq) && Math.sign(target || 1) === Math.sign(d.freq || target || 1);
+      const rate = speedingUp ? up : down;
+      d.freq = target > d.freq ? Math.min(target, d.freq + rate * dt) : Math.max(target, d.freq - rate * dt);
+      const dfdt = (Math.abs(d.freq) - Math.abs(before)) / dt;
+      if (!run && Math.abs(d.freq) < 0.05) {
+        d.output = false;
+        d.freq = 0;
+        d.current = 0;
+        this.note(`${id} stopped: output off.`);
+        changed = true;
+        continue;
+      }
+      // Motor current from load torque plus the torque needed to accelerate (or brake) the inertia.
+      const motor = [...this.parts.entries()].find(([mid, mp]) => isMotor(mp.def.type) && this.vfdFor(mid)?.drive === p);
+      if (!motor) {
+        d.outLossMs += ms;
+        if (d.outLossMs >= 100) {
+          this.vfdFault(id, p, 'output phase loss (motor not connected on U, V and W)');
+          changed = true;
+        }
+        continue;
+      }
+      d.outLossMs = 0;
+      const mp = motor[1].def.params ?? {};
+      if (mp.jammed) {
+        this.vfdFault(id, p, 'overcurrent (motor stalled or jammed)');
+        changed = true;
+        continue;
+      }
+      const flc = fullLoadCurrent(mp.kW ?? 2.2, mp.volts ?? 400, mp.efficiency ?? 0.85, mp.powerFactor ?? 0.82);
+      const speed = Math.abs(d.freq) / q.motorHz;
+      const tl = q.loadType === 'variable' ? q.loadTorque * speed ** 2 : Math.abs(d.freq) > 0.5 ? q.loadTorque : q.loadTorque * 0.5;
+      const ta = (q.inertia * dfdt) / 25;
+      const torque = tl + ta;
+      d.current = flc * (0.3 + 0.7 * Math.abs(torque)) * (Math.abs(d.freq) > 0.05 ? 1 : 0.3);
+      if (d.current > VFD_OC * flc) {
+        this.vfdFault(id, p, `overcurrent (${d.current.toFixed(1)} A while accelerating: acceleration time too short?)`);
+        changed = true;
+        continue;
+      }
+      // Power flowing back from the load while braking (torque × speed) charges the DC bus.
+      const regen = Math.max(0, -torque) * speed;
+      d.dcBus = 565 + regen * 400;
+      if (regen > VFD_REGEN_TRIP && !q.brakingResistor) {
+        d.regenMs += ms;
+        if (d.regenMs >= 200) {
+          this.vfdFault(id, p, 'overvoltage on the DC bus (deceleration too fast for the load inertia)');
+          changed = true;
+          continue;
+        }
+      } else d.regenMs = 0;
+      d.motorTh += ((d.current / q.motorAmps) ** 2 - d.motorTh) * (ms / 60000);
+      if (d.motorTh >= OL_TRIP) {
+        this.vfdFault(id, p, `motor overload (current above the motor current set in the drive, ${q.motorAmps} A)`);
+        changed = true;
+        continue;
+      }
+      // A missing supply phase shows up as soon as the drive is loaded.
+      const phases = new Set(['L1', 'L2', 'L3'].map((t) => this.phaseFrom(a, key(id, t))).filter(Boolean));
+      if (phases.size < 3 && d.current > 0.2 * flc) {
+        this.vfdFault(id, p, 'input phase loss');
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   /** Overcurrent and residual-current protection, once per step. Returns true if anything tripped. */
   private protectionStep(ms: number): boolean {
     const devices = [...this.parts.entries()].filter(
@@ -797,13 +1083,13 @@ export class Circuit {
   }
 
   private tripForShort(a: Analysis): boolean {
-    const involvesDc = a.conflicts.some((r) => a.nodeSrc.get(r)!.some((s) => s === 'P24' || s === 'M0V'));
+    const involvesDc = a.conflicts.some((r) => a.nodeSrc.get(r)!.some((s) => s === 'P24' || s === 'M0V' || s === 'P10'));
     const candidates = [...this.parts.values()].filter((p) => {
-      if (p.def.type === 'psu24') return involvesDc && p.psuOn && !p.tripped;
+      if (p.def.type === 'psu24' || p.def.type === 'vfd') return involvesDc && p.psuOn && !p.tripped;
       if (p.def.type === 'mcb2' || p.def.type === 'mcb3' || p.def.type === 'mpcb3') return p.on && !p.tripped;
       return false;
     });
-    const order: PartType[] = ['psu24', 'mcb2', 'mcb3', 'mpcb3'];
+    const order: PartType[] = ['psu24', 'vfd', 'mcb2', 'mcb3', 'mpcb3'];
     // The device nearest the fault usually has the smallest rating: try those first (discrimination).
     const size = (p: Runtime) => p.def.params?.rating ?? p.def.params?.setting ?? 1000;
     candidates.sort((x, y) => order.indexOf(x.def.type) - order.indexOf(y.def.type) || size(x) - size(y));
@@ -811,7 +1097,10 @@ export class Circuit {
       c.tripped = true;
       const after = this.analyse();
       if (after.conflicts.length < a.conflicts.length) {
-        if (c.def.type === 'psu24') {
+        if (c.def.type === 'vfd') {
+          c.drv.fault = 'control supply overload (short on +24 V or +10 V)';
+          this.note(`${c.def.id} FAULT: its control supply is short-circuited. Remove the short, then power-cycle the drive.`);
+        } else if (c.def.type === 'psu24') {
           c.psuOn = false;
           this.note(`${c.def.id} power supply switched its output off: short circuit on the 24 V side.`);
         } else {
@@ -838,6 +1127,22 @@ export class Circuit {
       }
       const v = (pa: string, pb: string) => voltageBetween(a.pots.get(a.uf.find(pa)), a.pots.get(a.uf.find(pb)));
       let changed = false;
+      for (const [id, p] of this.parts) {
+        if (p.def.type !== 'vfd') continue;
+        const phases = new Set(['L1', 'L2', 'L3'].map((t) => this.phaseFrom(a, key(id, t))).filter(Boolean));
+        const ok = phases.size >= 2; // the DC bus charges from two phases; the drive detects the missing one when it runs
+        if (!ok && p.tripped) p.tripped = false;
+        if (p.psuOn !== ok) {
+          p.psuOn = ok;
+          if (!ok) {
+            p.drv.output = false;
+            p.drv.freq = 0;
+          }
+          if (!quiet) this.note(`${id} drive ${ok ? 'powered: display on, READY' : 'has no supply: display off'}.`);
+          changed = true;
+        }
+      }
+      if (changed) continue;
       for (const [id, p] of this.parts) {
         if (p.def.type !== 'psu24') continue;
         const ok = v(key(id, 'L'), key(id, 'N')).ac >= 180;
@@ -978,6 +1283,7 @@ export class Circuit {
       this.solve();
       topologyChanged = false;
     }
+    if (this.vfdStep(ms)) topologyChanged = true;
     for (const [id, p] of this.parts) if (isMotor(p.def.type)) this.updateMotor(id, p, ms);
     for (const p of this.parts.values()) {
       if (!isMotor(p.def.type)) continue;
@@ -1033,6 +1339,21 @@ export class Circuit {
     const prm = p.def.params ?? {};
     const flc = fullLoadCurrent(prm.kW ?? 2.2, prm.volts ?? 400, prm.efficiency ?? 0.85, prm.powerFactor ?? 0.82);
     const rated = prm.ratedRpm ?? synchronousSpeed(prm.hz ?? 50, prm.poles ?? 4) * 0.96;
+    const fed = this.vfdFor(id);
+    if (fed && fed.drive.drv.output) {
+      // Fed by a drive: speed follows the output frequency.
+      const m = p.motor;
+      const d = fed.drive.drv;
+      const f = d.freq * fed.sense;
+      const prev = m.state;
+      m.rpm = Math.round((f / (prm.hz ?? 50)) * rated);
+      m.amps = Math.round(d.current * 10) / 10;
+      m.direction = f > 0.05 ? 'forward' : f < -0.05 ? 'reverse' : null;
+      const target = this.vfdTarget(fed.drive);
+      m.state = Math.abs(f) < 0.05 ? 'stopped' : Math.abs(Math.abs(d.freq) - Math.abs(target)) > 0.3 ? 'starting' : 'running';
+      if (prev !== m.state && m.state === 'running') this.note(`${id} running ${m.direction} at ${Math.abs(d.freq).toFixed(1)} Hz: ${Math.abs(m.rpm)} rpm, ${m.amps} A.`);
+      return;
+    }
     const u = this.phaseAt(key(id, 'U1'));
     const v = this.phaseAt(key(id, 'V1'));
     const w = this.phaseAt(key(id, 'W1'));
@@ -1271,6 +1592,23 @@ export class Circuit {
         s.on = vv >= 100;
         break;
       }
+      case 'vfd': {
+        const q = this.vfdPrm(p);
+        s.on = p.psuOn;
+        s.energised = p.drv.output;
+        s.tripped = !!p.drv.fault;
+        s.tripCause = p.drv.fault ?? undefined;
+        s.hz = Math.round(p.drv.freq * 10) / 10;
+        s.amps = Math.round(p.drv.current * 10) / 10;
+        s.dcBus = Math.round(p.drv.dcBus);
+        s.pv = Math.round(p.drv.pv * 100) / 100;
+        s.mode = !p.psuOn ? 'OFF' : p.drv.fault ? 'FAULT' : p.drv.output ? (Math.abs(this.vfdTarget(p) - p.drv.freq) > 0.3 ? 'RAMP' : 'RUN') : 'READY';
+        s.value = q.refSource === 'PID' ? q.setpoint : undefined;
+        break;
+      }
+      case 'pot':
+        s.value = p.value;
+        break;
       case 'ptcrelay':
         s.energised = p.energised;
         s.tripped = p.tripped;

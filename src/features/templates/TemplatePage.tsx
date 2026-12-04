@@ -125,6 +125,8 @@ export function expectedRow(t: Template, row: TestRow): number | boolean {
   if (row.field === 'energised') return !!st.energised;
   if (row.field === 'amps') return st.motor?.amps ?? 0;
   if (row.field === 'rpm') return Math.abs(st.motor?.rpm ?? 0);
+  if (row.field === 'hz') return Math.abs(st.hz ?? 0);
+  if (row.field === 'pv') return st.pv ?? 0;
   if (row.field === 'vac') return Math.round(c.voltage(row.a ?? '', row.b ?? '').ac);
   return row.field === 'mA' ? st.mA ?? 0 : st.eng ?? 0;
 }
@@ -138,6 +140,10 @@ export function rowTolerance(row: TestRow, expected: number, engSpan: number): n
       return Math.max(expected * 0.03, 0.2);
     case 'rpm':
       return 10;
+    case 'hz':
+      return Math.max(expected * 0.03, 0.5);
+    case 'pv':
+      return Math.max(expected * 0.03, 0.1);
     case 'vac':
       return Math.max(expected * 0.02, 2);
     default:

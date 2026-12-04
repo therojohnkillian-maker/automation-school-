@@ -1,0 +1,383 @@
+{
+ "id": "m5-vfd-pid",
+ "noControls": [
+  "PT1"
+ ],
+ "version": "1.0.0",
+ "title": "Pump pressure control with the drive's PID",
+ "size": [
+  1080,
+  610
+ ],
+ "notes": [
+  {
+   "at": [
+    16,
+    598
+   ],
+   "text": "PT1 is loop-powered from the drive's +24 V; AI2 reads 4\u201320 mA across 250 \u03a9 to AGND"
+  }
+ ],
+ "parts": [
+  {
+   "id": "SUP",
+   "type": "supply3",
+   "label": "Supply 400 V 3~",
+   "labelAt": [
+    560,
+    30
+   ],
+   "pins": {
+    "L1": [
+     200,
+     40
+    ],
+    "L2": [
+     250,
+     40
+    ],
+    "L3": [
+     300,
+     40
+    ],
+    "N": [
+     350,
+     40
+    ],
+    "PE": [
+     540,
+     40
+    ]
+   }
+  },
+  {
+   "id": "Q1",
+   "type": "mcb3",
+   "label": "Q1 Drive supply breaker",
+   "labelAt": [
+    16,
+    95
+   ],
+   "params": {
+    "curve": "C",
+    "rating": 16
+   },
+   "init": {
+    "on": true
+   },
+   "pins": {
+    "1": [
+     200,
+     90
+    ],
+    "3": [
+     250,
+     90
+    ],
+    "5": [
+     300,
+     90
+    ],
+    "2": [
+     200,
+     140
+    ],
+    "4": [
+     250,
+     140
+    ],
+    "6": [
+     300,
+     140
+    ]
+   }
+  },
+  {
+   "id": "T1",
+   "type": "vfd",
+   "label": "T1 Drive",
+   "labelAt": [
+    16,
+    280
+   ],
+   "params": {
+    "motorVolts": 400,
+    "motorAmps": 4.6,
+    "motorHz": 50,
+    "motorRpm": 1430,
+    "accelS": 5,
+    "decelS": 10,
+    "minHz": 15,
+    "maxHz": 50,
+    "stopMode": "ramp",
+    "controlSource": "terminal",
+    "refSource": "PID",
+    "loadType": "variable",
+    "loadTorque": 0.9,
+    "inertia": 1,
+    "setpoint": 4,
+    "kp": 5,
+    "ti": 2,
+    "ai2Max": 10,
+    "pidTx": "PT1",
+    "demand": 0.5
+   },
+   "pins": {
+    "L1": [
+     200,
+     220
+    ],
+    "L2": [
+     250,
+     220
+    ],
+    "L3": [
+     300,
+     220
+    ],
+    "U": [
+     200,
+     330
+    ],
+    "V": [
+     250,
+     330
+    ],
+    "W": [
+     300,
+     330
+    ],
+    "PE": [
+     150,
+     330
+    ],
+    "+24": [
+     600,
+     430
+    ],
+    "DI1": [
+     650,
+     430
+    ],
+    "DICOM": [
+     700,
+     430
+    ],
+    "AI2": [
+     900,
+     430
+    ],
+    "AGND": [
+     950,
+     430
+    ]
+   }
+  },
+  {
+   "id": "M1",
+   "type": "motor3",
+   "label": "M1 Pump motor 2.2 kW \u00b7 4.6 A",
+   "labelAt": [
+    16,
+    566
+   ],
+   "params": {
+    "kW": 2.2,
+    "volts": 400,
+    "efficiency": 0.85,
+    "powerFactor": 0.82,
+    "poles": 4,
+    "hz": 50,
+    "ratedRpm": 1430,
+    "windingOhms": 9
+   },
+   "pins": {
+    "U1": [
+     200,
+     440
+    ],
+    "V1": [
+     250,
+     440
+    ],
+    "W1": [
+     300,
+     440
+    ],
+    "PE": [
+     540,
+     440
+    ]
+   }
+  },
+  {
+   "id": "S1",
+   "type": "sw_no",
+   "label": "S1 RUN",
+   "labelAt": [
+    530,
+    236
+   ],
+   "pins": {
+    "13": [
+     650,
+     250
+    ],
+    "14": [
+     650,
+     300
+    ]
+   }
+  },
+  {
+   "id": "PT1",
+   "type": "tx2w",
+   "label": "PT1 Pressure transmitter 0\u201310 bar",
+   "labelAt": [
+    880,
+    214
+   ],
+   "params": {
+    "rangeLo": 0,
+    "rangeHi": 10,
+    "unit": "bar",
+    "tag": "PT-101",
+    "minVolts": 10
+   },
+   "init": {
+    "value": 0
+   },
+   "pins": {
+    "+": [
+     850,
+     250
+    ],
+    "-": [
+     850,
+     330
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "p1",
+   "a": "SUP:L1",
+   "b": "Q1:1"
+  },
+  {
+   "id": "p2",
+   "a": "SUP:L2",
+   "b": "Q1:3"
+  },
+  {
+   "id": "p3",
+   "a": "SUP:L3",
+   "b": "Q1:5"
+  },
+  {
+   "id": "p4",
+   "a": "Q1:2",
+   "b": "T1:L1"
+  },
+  {
+   "id": "p5",
+   "a": "Q1:4",
+   "b": "T1:L2"
+  },
+  {
+   "id": "p6",
+   "a": "Q1:6",
+   "b": "T1:L3"
+  },
+  {
+   "id": "p7",
+   "a": "T1:U",
+   "b": "M1:U1"
+  },
+  {
+   "id": "p8",
+   "a": "T1:V",
+   "b": "M1:V1"
+  },
+  {
+   "id": "p9",
+   "a": "T1:W",
+   "b": "M1:W1"
+  },
+  {
+   "id": "e1",
+   "a": "SUP:PE",
+   "b": "M1:PE"
+  },
+  {
+   "id": "e2",
+   "a": "SUP:PE",
+   "b": "T1:PE",
+   "via": [
+    [
+     540,
+     500
+    ],
+    [
+     130,
+     500
+    ],
+    [
+     130,
+     330
+    ]
+   ]
+  },
+  {
+   "id": "c1",
+   "a": "T1:+24",
+   "b": "S1:13",
+   "via": [
+    [
+     600,
+     230
+    ],
+    [
+     650,
+     230
+    ]
+   ]
+  },
+  {
+   "id": "c3",
+   "a": "S1:14",
+   "b": "T1:DI1"
+  },
+  {
+   "id": "c4",
+   "a": "T1:+24",
+   "b": "PT1:+",
+   "via": [
+    [
+     600,
+     205
+    ],
+    [
+     850,
+     205
+    ]
+   ]
+  },
+  {
+   "id": "c5",
+   "a": "PT1:-",
+   "b": "T1:AI2",
+   "via": [
+    [
+     850,
+     380
+    ],
+    [
+     900,
+     380
+    ]
+   ]
+  }
+ ]
+}

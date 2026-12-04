@@ -65,3 +65,12 @@ Learners and trainers should know where the simulators differ from real equipmen
 - Motor winding temperature: 40 °C ambient, rising 80 K at full-load current (× a cooling factor), time constant 40 s (heavily compressed: real motors take tens of minutes). Heating is capped at 1.5 × FLC so a normal start does not overheat.
 - PTC thermistor chain: about 250 Ω cold, 4 kΩ at 150 °C (simplified curve). The thermistor relay trips above 3.6 kΩ, on an open sensor circuit and on a short (below 20 Ω), and resets only below 1.6 kΩ (VERIFY against relay data).
 - Overload trip class: time constant = class × 28 s (class 10 ≈ 8 s at 7.2 × setting).
+
+## Variable speed drives (M5)
+- Generic drive, generic parameter names (not a maker's parameter numbers). Powered when at least two supply phases are present; a missing phase trips "input phase loss" as soon as the drive is loaded.
+- Internal +24 V (DI supply, DICOM 0 V) and +10 V (pot supply, AGND 0 V). Digital inputs are PNP, ON above 15 V. AI1 0–10 V (100 kΩ input, so a pot reads slightly low), AI2 4–20 mA across 250 Ω. Relay outputs: RO1 closes while running, RO2 on a fault.
+- Output frequency ramps at rated Hz ÷ ramp time. Speed follows frequency (rated rpm at rated Hz). The output voltage is not modelled as a measurable voltage: read the display.
+- Motor current = FLC × (0.3 + 0.7 × |torque|), torque = load torque (constant, or × speed² for fans and pumps) + inertia × acceleration ÷ 25 Hz/s. Overcurrent trip above 2 × FLC. Braking power (torque × speed) above 0.15 × rated with no braking resistor trips "overvoltage" after 200 ms. Coast stop turns the output off at once.
+- Motor protection uses the rated current entered in the drive: I²t with a 60 s time constant, tripping at 1.44.
+- PID: PI only. Integral term clamped to the frequency limits (anti-windup). Pump pressure model: 8 bar × (f/50)² × (1 − 0.5 × demand), first-order lag 1.5 s. AI2 below 2 mA while it is the reference or feedback trips "AI2 signal lost".
+- No contactor-on-output transients: a motor disconnected on any phase while running gives "output phase loss" after 100 ms.

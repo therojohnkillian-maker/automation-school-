@@ -1,5 +1,5 @@
 {
-  "contentVersion": "0.9.0",
+  "contentVersion": "0.10.0",
   "modules": [
     {
       "id": "m0",
@@ -75,7 +75,12 @@
       "summary": "V/f and vector control, ramps, references, braking, EMC, trips.",
       "required": false,
       "plannedPhase": 5,
-      "lessons": []
+      "lessons": [
+        "m5-l1",
+        "m5-l2",
+        "m5-l3"
+      ],
+      "placement": true
     },
     {
       "id": "m6",

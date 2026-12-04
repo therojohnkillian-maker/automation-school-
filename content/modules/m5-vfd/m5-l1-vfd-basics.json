@@ -1,0 +1,526 @@
+{
+  "id": "m5-l1",
+  "moduleId": "m5",
+  "version": "1.0.0",
+  "title": "VFD basics: how a drive works, safety and commissioning",
+  "minutes": 60,
+  "summary": "What is inside a drive, why the DC bus is dangerous, and setting it up from the motor nameplate with sensible ramps.",
+  "requires": [
+    "m3-l1"
+  ],
+  "why": {
+    "text": "Extract fan **EF-6** at the fictional Riverside plant is being fitted with a variable speed drive to save energy. The new drive arrives with factory settings: it trips every time the fan starts, and again every time it stops.\n\nCommissioning a drive properly (motor data, ramps, stop mode) is one of the most common jobs for an automation technician."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "What is inside",
+        "text": "A typical drive has three stages:\n1. **Rectifier**: turns the 400 V AC supply into DC.\n2. **DC bus**: capacitors smooth it to about 560 V DC.\n3. **Inverter**: transistors switch the DC on and off thousands of times a second to make a new three-phase output at the frequency the motor needs.\n\nMotor speed follows the frequency: half the frequency, about half the speed."
+      },
+      {
+        "title": "V/f: voltage follows frequency",
+        "text": "To keep the motor's magnetic field right, the drive reduces the voltage as it reduces the frequency (V/f control): about 400 V at 50 Hz, about 200 V at 25 Hz.\n\nMany drives also offer vector control, which uses a model of the motor for better torque at low speed. That is why the motor nameplate data must be entered correctly."
+      },
+      {
+        "title": "Safety: the DC bus",
+        "text": "The DC bus capacitors stay charged **after** the supply is isolated. Every drive has a label with the time to wait (often several minutes).\n\n1. Isolate and lock off.\n2. Wait the time on the label.\n3. Prove dead at the DC bus terminals and the motor terminals with a suitable tester.\n\nA motor that is still turning (a fan driven by airflow) can also generate voltage back into the drive."
+      },
+      {
+        "title": "Power wiring rules",
+        "text": "- Supply to L1 L2 L3, motor to U V W. Never connect the supply to U V W: it destroys the drive.\n- Use screened (shielded) motor cable, with the screen bonded at both ends as the maker says, to limit interference.\n- Do not switch a contactor or isolator between drive and motor while it is running, unless the drive is designed for it.\n- Earth leakage from drives can be higher than normal; use the RCD type the drive maker recommends.\n- A normal multimeter cannot read the drive's output voltage accurately. Read it on the drive display."
+      },
+      {
+        "title": "Commissioning",
+        "text": "1. Enter the **motor nameplate data**: voltage, current, frequency, speed. The drive protects the motor using the rated current.\n2. Set **acceleration and deceleration times**. Too short for the load causes trips.\n3. Set **minimum and maximum frequency**.\n4. Choose where start/stop and the speed reference come from (keypad, terminals or fieldbus).\n5. Run it, check direction and current, and record the settings.",
+        "circuit": "m5-vfd-basic"
+      },
+      {
+        "title": "Ramps and the two classic trips",
+        "text": "- **Overcurrent** while accelerating: the ramp is too short for the load's inertia, so the motor needs too much current.\n- **Overvoltage** while decelerating: a heavy load keeps turning and drives the motor as a generator, charging the DC bus. Fixes: a longer deceleration time, coast to stop where that is safe, or a braking resistor.\n- **Motor overload**: the motor current is higher than the rated current set in the drive for too long."
+      }
+    ]
+  },
+  "show": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-basic",
+    "intro": "This drive is commissioned correctly for the heavy fan: motor data from the nameplate, 10 s acceleration and 20 s deceleration. It is set to keypad control.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Press **RUN** on the drive keypad. It ramps up to 50 Hz in 10 s. Watch the current and DC bus voltage on the display.",
+        "when": [
+          {
+            "part": "T1",
+            "hz": [
+              49,
+              51
+            ]
+          },
+          {
+            "part": "M1",
+            "motor": "running"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "text": "Press **− 5 Hz** until the reference is 25 Hz. The fan slows to about half speed.",
+        "when": [
+          {
+            "part": "T1",
+            "hz": [
+              24,
+              26
+            ]
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "text": "Measure the drive's supply, **Q1 terminals 2 to 4**, in V~. 400 V. (The output to the motor cannot be read accurately with a normal meter.)",
+        "measure": {
+          "a": "Q1:2",
+          "b": "Q1:4",
+          "mode": "VAC"
+        }
+      },
+      {
+        "id": "t4",
+        "text": "Press **STOP**. The drive ramps the fan down over the deceleration time, then turns its output off.",
+        "when": [
+          {
+            "part": "T1",
+            "energised": false
+          },
+          {
+            "part": "M1",
+            "motor": "stopped-or-coasting"
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-basic",
+    "checks": [
+      {
+        "expect": {
+          "part": "T1",
+          "param": "motorAmps",
+          "min": 4.5,
+          "max": 4.7
+        },
+        "fail": "Set the motor rated current from the nameplate: 4.6 A."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "param": "motorRpm",
+          "min": 1420,
+          "max": 1440
+        },
+        "fail": "Set the motor rated speed from the nameplate: 1430 rpm."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "param": "motorHz",
+          "oneOf": [
+            50
+          ]
+        },
+        "fail": "Set the motor rated frequency from the nameplate: 50 Hz."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "param": "motorVolts",
+          "min": 390,
+          "max": 410
+        },
+        "fail": "Set the motor rated voltage from the nameplate: 400 V."
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "T1",
+          "on": true
+        }
+      },
+      {
+        "wait": 20000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive tripped while accelerating. A heavy fan needs a longer acceleration time (overcurrent), or check the motor data."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            49,
+            51
+          ]
+        },
+        "fail": "The drive did not reach 50 Hz."
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "running",
+          "direction": "forward"
+        },
+        "fail": "The motor does not run forward at speed. Check the motor cable U, V, W to U1, V1, W1."
+      },
+      {
+        "wait": 60000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive tripped in normal running. Is the motor rated current set correctly (motor overload)?"
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "T1",
+          "on": false
+        }
+      },
+      {
+        "wait": 30000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive tripped while stopping: DC bus overvoltage. The fan's inertia pushes energy back. Use a longer deceleration time (about 20 s here), or coast to stop."
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "stopped-or-coasting"
+        },
+        "fail": "The motor did not stop."
+      }
+    ],
+    "guidedStart": [
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "motorAmps",
+        "value": 1
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "motorRpm",
+        "value": 1500
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "accelS",
+        "value": 2
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "decelS",
+        "value": 2
+      }
+    ],
+    "guided": {
+      "intro": "The drive still has factory settings: motor current 1 A, speed 1500 rpm, 2 s ramps. **Commission it** from the motor nameplate (400 V, 4.6 A, 50 Hz, 1430 rpm) and set ramps that suit a heavy fan. The check runs the fan up, runs it for a minute and stops it.",
+      "removeWires": [],
+      "configure": [
+        "T1:motorVolts,motorAmps,motorHz,motorRpm,accelS,decelS,stopMode"
+      ],
+      "hints": [
+        "Motor data comes straight from the nameplate on M1's label.",
+        "Acceleration: a heavy fan needs about 5 s or more.",
+        "Deceleration: with no braking resistor, about 20 s, or set stop mode to coast."
+      ]
+    },
+    "unguided": {
+      "intro": "Now wire the drive's **power circuit** (supply from Q1, motor cable to M1) and commission it from factory settings, with no hints.",
+      "removeWires": [
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9"
+      ],
+      "configure": [
+        "T1:motorVolts,motorAmps,motorHz,motorRpm,accelS,decelS,stopMode"
+      ]
+    },
+    "unguidedStart": [
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "motorAmps",
+        "value": 1
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "motorRpm",
+        "value": 1500
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "accelS",
+        "value": 2
+      },
+      {
+        "kind": "setting",
+        "part": "T1",
+        "param": "decelS",
+        "value": 2
+      }
+    ]
+  },
+  "break": {
+    "kind": "circuit",
+    "circuit": "m5-vfd-basic",
+    "intro": "This drive has **one hidden fault**. Run it, read the fault message on the display and the settings, and work out the cause. Press RESET to clear a fault before trying again. In this simulator you may measure voltage with the power on. On a real drive, live testing is only allowed when it is justified, by a competent person, following the site risk assessment and GS38. Remember the DC bus stays charged after isolation.",
+    "symptomChecks": [
+      {
+        "do": {
+          "kind": "switch",
+          "part": "T1",
+          "on": true
+        }
+      },
+      {
+        "wait": 20000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive tripped while accelerating. A heavy fan needs a longer acceleration time (overcurrent), or check the motor data."
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "hz": [
+            49,
+            51
+          ]
+        },
+        "fail": "The drive did not reach 50 Hz."
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "running",
+          "direction": "forward"
+        },
+        "fail": "The motor does not run forward at speed. Check the motor cable U, V, W to U1, V1, W1."
+      },
+      {
+        "wait": 60000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive tripped in normal running. Is the motor rated current set correctly (motor overload)?"
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "T1",
+          "on": false
+        }
+      },
+      {
+        "wait": 30000
+      },
+      {
+        "expect": {
+          "part": "T1",
+          "tripped": false
+        },
+        "fail": "The drive tripped while stopping: DC bus overvoltage. The fan's inertia pushes energy back. Use a longer deceleration time (about 20 s here), or coast to stop."
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "stopped-or-coasting"
+        },
+        "fail": "The motor did not stop."
+      }
+    ],
+    "faults": [
+      {
+        "id": "v1-amps",
+        "kind": "setting",
+        "part": "T1",
+        "param": "motorAmps",
+        "value": 2,
+        "report": "The motor rated current in the drive is 2 A instead of 4.6 A: it trips on motor overload in normal running."
+      },
+      {
+        "id": "v1-dec",
+        "kind": "setting",
+        "part": "T1",
+        "param": "decelS",
+        "value": 5,
+        "report": "The deceleration time is too short for the heavy fan: overvoltage trip when stopping."
+      },
+      {
+        "id": "v1-acc",
+        "kind": "setting",
+        "part": "T1",
+        "param": "accelS",
+        "value": 2,
+        "report": "The acceleration time is too short for the heavy fan: overcurrent trip when starting."
+      },
+      {
+        "id": "v1-out",
+        "kind": "wire-open",
+        "wire": "p9",
+        "report": "The motor cable from T1 W to M1 W1 is broken: output phase loss."
+      },
+      {
+        "id": "v1-in",
+        "kind": "contact-open",
+        "part": "Q1",
+        "a": "5",
+        "b": "6",
+        "report": "Q1 pole 5-6 is open: the drive loses a supply phase (input phase loss) as soon as it is loaded."
+      }
+    ],
+    "parMeasurements": 3,
+    "parSeconds": 420,
+    "extraReports": [
+      "Nothing is wrong with the drive."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "What are the three main stages inside a VFD?",
+        "options": [
+          "Rectifier, DC bus, inverter",
+          "Transformer, contactor, overload",
+          "Fuse, relay, timer",
+          "Rectifier, transformer, PLC"
+        ],
+        "answer": 0,
+        "explain": "AC in → DC bus → new variable-frequency AC out."
+      },
+      {
+        "id": "q2",
+        "text": "A drive has been isolated and locked off. When can you touch its terminals?",
+        "options": [
+          "After waiting the time on the label and proving dead, including the DC bus",
+          "Straight away",
+          "When the display goes off",
+          "After 10 seconds"
+        ],
+        "answer": 0,
+        "explain": "The DC bus capacitors stay charged after isolation. Wait, then prove dead.",
+        "critical": true
+      },
+      {
+        "id": "q3",
+        "text": "What happens if the 400 V supply is connected to the drive's U V W terminals?",
+        "options": [
+          "The drive is destroyed",
+          "The motor runs backwards",
+          "Nothing",
+          "It runs at half speed"
+        ],
+        "answer": 0,
+        "explain": "U V W are the inverter output. Supply must go to L1 L2 L3.",
+        "critical": true
+      },
+      {
+        "id": "q4",
+        "text": "A drive on a heavy fan trips on overvoltage every time it stops. What is the likely cause and fix?",
+        "options": [
+          "Deceleration too fast for the inertia: lengthen it, coast to stop, or add a braking resistor",
+          "Supply voltage too low: change transformer taps",
+          "Acceleration too slow",
+          "Motor current set too high"
+        ],
+        "answer": 0,
+        "explain": "The load drives the motor as a generator and charges the DC bus."
+      },
+      {
+        "id": "q5",
+        "text": "A drive trips on overcurrent while starting a heavy load. What do you check first?",
+        "options": [
+          "The acceleration time and the motor data",
+          "The deceleration time",
+          "The minimum frequency",
+          "The fan blade colour"
+        ],
+        "answer": 0,
+        "explain": "Too short an acceleration needs too much torque, so too much current."
+      },
+      {
+        "id": "q6",
+        "text": "Why must the motor rated current from the nameplate be entered in the drive?",
+        "options": [
+          "The drive uses it to protect the motor from overload",
+          "It sets the maximum speed",
+          "It sets the supply voltage",
+          "It is only for the display"
+        ],
+        "answer": 0,
+        "explain": "The drive's motor protection is based on the rated current entered."
+      },
+      {
+        "id": "q7",
+        "text": "Should you open a contactor between a drive and its motor while it is running?",
+        "options": [
+          "No, unless the drive is designed for it: it can damage the drive and cause trips",
+          "Yes, it is the normal way to stop",
+          "Yes, to reverse the motor",
+          "Only at full speed"
+        ],
+        "answer": 0,
+        "explain": "Stop the drive first. Interrupting the output under load can damage the inverter."
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Safely isolates the drive, waits the discharge time and proves dead at the DC bus and motor terminals."
+      },
+      {
+        "id": "a2",
+        "text": "Checks the power wiring: supply to L1-L3, motor to U-V-W, screened cable, earth connections."
+      },
+      {
+        "id": "a3",
+        "text": "Enters the motor nameplate data and ramp times, and records the settings."
+      },
+      {
+        "id": "a4",
+        "text": "Runs the motor, checks direction, speed and current on the display, and stops it without tripping."
+      }
+    ]
+  }
+}

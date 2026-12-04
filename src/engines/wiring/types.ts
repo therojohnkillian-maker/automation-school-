@@ -27,7 +27,9 @@ export type PartType =
   | 'mcb3'
   | 'rcd2'
   | 'heater'
-  | 'ptcrelay';
+  | 'ptcrelay'
+  | 'vfd'
+  | 'pot';
 
 export interface PartJson {
   id: string;
@@ -88,6 +90,31 @@ export interface PartJson {
     /** Driven machine jammed (1); load as a multiple of rated (1 = full load). */
     jammed?: number;
     loadFactor?: number;
+    /** VFD parameters (generic names, not a vendor's parameter numbers). */
+    motorAmps?: number;
+    motorHz?: number;
+    motorRpm?: number;
+    motorVolts?: number;
+    accelS?: number;
+    decelS?: number;
+    minHz?: number;
+    maxHz?: number;
+    controlSource?: 'terminal' | 'keypad';
+    refSource?: 'AI1' | 'AI2' | 'keypad' | 'PID';
+    keypadHz?: number;
+    stopMode?: 'ramp' | 'coast';
+    brakingResistor?: number;
+    setpoint?: number;
+    kp?: number;
+    ti?: number;
+    ai2Max?: number;
+    /** The driven load: torque at rated speed (× rated), how it varies with speed, inertia (1 = normal). */
+    loadType?: 'constant' | 'variable';
+    loadTorque?: number;
+    inertia?: number;
+    /** PID process: the transmitter the pump pressure is measured with, and the demand (0–1). */
+    pidTx?: string;
+    demand?: number;
   };
   init?: { on?: boolean; tripped?: boolean; value?: number };
 }
@@ -113,6 +140,8 @@ export interface CircuitJson {
   notes?: { at: [number, number]; text: string }[];
   /** Offer the 500 V insulation tester range on the meter for this circuit. */
   irTester?: boolean;
+  /** Parts whose on-drawing controls are hidden (e.g. a transmitter driven by a process model). */
+  noControls?: string[];
 }
 
 export type FaultJson =
@@ -192,6 +221,10 @@ export interface PartStatus {
   watts?: number;
   tempC?: number;
   ohms?: number;
+  /** VFD: output frequency (Hz), DC bus (V), process value from the PID feedback. */
+  hz?: number;
+  dcBus?: number;
+  pv?: number;
 }
 
 export interface LogEntry {

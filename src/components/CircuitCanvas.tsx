@@ -190,7 +190,7 @@ function PartView(props: CanvasProps & { part: PartJson }) {
   const els: ReactNode[] = [];
   const [lx, ly] = p.labelAt ?? [p.pins[Object.keys(p.pins)[0]][0], p.pins[Object.keys(p.pins)[0]][1] - 20];
   const tag = circuit.tagOf(p.id);
-  const ctl = controlsEnabled && !!onCommand && !hideControlsFor.includes(p.id);
+  const ctl = controlsEnabled && !!onCommand && !hideControlsFor.includes(p.id) && !(circuit.def.noControls ?? []).includes(p.id);
   const by = ly + 8;
 
   const contact = (a: string, b: string, closed: boolean, nc = false, k = a) => {
@@ -416,6 +416,100 @@ function PartView(props: CanvasProps & { part: PartJson }) {
       }
       els.push(<text key="st" x={lx} y={ly + 56} className={`state ${st.tripped ? 'state-warn' : ''}`}>{st.tripped ? `TRIPPED: ${st.tripCause ?? ''}` : st.energised ? 'OK' : 'NO SUPPLY'} · sensor {st.ohms === undefined ? 'open' : `${st.ohms} Ω`}</text>);
       if (ctl) els.push(<Btn key="r" x={lx} y={by} label="RESET" kind={st.tripped ? 'warn' : 'normal'} enabled aria={`${p.id} reset`} testId={`${p.id}:reset`} onClick={() => cmd({ kind: 'reset', part: p.id })} />);
+      break;
+    }
+    case 'vfd': {
+      const L1 = P('L1');
+      const L3 = P('L3');
+      const U = P('U');
+      if (L1 && L3 && U) {
+        const x0 = L1[0] - 30;
+        const x1 = L3[0] + 30;
+        const y0 = L1[1] + 16;
+        const y1 = U[1] - 16;
+        const fault = st.tripped;
+        const mid = (y0 + y1) / 2;
+        els.push(
+          <g key="vfd">
+            {['L1', 'L2', 'L3'].map((t) => { const A = P(t)!; return <line key={t} x1={A[0]} y1={A[1]} x2={A[0]} y2={y0} stroke={INK} strokeWidth={2.5} />; })}
+            {['U', 'V', 'W'].map((t) => { const A = P(t)!; return <line key={t} x1={A[0]} y1={y1} x2={A[0]} y2={A[1]} stroke={INK} strokeWidth={2.5} />; })}
+            <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={6} fill={fault ? '#fde8ea' : st.energised ? '#e5f4ea' : '#fff'} stroke={INK} strokeWidth={2.5} />
+            <line x1={x0} y1={y1} x2={x1} y2={y0} stroke={INK} strokeWidth={1.5} />
+            <text x={x0 + 10} y={y0 + 22} className="tlabel">3~</text>
+            <text x={x1 - 34} y={y1 - 10} className="tlabel">3~ f</text>
+            <rect x={x1 + 12} y={mid - 44} width={176} height={88} rx={4} fill="#1c2a1f" stroke={INK} strokeWidth={1.5} />
+            <text x={x1 + 20} y={mid - 24} className="vfd-lcd" style={{ fill: '#b8f5c4' }}>{st.mode}{fault ? '' : ` ${Math.abs(st.hz ?? 0).toFixed(1)} Hz${(st.hz ?? 0) < 0 ? ' REV' : ''}`}</text>
+            <text x={x1 + 20} y={mid - 6} className="vfd-lcd" style={{ fill: '#b8f5c4' }}>{fault ? (st.tripCause ?? '').slice(0, 24) : `${st.amps ?? 0} A  DC ${st.dcBus ?? 0} V`}</text>
+            <text x={x1 + 20} y={mid + 12} className="vfd-lcd" style={{ fill: '#b8f5c4' }}>{fault ? (st.tripCause ?? '').slice(24, 48) : st.value !== undefined ? `SP ${st.value} PV ${st.pv} bar` : `${st.params?.controlSource ?? 'terminal'} · ref ${st.params?.refSource ?? 'AI1'}`}</text>
+            <text x={x1 + 20} y={mid + 30} className="vfd-lcd" style={{ fill: '#b8f5c4' }}>{fault ? (st.tripCause ?? '').slice(48, 72) : `acc ${st.params?.accelS ?? 10}s dec ${st.params?.decelS ?? 10}s`}</text>
+          </g>,
+        );
+        if (ctl) {
+          const bx = x1 + 12;
+          const byy = mid + 50;
+          els.push(<Btn key="rst" x={bx} y={byy} w={66} label="RESET" kind={fault ? 'warn' : 'normal'} enabled aria={`${p.id} reset fault`} testId={`${p.id}:reset`} onClick={() => cmd({ kind: 'reset', part: p.id })} />);
+          if (st.params?.controlSource === 'keypad') {
+            els.push(<Btn key="run" x={bx + 72} y={byy} w={52} label="RUN" enabled aria={`${p.id} keypad run`} testId={`${p.id}:run`} onClick={() => cmd({ kind: 'switch', part: p.id, on: true })} />);
+            els.push(<Btn key="stop" x={bx + 130} y={byy} w={58} label="STOP" kind="warn" enabled aria={`${p.id} keypad stop`} testId={`${p.id}:stop`} onClick={() => cmd({ kind: 'switch', part: p.id, on: false })} />);
+          }
+          if (st.params?.refSource === 'keypad') {
+            const hz = Number(st.params?.keypadHz ?? 0);
+            els.push(<Btn key="hzd" x={bx} y={byy + 32} w={60} label="− 5 Hz" enabled aria={`${p.id} speed down`} testId={`${p.id}:down`} onClick={() => cmd({ kind: 'set', part: p.id, value: hz - 5 })} />);
+            els.push(<Btn key="hzu" x={bx + 66} y={byy + 32} w={60} label="+ 5 Hz" enabled aria={`${p.id} speed up`} testId={`${p.id}:up`} onClick={() => cmd({ kind: 'set', part: p.id, value: hz + 5 })} />);
+            els.push(<text key="hzt" x={bx + 134} y={byy + 52} className="tlabel">ref {hz} Hz</text>);
+          }
+          if (st.params?.pidTx) {
+            const dm = Number(st.params?.demand ?? 0.5);
+            els.push(<text key="dmt" x={bx} y={byy + 52 + 18} className="tlabel">Water demand {Math.round(dm * 100)}%</text>);
+            els.push(<Btn key="dmd" x={bx} y={byy + 76} w={60} label="− less" enabled aria={`${p.id} less water demand`} testId={`${p.id}:demand-down`} onClick={() => cmd({ kind: 'setting', part: p.id, param: 'demand', value: Math.max(0, Math.round((dm - 0.25) * 100) / 100) })} />);
+            els.push(<Btn key="dmu" x={bx + 66} y={byy + 76} w={60} label="+ more" enabled aria={`${p.id} more water demand`} testId={`${p.id}:demand-up`} onClick={() => cmd({ kind: 'setting', part: p.id, param: 'demand', value: Math.min(1, Math.round((dm + 0.25) * 100) / 100) })} />);
+          }
+        }
+      }
+      contact('RO1C', 'RO1NO', !!st.energised && !st.tripped);
+      contact('RO2C', 'RO2NO', !!st.tripped);
+      // Control terminal strip outline.
+      const ctlPins = ['+24', 'DI1', 'DI2', 'DI3', 'DICOM', '+10', 'AI1', 'AI2', 'AGND', 'RO1C', 'RO1NO', 'RO2C', 'RO2NO'].map(P).filter(Boolean) as [number, number][];
+      if (ctlPins.length) {
+        const xs = ctlPins.map((q) => q[0]);
+        const ys = ctlPins.map((q) => q[1]);
+        els.push(<rect key="cts" x={Math.min(...xs) - 18} y={Math.min(...ys) - 22} width={Math.max(...xs) - Math.min(...xs) + 36} height={Math.max(...ys) - Math.min(...ys) + 44} fill="none" stroke="#7a8794" strokeDasharray="5 4" rx={6} />);
+        els.push(<text key="ctt" x={Math.min(...xs) - 14} y={Math.min(...ys) - 28} className="tlabel">{p.id} control terminals</text>);
+      }
+      break;
+    }
+    case 'pot': {
+      const A = P('1');
+      const B = P('3');
+      const Wp = P('2');
+      if (A && B) {
+        const x = A[0];
+        const m = (A[1] + B[1]) / 2;
+        const v = st.value ?? 0;
+        const wy = B[1] - 20 - ((B[1] - A[1] - 40) * v) / 100;
+        els.push(
+          <g key="pot">
+            <line x1={x} y1={A[1]} x2={x} y2={A[1] + 20} stroke={INK} strokeWidth={2.5} />
+            <line x1={x} y1={B[1] - 20} x2={x} y2={B[1]} stroke={INK} strokeWidth={2.5} />
+            <rect x={x - 9} y={A[1] + 20} width={18} height={B[1] - A[1] - 40} fill="#fff" stroke={INK} strokeWidth={2.5} />
+            {Wp && (() => {
+              const side = Wp[0] < x ? -1 : 1;
+              return (
+                <>
+                  <path d={`M${Wp[0]},${Wp[1]} H${x + side * 24} V${wy} H${x + side * 14}`} stroke={INK} strokeWidth={2} fill="none" />
+                  <path d={`M${x + side * 10},${wy} l${side * 8},-5 v10 z`} fill={INK} />
+                </>
+              );
+            })()}
+            <text x={Wp && Wp[0] < x ? x + 16 : x - 16} y={m + 5} textAnchor={Wp && Wp[0] < x ? 'start' : 'end'} className="state">{Math.round(v)}%</text>
+          </g>,
+        );
+        if (ctl) {
+          const bx0 = Wp && Wp[0] < x ? x + 16 : x - 120;
+          els.push(<Btn key="pd" x={bx0} y={m + 14} w={48} label="−10" enabled aria={`${p.id} turn down`} testId={`${p.id}:down`} onClick={() => cmd({ kind: 'set', part: p.id, value: v - 10 })} />);
+          els.push(<Btn key="pu" x={bx0 + 54} y={m + 14} w={48} label="+10" enabled aria={`${p.id} turn up`} testId={`${p.id}:up`} onClick={() => cmd({ kind: 'set', part: p.id, value: v + 10 })} />);
+        }
+      }
       break;
     }
     case 'lamp24': {
