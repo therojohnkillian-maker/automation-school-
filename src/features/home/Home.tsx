@@ -20,7 +20,7 @@ export function Home() {
   useEffect(() => {
     void getLastBackupAt().then(setLastBackup);
     void db.assignments.where('learnerId').equals(profile.id).filter((a) => !a.deleted).count().then(setAssigned);
-    void nextTask(profile.id).then(setNext);
+    void nextTask(profile.id, profile.role === 'trainer').then(setNext);
     void allProgress(profile.id).then(setAll);
     if (profile.role === 'trainer') void awaitingSignOff().then((q) => setQueue(q.length));
   }, [profile.id, profile.role]);
@@ -74,7 +74,7 @@ export function Home() {
                   <StatusChip status="planned" label={`Phase ${m.plannedPhase}`} />
                 ) : (
                   m.lessons.map((id) => {
-                    const c = STATUS_CHIP[lessonStatus(id, all)];
+                    const c = STATUS_CHIP[lessonStatus(id, all, profile.role === 'trainer')];
                     return <StatusChip key={id} status={c.status} label={c.label} />;
                   })
                 )}

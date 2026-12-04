@@ -9,7 +9,7 @@ import { allProgress, appPassed } from '../../data/progress';
 export function TemplateList() {
   const profile = useSession((s) => s.profile)!;
   const [safe, setSafe] = useState<boolean | null>(null);
-  useEffect(() => void allProgress(profile.id).then((all) => setSafe(appPassed(all.find((p) => p.lessonId === 'm0-l1')?.steps))), [profile.id]);
+  useEffect(() => void allProgress(profile.id).then((all) => setSafe(profile.role === 'trainer' || appPassed(all.find((p) => p.lessonId === 'm0-l1')?.steps))), [profile.id, profile.role]);
   return (
     <main>
       <h1>Templates</h1>

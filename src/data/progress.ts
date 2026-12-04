@@ -72,8 +72,9 @@ export function stepDone(s: StepStates, step: StepId): boolean {
 }
 
 /** A step is open when every earlier step is done. */
-export function stepOpen(s: StepStates, step: StepId): boolean {
-  if (s.placedOut) return true;
+/** `unlocked`: trainers can open every step of every lesson at any time. */
+export function stepOpen(s: StepStates, step: StepId, unlocked = false): boolean {
+  if (s.placedOut || unlocked) return true;
   const i = STEPS.findIndex((x) => x.id === step);
   return STEPS.slice(0, i).every((x) => stepDone(s, x.id));
 }
@@ -87,10 +88,11 @@ export const appPassed = (s?: StepStates) => !!s?.placedOut || (!!s?.break?.pass
 
 export type LessonStatus = 'locked' | 'new' | 'progress' | 'placed' | 'awaiting' | 'redo' | 'signed';
 
-export function lessonStatus(lessonId: string, all: LessonProgress[]): LessonStatus {
+/** `unlocked`: a trainer's own view, where nothing is locked. */
+export function lessonStatus(lessonId: string, all: LessonProgress[], unlocked = false): LessonStatus {
   const lesson = lessonById(lessonId)!;
   const byId = new Map(all.map((p) => [p.lessonId, p]));
-  if (lesson.requires.some((r) => !appPassed(byId.get(r)?.steps))) return 'locked';
+  if (!unlocked && lesson.requires.some((r) => !appPassed(byId.get(r)?.steps))) return 'locked';
   const p = byId.get(lessonId);
   if (!p) return 'new';
   const a = p.steps.apply?.status;
@@ -102,10 +104,10 @@ export function lessonStatus(lessonId: string, all: LessonProgress[]): LessonSta
 }
 
 /** The next thing to do, for Home. */
-export async function nextTask(profileId: string) {
+export async function nextTask(profileId: string, unlocked = false) {
   const all = await allProgress(profileId);
   for (const l of lessonsInOrder()) {
-    const st = lessonStatus(l.id, all);
+    const st = lessonStatus(l.id, all, unlocked);
     if (st === 'new' || st === 'progress' || st === 'redo') {
       const p = all.find((x) => x.lessonId === l.id);
       return { lesson: l, status: st, step: p ? firstOpenStep(p.steps) : ('why' as StepId) };

@@ -34,7 +34,7 @@ export function TemplatePage() {
   const profile = useSession((s) => s.profile)!;
   const [tab, setTab] = useState<Tab>('brief');
   const [safe, setSafe] = useState<boolean | null>(null);
-  useEffect(() => void allProgress(profile.id).then((all) => setSafe(appPassed(all.find((p) => p.lessonId === 'm0-l1')?.steps))), [profile.id]);
+  useEffect(() => void allProgress(profile.id).then((all) => setSafe(profile.role === 'trainer' || appPassed(all.find((p) => p.lessonId === 'm0-l1')?.steps))), [profile.id, profile.role]);
   if (!t) return <Navigate to="/templates" replace />;
   if (safe === null) return <main><p>Loading…</p></main>;
   if (!safe) return <Navigate to="/templates" replace />;

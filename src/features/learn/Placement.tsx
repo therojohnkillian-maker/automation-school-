@@ -29,7 +29,7 @@ export function Placement() {
     // Only prerequisites from other modules (M0 safety) lock the test. Lessons that depend on earlier lessons
     // of this same module are covered by the test itself.
     void allProgress(profile.id).then((all) =>
-      setLocked(mod.lessons.some((id) => (lessonById(id)?.requires ?? []).some((r) => !mod.lessons.includes(r) && !appPassed(all.find((x) => x.lessonId === r)?.steps)))),
+      setLocked(profile.role !== 'trainer' && mod.lessons.some((id) => (lessonById(id)?.requires ?? []).some((r) => !mod.lessons.includes(r) && !appPassed(all.find((x) => x.lessonId === r)?.steps)))),
     );
   }, [mod, profile.id]);
 

@@ -28,6 +28,7 @@ export function LessonPage() {
   const { lessonId = '', step } = useParams();
   const navigate = useNavigate();
   const profile = useSession((s) => s.profile)!;
+  const isTrainer = profile.role === 'trainer';
   const lesson = lessonById(lessonId);
   const [progress, setProgress] = useState<LessonProgress | null>(null);
   const [locked, setLocked] = useState(false);
@@ -37,7 +38,7 @@ export function LessonPage() {
   const load = useCallback(async () => {
     if (!lesson) return;
     const all = await allProgress(profile.id);
-    if (lessonStatus(lesson.id, all) === 'locked') {
+    if (lessonStatus(lesson.id, all, isTrainer) === 'locked') {
       setLocked(true);
       return;
     }
@@ -63,7 +64,7 @@ export function LessonPage() {
   if (!progress) return <main><p>Loading…</p></main>;
 
   const current = (STEPS.some((s) => s.id === step) ? step : firstOpenStep(progress.steps)) as StepId;
-  if (!stepOpen(progress.steps, current)) return <Navigate to={`/learn/${lesson.id}/${firstOpenStep(progress.steps)}`} replace />;
+  if (!stepOpen(progress.steps, current, isTrainer)) return <Navigate to={`/learn/${lesson.id}/${firstOpenStep(progress.steps)}`} replace />;
 
   if (entered.current.step !== current) entered.current = { step: current, at: Date.now() };
 
@@ -113,12 +114,13 @@ export function LessonPage() {
       <p className="crumbs"><Link to="/learn">Learn</Link> › {mod?.code} {mod?.title}</p>
       <div className="lesson-head">
         <h1>{lesson.title}</h1>
+        {isTrainer && <p className="hint" role="note">Trainer view: every step is open, whatever has been completed.</p>}
         <FeedbackButton profileId={profile.id} lessonId={lesson.id} step={current} />
       </div>
       <nav className="stepper" aria-label="Lesson steps">
         {STEPS.map((s, i) => {
           const isDone = stepDone(progress.steps, s.id);
-          const open = stepOpen(progress.steps, s.id);
+          const open = stepOpen(progress.steps, s.id, isTrainer);
           const state = s.id === current ? 'current' : isDone ? 'done' : open ? 'open' : 'locked';
           const icon = state === 'done' ? '✔' : state === 'locked' ? '🔒' : String(i + 1);
           const label = `${s.label}: ${state === 'current' ? 'current step' : state === 'done' ? 'done' : state === 'locked' ? 'locked' : 'open'}`;

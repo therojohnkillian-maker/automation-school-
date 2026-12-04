@@ -17,6 +17,7 @@ export const STATUS_CHIP: Record<LessonStatus, { status: Status; label: string }
 
 export function LearnList() {
   const profile = useSession((s) => s.profile)!;
+  const isTrainer = profile.role === 'trainer';
   const [all, setAll] = useState<LessonProgress[] | null>(null);
   useEffect(() => void allProgress(profile.id).then(setAll), [profile.id]);
   if (!all) return <main><p>Loading…</p></main>;
@@ -34,7 +35,7 @@ export function LearnList() {
             <ul className="lesson-list">
               {m.lessons.map((id) => {
                 const l = lessonById(id)!;
-                const st = lessonStatus(id, all);
+                const st = lessonStatus(id, all, isTrainer);
                 const p = all.find((x) => x.lessonId === id);
                 const chip = STATUS_CHIP[st];
                 return (
@@ -54,7 +55,7 @@ export function LearnList() {
               })}
             </ul>
           )}
-          {m.placement && m.lessons.length > 0 && m.lessons.some((id) => ['new', 'progress'].includes(lessonStatus(id, all))) && (
+          {m.placement && m.lessons.length > 0 && m.lessons.some((id) => ['new', 'progress'].includes(lessonStatus(id, all, isTrainer))) && (
             <p className="placement-row">
               <span className="hint">Already know this module?</span>{' '}
               <Link className="button" to={`/placement/${m.id}`}>Take the placement test</Link>
