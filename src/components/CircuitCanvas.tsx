@@ -259,7 +259,9 @@ function PartView(props: CanvasProps & { part: PartJson }) {
       contact('3', '4', closed);
       contact('5', '6', closed);
       link(['1', '3', '5'], !closed);
-      const stateText = p.type === 'isolator3' ? (st.locked ? 'OFF · LOCKED' : st.on ? 'ON' : 'OFF') : st.tripped ? 'TRIPPED' : st.on ? 'ON' : 'OFF';
+      const stateText =
+        (p.type === 'isolator3' ? (st.locked ? 'OFF · LOCKED' : st.on ? 'ON' : 'OFF') : st.tripped ? `TRIPPED${st.tripCause ? ` (${st.tripCause})` : ''}` : st.on ? 'ON' : 'OFF') +
+        (p.type === 'mpcb3' && st.params?.setting ? ` · set ${st.params.setting} A · ${st.amps ?? 0} A` : '');
       els.push(<text key="st" x={lx} y={ly + (p.type === 'isolator3' ? 74 : 56)} className={`state ${st.tripped || st.locked ? 'state-warn' : ''}`}>{stateText}</text>);
       if (ctl) {
         els.push(<Btn key="b1" x={lx} y={by} label={st.on ? 'Switch OFF' : 'Switch ON'} w={96} enabled={!(p.type === 'isolator3' && st.locked)} aria={`${p.id} switch ${st.on ? 'off' : 'on'}`} testId={`${p.id}:toggle`} onClick={() => cmd({ kind: 'switch', part: p.id, on: !st.on })} />);
@@ -275,6 +277,10 @@ function PartView(props: CanvasProps & { part: PartJson }) {
       contact('3', '4', closed);
       link(['1', '3'], !closed);
       els.push(<text key="st" x={(P('3')?.[0] ?? lx) + 24} y={(P('1')?.[1] ?? ly) + 60} className={`state ${st.tripped ? 'state-warn' : ''}`}>{st.tripped ? 'TRIPPED' : st.on ? 'ON' : 'OFF'}</text>);
+      if (st.params?.rating) {
+        els.push(<text key="rt" x={(P('3')?.[0] ?? lx) + 24} y={(P('1')?.[1] ?? ly) + 76} className="tlabel">{st.params.curve ?? 'C'}{st.params.rating} · {st.amps ?? 0} A</text>);
+        if (st.tripped && st.tripCause) els.push(<text key="tc" x={(P('3')?.[0] ?? lx) + 24} y={(P('1')?.[1] ?? ly) + 92} className="tlabel">{st.tripCause}</text>);
+      }
       if (ctl) els.push(<Btn key="b1" x={(P('3')?.[0] ?? lx) + 24} y={(P('1')?.[1] ?? ly) + 10} w={84} label={st.on ? 'OFF' : 'ON'} enabled aria={`${p.id} switch ${st.on ? 'off' : 'on'}`} testId={`${p.id}:toggle`} onClick={() => cmd({ kind: 'switch', part: p.id, on: !st.on })} />);
       break;
     }
@@ -306,7 +312,7 @@ function PartView(props: CanvasProps & { part: PartJson }) {
         const A = P(a);
         if (A) els.push(<text key={`ol${a}`} x={A[0] - 18} y={A[1] + 30} textAnchor="end" className="plabel">{p.id}</text>);
       }
-      els.push(<text key="st" x={lx} y={ly + 56} className={`state ${st.tripped ? 'state-warn' : ''}`}>{st.tripped ? 'TRIPPED' : `OK · heat ${st.thermalPct}%`} · set {p.params?.setting} A</text>);
+      els.push(<text key="st" x={lx} y={ly + 56} className={`state ${st.tripped ? 'state-warn' : ''}`}>{st.tripped ? 'TRIPPED' : `OK · heat ${st.thermalPct}%`} · set {st.params?.setting ?? p.params?.setting} A{st.params?.tripClass ? ` · class ${st.params.tripClass}` : ''}</text>);
       if (ctl) {
         els.push(<Btn key="t" x={lx} y={by} label="TEST" enabled aria={`${p.id} test trip`} testId={`${p.id}:test`} onClick={() => cmd({ kind: 'trip-test', part: p.id })} />);
         els.push(<Btn key="r" x={lx + 70} y={by} label="RESET" kind={st.tripped ? 'warn' : 'normal'} enabled aria={`${p.id} reset`} testId={`${p.id}:reset`} onClick={() => cmd({ kind: 'reset', part: p.id })} />);
@@ -327,6 +333,89 @@ function PartView(props: CanvasProps & { part: PartJson }) {
             onDown={() => cmd({ kind: 'press', part: p.id })} onUp={() => cmd({ kind: 'release', part: p.id })} />,
         );
       }
+      break;
+    }
+    case 'mcb3': {
+      const closed = !!st.on;
+      contact('1', '2', closed);
+      contact('3', '4', closed);
+      contact('5', '6', closed);
+      link(['1', '3', '5'], !closed);
+      const A5 = P('5');
+      const tx = (A5?.[0] ?? lx) + 24;
+      const ty = (P('1')?.[1] ?? ly) + 12;
+      els.push(<text key="st" x={tx} y={ty + 50} className={`state ${st.tripped ? 'state-warn' : ''}`}>{st.tripped ? 'TRIPPED' : st.on ? 'ON' : 'OFF'}</text>);
+      els.push(<text key="rt" x={tx} y={ty + 66} className="tlabel">{st.params?.curve ?? 'C'}{st.params?.rating ?? 16} · {st.amps ?? 0} A</text>);
+      if (st.tripped && st.tripCause) els.push(<text key="tc" x={tx} y={ty + 82} className="tlabel">{st.tripCause}</text>);
+      if (ctl) els.push(<Btn key="b1" x={tx} y={ty - 2} w={84} label={st.on ? 'OFF' : 'ON'} enabled aria={`${p.id} switch ${st.on ? 'off' : 'on'}`} testId={`${p.id}:toggle`} onClick={() => cmd({ kind: 'switch', part: p.id, on: !st.on })} />);
+      break;
+    }
+    case 'rcd2': {
+      const closed = !!st.on;
+      contact('1', '2', closed);
+      contact('3', '4', closed);
+      link(['1', '3'], !closed);
+      const A3 = P('3');
+      const A1 = P('1');
+      const A2 = P('2');
+      if (A1 && A2 && A3) {
+        // Core-balance transformer symbol across both poles.
+        const m = (A1[1] + A2[1]) / 2;
+        els.push(<ellipse key="ct" cx={(A1[0] + A3[0]) / 2} cy={m + 14} rx={(A3[0] - A1[0]) / 2 + 10} ry={7} fill="none" stroke={INK} strokeWidth={2} />);
+      }
+      const tx = (A3?.[0] ?? lx) + 24;
+      const ty = (A1?.[1] ?? ly) + 12;
+      els.push(<text key="st" x={tx} y={ty + 50} className={`state ${st.tripped ? 'state-warn' : ''}`}>{st.tripped ? 'TRIPPED' : st.on ? 'ON' : 'OFF'}</text>);
+      els.push(<text key="rt" x={tx} y={ty + 66} className="tlabel">IΔn {st.params?.idn ?? 30} mA · residual {st.leakMA ?? 0} mA</text>);
+      if (st.tripped && st.tripCause) els.push(<text key="tc" x={tx} y={ty + 82} className="tlabel">{st.tripCause}</text>);
+      if (ctl) {
+        els.push(<Btn key="b1" x={tx} y={ty - 2} w={70} label={st.on ? 'OFF' : 'ON'} enabled aria={`${p.id} switch ${st.on ? 'off' : 'on'}`} testId={`${p.id}:toggle`} onClick={() => cmd({ kind: 'switch', part: p.id, on: !st.on })} />);
+        els.push(<Btn key="b2" x={tx + 76} y={ty - 2} w={56} label="T" enabled aria={`${p.id} press the test button`} testId={`${p.id}:test`} onClick={() => cmd({ kind: 'trip-test', part: p.id })} />);
+      }
+      break;
+    }
+    case 'heater': {
+      const L = P('L');
+      const N = P('N');
+      const E = P('PE');
+      if (L && N) {
+        const x0 = Math.min(L[0], N[0]) - 20;
+        const x1 = Math.max(L[0], N[0]) + 20;
+        const y0 = L[1] + 18;
+        const h = 46;
+        els.push(
+          <g key="htr">
+            <line x1={L[0]} y1={L[1]} x2={L[0]} y2={y0} stroke={INK} strokeWidth={2.5} />
+            <line x1={N[0]} y1={N[1]} x2={N[0]} y2={y0} stroke={INK} strokeWidth={2.5} />
+            <rect x={x0} y={y0} width={x1 - x0} height={h} rx={6} fill={st.on ? '#ffe3cc' : '#fff'} stroke={INK} strokeWidth={2.5} strokeDasharray={E ? undefined : '4 3'} />
+            <path d={`M${x0 + 10},${y0 + h / 2} q8,-12 16,0 t16,0 t16,0`} fill="none" stroke={INK} strokeWidth={2} />
+            <text x={x1 + 8} y={y0 + 18} className="state">{st.on ? `ON · ${((st.watts ?? 0) / 1000).toFixed(1)} kW` : 'off'}</text>
+            {E && <path d={`M${E[0]},${E[1]} V${y0 + h} H${x1 - 8}`} stroke="#2e7d32" strokeWidth={2} strokeDasharray="6 3" fill="none" />}
+            {E && <text x={E[0] + 6} y={E[1] + 4} className="tlabel">frame</text>}
+          </g>,
+        );
+      }
+      break;
+    }
+    case 'ptcrelay': {
+      contact('95', '96', !!st.energised && !st.tripped, true);
+      contact('97', '98', !!st.energised && !!st.tripped);
+      box('A1', 'A2', !!st.energised, st.energised ? 'powered' : 'no supply');
+      const T1 = P('T1');
+      const T2 = P('T2');
+      if (T1 && T2) {
+        const m = (T1[1] + T2[1]) / 2;
+        els.push(<rect key="tb" x={T1[0] - 14} y={m - 14} width={28} height={28} fill="#fff" stroke={INK} strokeWidth={2} />);
+        els.push(<text key="tt" x={T1[0]} y={m + 5} textAnchor="middle" className="tlabel">ϑ</text>);
+        els.push(<line key="t1" x1={T1[0]} y1={T1[1]} x2={T1[0]} y2={m - 14} stroke={INK} strokeWidth={2} />);
+        els.push(<line key="t2" x1={T2[0]} y1={m + 14} x2={T2[0]} y2={T2[1]} stroke={INK} strokeWidth={2} />);
+      }
+      for (const a of ['95', '97', 'A1']) {
+        const A = P(a);
+        if (A) els.push(<text key={`pl${a}`} x={A[0] - 18} y={A[1] + 30} textAnchor="end" className="plabel">{p.id}</text>);
+      }
+      els.push(<text key="st" x={lx} y={ly + 56} className={`state ${st.tripped ? 'state-warn' : ''}`}>{st.tripped ? `TRIPPED: ${st.tripCause ?? ''}` : st.energised ? 'OK' : 'NO SUPPLY'} · sensor {st.ohms === undefined ? 'open' : `${st.ohms} Ω`}</text>);
+      if (ctl) els.push(<Btn key="r" x={lx} y={by} label="RESET" kind={st.tripped ? 'warn' : 'normal'} enabled aria={`${p.id} reset`} testId={`${p.id}:reset`} onClick={() => cmd({ kind: 'reset', part: p.id })} />);
       break;
     }
     case 'lamp24': {
@@ -568,7 +657,7 @@ function PartView(props: CanvasProps & { part: PartJson }) {
             <text x={cx} y={cy - 2} textAnchor="middle" className="state">M</text>
             <text x={cx} y={cy + 14} textAnchor="middle" className="tlabel">3~</text>
             <text x={cx + 40} y={cy + 36} className={`state ${m.state === 'stalled' || m.state === 'single-phasing' ? 'state-warn' : ''}`}>{stateText[m.state]}{m.direction ? (m.direction === 'forward' ? ' ⟳' : ' ⟲') : ''}</text>
-            <text x={cx + 40} y={cy + 52} className="tlabel">{Math.abs(m.rpm)} rpm · {m.amps} A</text>
+            <text x={cx + 40} y={cy + 52} className="tlabel">{Math.abs(m.rpm)} rpm · {m.amps} A{p.params?.ptc || (st.tempC ?? 40) > 60 ? ` · winding ${st.tempC} °C` : ''}</text>
           </g>,
         );
       }

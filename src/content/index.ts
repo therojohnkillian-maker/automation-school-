@@ -12,12 +12,18 @@ import m3Links from '../../content/circuits/m3-links.json';
 import m3FwdRev from '../../content/circuits/m3-fwd-rev.json';
 import m3StarDelta from '../../content/circuits/m3-star-delta.json';
 import m3SoftStarter from '../../content/circuits/m3-soft-starter.json';
+import m4Overcurrent from '../../content/circuits/m4-overcurrent.json';
+import m4Rcd from '../../content/circuits/m4-rcd.json';
+import m4MotorProt from '../../content/circuits/m4-motor-prot.json';
 import m0l1 from '../../content/modules/m0-safety/m0-l1-safe-isolation.json';
 import m3l1 from '../../content/modules/m3-motors/m3-l1-dol-starter.json';
 import m3l2 from '../../content/modules/m3-motors/m3-l2-links-insulation.json';
 import m3l3 from '../../content/modules/m3-motors/m3-l3-forward-reverse.json';
 import m3l4 from '../../content/modules/m3-motors/m3-l4-star-delta.json';
 import m3l5 from '../../content/modules/m3-motors/m3-l5-soft-starter.json';
+import m4l1 from '../../content/modules/m4-protection/m4-l1-overcurrent.json';
+import m4l2 from '../../content/modules/m4-protection/m4-l2-rcd.json';
+import m4l3 from '../../content/modules/m4-protection/m4-l3-motor-protection.json';
 import m1l1 from '../../content/modules/m1-fundamentals/m1-l1-measurement.json';
 import m1l2 from '../../content/modules/m1-fundamentals/m1-l2-drawings.json';
 import m2l1 from '../../content/modules/m2-instruments/m2-l1-sensors.json';
@@ -59,9 +65,12 @@ export const circuits: Record<string, CircuitJson> = {
   'm3-fwd-rev': m3FwdRev as unknown as CircuitJson,
   'm3-star-delta': m3StarDelta as unknown as CircuitJson,
   'm3-soft-starter': m3SoftStarter as unknown as CircuitJson,
+  'm4-overcurrent': m4Overcurrent as unknown as CircuitJson,
+  'm4-rcd': m4Rcd as unknown as CircuitJson,
+  'm4-motor-prot': m4MotorProt as unknown as CircuitJson,
 };
 
-const rawLessons: unknown[] = [m0l1, m1l1, m1l2, m2l1, m2l2, m3l1, m3l2, m3l3, m3l4, m3l5];
+const rawLessons: unknown[] = [m0l1, m1l1, m1l2, m2l1, m2l2, m3l1, m3l2, m3l3, m3l4, m3l5, m4l1, m4l2, m4l3];
 export const lessons: Lesson[] = rawLessons.map((l) => lessonSchema.parse(l));
 export const lessonById = (id: string) => lessons.find((l) => l.id === id);
 export const moduleById = (id: string) => catalog.modules.find((m) => m.id === id);

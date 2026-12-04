@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { CircuitCanvas } from '../../components/CircuitCanvas';
 import { Meter, emptyProbes, placeProbe, type ProbeState } from '../../components/Meter';
+import { SettingsPanel } from '../../components/SettingsPanel';
 import { Markup, Inline } from '../../components/Markup';
 import { Modal, Notice, StatusChip } from '../../components/ui';
 import { circuit as circuitById } from '../../content';
@@ -112,7 +113,7 @@ export function BuildCircuitStep({ lesson, progress, done, record }: StepProps) 
   const def = circuitById(build.circuit);
   const guided = !progress.steps.buildGuided;
   const remove = guided ? build.guided.removeWires : build.unguided.removeWires;
-  const start = guided ? [] : build.unguidedStart;
+  const start = guided ? build.guidedStart : build.unguidedStart;
   const configure = guided ? build.guided.configure : build.unguided.configure;
   const sim = useSim(() => {
     const c = new Circuit(def, [], def.wires.filter((w) => !remove.includes(w.id)));
@@ -125,6 +126,10 @@ export function BuildCircuitStep({ lesson, progress, done, record }: StepProps) 
     Object.entries(scaling)
       .filter(([, v]) => v.lo.trim() !== '' && v.hi.trim() !== '' && !Number.isNaN(Number(v.lo)) && !Number.isNaN(Number(v.hi)))
       .map(([part, v]) => ({ kind: 'config' as const, part, rangeLo: Number(v.lo), rangeHi: Number(v.hi) }));
+  // Device settings the learner has made (MCB curve, overload setting…), replayed when the circuit is checked.
+  const [settings, setSettings] = useState<Record<string, Record<string, string | number>>>({});
+  const settingCommands = () =>
+    Object.entries(settings).flatMap(([part, ps]) => Object.entries(ps).map(([param, value]) => ({ kind: 'setting' as const, part, param, value })));
   const [tool, setTool] = useState<'wire' | 'meter'>('wire');
   const [sel, setSel] = useState<string | null>(null);
   const [selWire, setSelWire] = useState<string | null>(null);
@@ -148,7 +153,7 @@ export function BuildCircuitStep({ lesson, progress, done, record }: StepProps) 
   };
 
   const check = async () => {
-    const r = runChecks(def, sim.circuit.wires, build.checks, [], [...start, ...scalingCommands()]);
+    const r = runChecks(def, sim.circuit.wires, build.checks, [], [...start, ...scalingCommands(), ...settingCommands()]);
     await record({ kind: 'build', lessonId: lesson.id, mode: guided ? 'guided' : 'unguided', passed: r.passed, failure: r.failures[0] ?? null, wires: sim.circuit.wires.length, hints });
     setResult(r.passed ? { passed: true, text: `All ${r.total} checks passed. The starter works correctly.` } : { passed: false, text: r.failures[0] });
   };
@@ -175,7 +180,7 @@ export function BuildCircuitStep({ lesson, progress, done, record }: StepProps) 
           />
           <div className="actions">
             {selWire && <button className="danger" onClick={() => { sim.apply((c) => c.removeWire(selWire)); setSelWire(null); }}>Delete selected wire</button>}
-            <button onClick={() => { sim.reset(); setScaling({}); }}>Start again</button>
+            <button onClick={() => { sim.reset(); setScaling({}); setSettings({}); }}>Start again</button>
             <button className="primary" onClick={check}>Check my wiring</button>
           </div>
           {tool === 'wire' && <p className="hint">{sel ? `From ${sel}: tap the terminal to wire to.` : 'Tap a terminal to start a wire.'}</p>}
@@ -185,6 +190,18 @@ export function BuildCircuitStep({ lesson, progress, done, record }: StepProps) 
           {warn && <Notice kind="warn">{warn}</Notice>}
           {configure.map((part) => {
             const st = sim.circuit.status(part);
+            if (st.type !== 'ai' && st.type !== 'trip')
+              return (
+                <SettingsPanel
+                  key={part}
+                  part={part}
+                  status={st}
+                  onApply={(param, value) => {
+                    setSettings((cur) => ({ ...cur, [part]: { ...cur[part], [param]: value } }));
+                    sim.apply((c) => c.command({ kind: 'setting', part, param, value }));
+                  }}
+                />
+              );
             const v = scaling[part] ?? { lo: String(st.rangeLo ?? ''), hi: String(st.rangeHi ?? '') };
             return (
               <div key={part} className="config-panel">

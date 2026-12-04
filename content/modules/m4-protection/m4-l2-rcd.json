@@ -1,0 +1,491 @@
+{
+  "id": "m4-l2",
+  "moduleId": "m4",
+  "version": "1.0.0",
+  "title": "Earth faults and RCDs",
+  "minutes": 50,
+  "summary": "Why frames are earthed, how an RCD detects leakage, testing it, and finding nuisance trips such as a borrowed neutral.",
+  "requires": [
+    "m4-l1"
+  ],
+  "why": {
+    "text": "In the fictional Riverside canteen, the RCD keeps tripping and someone wants to bypass it \"just for today\". Another kettle has a cracked element and a broken earth wire, so its metal body could be live.\n\nEarthing and RCDs are what stand between a damaged appliance and an electric shock."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "Earth faults",
+        "text": "An **earth fault** is current flowing from a live conductor to earth, usually through damaged insulation into a metal frame. If the frame is connected to protective earth (PE), the fault current flows back safely and a protective device can disconnect the supply.\n\nIf the earth connection is broken, the frame can sit at full mains voltage until someone touches it."
+      },
+      {
+        "title": "How an RCD works",
+        "text": "An RCD passes both **line and neutral** through a small transformer. In a healthy circuit the current out equals the current back, so they cancel.\n\nIf some current leaks to earth (through a fault, or through a person), the currents no longer balance. The RCD senses this **residual current** and trips. A 30 mA RCD is designed to trip at or below 30 mA, quickly enough to greatly reduce the risk of a fatal shock.",
+        "circuit": "m4-rcd"
+      },
+      {
+        "title": "What an RCD does not do",
+        "text": "- It does **not** protect against overload or short circuit (that is the MCB's job, unless it is a combined RCBO).\n- It does **not** protect someone who touches line and neutral together: the current balances.\n- It does **not** replace earthing or safe isolation. It is extra protection."
+      },
+      {
+        "title": "Testing an RCD",
+        "text": "The **T** button passes a small current around the transformer to check the trip mechanism. Press it regularly, as the label or your site procedure says. If it does not trip, the RCD is faulty.\n\nThe button does not check the earth path or the trip time. Those are measured with an RCD tester during inspection and testing, by a competent person."
+      },
+      {
+        "title": "Nuisance tripping",
+        "text": "If an RCD trips with no obvious fault:\n- An appliance with damp or damaged insulation leaks to earth. Unplug loads one at a time to find it.\n- A **borrowed neutral**: a circuit's neutral is connected before the RCD, or to another circuit. The RCD sees current going out that does not come back, and trips.\n- Many small leakages added together (lots of IT equipment on one RCD).\n\nNever bypass an RCD to stop it tripping."
+      }
+    ]
+  },
+  "show": {
+    "kind": "circuit",
+    "circuit": "m4-rcd",
+    "intro": "Both circuits are protected by RCD Q1. The residual current is shown under it: almost zero when everything is healthy.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Measure from **H1's frame to supply earth** (H1 PE to SUP PE) in V~. 0 V: the frame is earthed.",
+        "measure": {
+          "a": "H1:PE",
+          "b": "SUP:PE",
+          "mode": "VAC"
+        }
+      },
+      {
+        "id": "t2",
+        "text": "Measure **H1 L to frame** (H1 L to H1 PE). 230 V: if the insulation fails, fault current has a path to earth.",
+        "measure": {
+          "a": "H1:L",
+          "b": "H1:PE",
+          "mode": "VAC"
+        }
+      },
+      {
+        "id": "t3",
+        "text": "Press the **T** (test) button on Q1. It trips and both heaters go off.",
+        "when": [
+          {
+            "part": "Q1",
+            "tripped": true
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "text": "Switch **Q1 ON** again. Both heaters come back.",
+        "when": [
+          {
+            "part": "Q1",
+            "tripped": false
+          },
+          {
+            "part": "H1",
+            "powered": true
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "circuit",
+    "circuit": "m4-rcd",
+    "checks": [
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "noShorts": true
+        },
+        "fail": "A breaker tripped on a short circuit. Check that line and neutral are not joined."
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": false
+        },
+        "fail": "The RCD trips with healthy appliances. Is a neutral bypassing it? Line AND neutral of every circuit must go through the RCD."
+      },
+      {
+        "expect": {
+          "part": "H1",
+          "powered": true
+        },
+        "fail": "H1 has no supply. Check Q1 → F1 → H1, line and neutral."
+      },
+      {
+        "expect": {
+          "part": "H2",
+          "powered": true
+        },
+        "fail": "H2 has no supply. Check Q1 → F2 → H2, line and neutral."
+      },
+      {
+        "do": {
+          "kind": "trip-test",
+          "part": "Q1"
+        }
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": true
+        },
+        "fail": "Pressing the RCD test button did not trip it. Is the RCD supplied?"
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "Q1",
+          "on": true
+        }
+      },
+      {
+        "wait": 100
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "H1",
+          "param": "insulationMOhm",
+          "value": 0.002
+        }
+      },
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": true
+        },
+        "fail": "An earth fault in H1 did not trip the RCD. H1 must be fed through the RCD and its frame connected to PE."
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "H1",
+          "param": "insulationMOhm",
+          "value": 100
+        }
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "Q1",
+          "on": true
+        }
+      },
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": false
+        },
+        "fail": "The RCD will not stay on after the fault was cleared."
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "H2",
+          "param": "insulationMOhm",
+          "value": 0.002
+        }
+      },
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": true
+        },
+        "fail": "An earth fault in H2 did not trip the RCD. H2 must be fed through the RCD and its frame connected to PE."
+      }
+    ],
+    "guided": {
+      "intro": "Connect the RCD's outputs to F1 (**line and neutral**) and connect **H1's frame to earth**. The checks then simulate an earth fault in each heater.",
+      "removeWires": [
+        "a1",
+        "a2",
+        "e1"
+      ],
+      "hints": [
+        "Q1 terminal 2 is line out, terminal 4 is neutral out.",
+        "Wire Q1:2 to F1:1 and Q1:4 to F1:3.",
+        "Wire supply earth SUP:PE to the heater frame H1:PE."
+      ]
+    },
+    "unguided": {
+      "intro": "Now wire the whole board: supply into the RCD, the RCD out to both MCBs (line and neutral), and both frames to earth.",
+      "removeWires": [
+        "q1",
+        "q2",
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "e1",
+        "e2"
+      ]
+    }
+  },
+  "break": {
+    "kind": "circuit",
+    "circuit": "m4-rcd",
+    "intro": "This board has **one hidden fault**. Use the RCD, its residual current reading and your meter. In this simulator you may measure voltage with the power on. On a real installation, live testing is only allowed when it is justified, by a competent person, following the site risk assessment and GS38. Isolate before any Ω or IR test.",
+    "symptomChecks": [
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "noShorts": true
+        },
+        "fail": "A breaker tripped on a short circuit. Check that line and neutral are not joined."
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": false
+        },
+        "fail": "The RCD trips with healthy appliances. Is a neutral bypassing it? Line AND neutral of every circuit must go through the RCD."
+      },
+      {
+        "expect": {
+          "part": "H1",
+          "powered": true
+        },
+        "fail": "H1 has no supply. Check Q1 → F1 → H1, line and neutral."
+      },
+      {
+        "expect": {
+          "part": "H2",
+          "powered": true
+        },
+        "fail": "H2 has no supply. Check Q1 → F2 → H2, line and neutral."
+      },
+      {
+        "do": {
+          "kind": "trip-test",
+          "part": "Q1"
+        }
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": true
+        },
+        "fail": "Pressing the RCD test button did not trip it. Is the RCD supplied?"
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "Q1",
+          "on": true
+        }
+      },
+      {
+        "wait": 100
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "H1",
+          "param": "insulationMOhm",
+          "value": 0.002
+        }
+      },
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": true
+        },
+        "fail": "An earth fault in H1 did not trip the RCD. H1 must be fed through the RCD and its frame connected to PE."
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "H1",
+          "param": "insulationMOhm",
+          "value": 100
+        }
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "Q1",
+          "on": true
+        }
+      },
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": false
+        },
+        "fail": "The RCD will not stay on after the fault was cleared."
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "H2",
+          "param": "insulationMOhm",
+          "value": 0.002
+        }
+      },
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "Q1",
+          "tripped": true
+        },
+        "fail": "An earth fault in H2 did not trip the RCD. H2 must be fed through the RCD and its frame connected to PE."
+      }
+    ],
+    "faults": [
+      {
+        "id": "rcd-stuck",
+        "kind": "setting",
+        "part": "Q1",
+        "param": "stuck",
+        "value": 1,
+        "report": "The RCD does not trip when its test button is pressed: it is faulty and must be replaced."
+      },
+      {
+        "id": "rcd-ins",
+        "kind": "insulation",
+        "part": "H2",
+        "megohms": 0.004,
+        "report": "H2 has an insulation fault from live to its frame: the RCD trips whenever H2 is on."
+      },
+      {
+        "id": "rcd-pe",
+        "kind": "wire-open",
+        "wire": "e2",
+        "report": "The earth (PE) wire to H2's frame is broken."
+      },
+      {
+        "id": "rcd-nbor",
+        "kind": "wire-moved",
+        "wire": "a4",
+        "end": "a",
+        "to": "SUP:N",
+        "report": "F2's neutral is taken from before the RCD (a borrowed neutral): the RCD trips when H2 runs."
+      }
+    ],
+    "parMeasurements": 5,
+    "parSeconds": 360,
+    "extraReports": [
+      "Nothing is wrong with this board."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "What does an RCD measure?",
+        "options": [
+          "The difference between the current in line and neutral",
+          "The supply voltage",
+          "The load current only",
+          "The earth resistance"
+        ],
+        "answer": 0,
+        "explain": "Healthy: out equals back. A difference means current is leaking to earth."
+      },
+      {
+        "id": "q2",
+        "text": "A person touches line and neutral at the same time, standing on a rubber mat. Does a 30 mA RCD protect them?",
+        "options": [
+          "No: the current balances, so it may not trip",
+          "Yes, always",
+          "Only if it is a type B RCD",
+          "Only on three-phase"
+        ],
+        "answer": 0,
+        "explain": "The current through the person goes out on line and back on neutral, so there is no residual current.",
+        "critical": true
+      },
+      {
+        "id": "q3",
+        "text": "The RCD trips and someone suggests bypassing it until the end of the shift. What do you do?",
+        "options": [
+          "Refuse: find the cause, and report it",
+          "Bypass it carefully",
+          "Replace it with a bigger MCB",
+          "Tape the RCD on"
+        ],
+        "answer": 0,
+        "explain": "An RCD is life-saving protection. Bypassing it removes protection against shock.",
+        "critical": true
+      },
+      {
+        "id": "q4",
+        "text": "What does pressing the RCD test button check?",
+        "options": [
+          "That the trip mechanism works",
+          "The trip time and earth loop",
+          "The insulation resistance",
+          "The cable size"
+        ],
+        "answer": 0,
+        "explain": "It checks the mechanism only. Trip time is measured with an RCD tester during inspection and testing."
+      },
+      {
+        "id": "q5",
+        "text": "An RCD trips only when circuit 2's load is switched on, and that appliance tests fine. What is a likely cause?",
+        "options": [
+          "Circuit 2's neutral is connected before the RCD or to another circuit (borrowed neutral)",
+          "The MCB is too small",
+          "The supply voltage is high",
+          "The RCD is too sensitive to load current"
+        ],
+        "answer": 0,
+        "explain": "Current goes out through the RCD but returns another way, so the RCD sees a residual current."
+      },
+      {
+        "id": "q6",
+        "text": "Why are metal appliance frames connected to protective earth?",
+        "options": [
+          "So a fault current flows to earth and a protective device disconnects, instead of the frame becoming live",
+          "To make the appliance work",
+          "To reduce the electricity bill",
+          "To stop radio interference only"
+        ],
+        "answer": 0,
+        "explain": "Earthing gives fault current a path so protection can operate."
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Identifies the RCDs on the bench board, their rated residual current and which circuits they protect."
+      },
+      {
+        "id": "a2",
+        "text": "Operates the RCD test button and records the result."
+      },
+      {
+        "id": "a3",
+        "text": "With the circuit isolated, checks continuity of the protective conductor to an appliance frame."
+      },
+      {
+        "id": "a4",
+        "text": "Explains how to find the cause of nuisance tripping without bypassing the RCD."
+      }
+    ]
+  }
+}

@@ -24,6 +24,10 @@ export type Expectation =
   | { part: string; connection: 'correct' | 'low' | 'high' }
   | { part: string; ampsBelow: number }
   | { insulation: [string, string]; minMOhm: number }
+  /** An appliance (heater) has supply. */
+  | { part: string; powered: boolean }
+  /** A device setting must be within limits, or one of a list. */
+  | { part: string; param: string; min?: number; max?: number; oneOf?: (string | number)[] }
   | { noShorts: true }
   | { stable: true };
 
@@ -44,16 +48,29 @@ export interface CheckResult {
 
 export function holds(c: Circuit, e: Expectation): boolean {
   if ('noShorts' in e) {
-    return ![...c.parts.values()].some((p) => (p.def.type === 'mcb2' || p.def.type === 'mpcb3' || p.def.type === 'psu24') && p.tripped) && !c.supplyFault;
+    return (
+      ![...c.parts.values()].some((p) => p.tripped && (p.def.type === 'psu24' || (['mcb2', 'mcb3', 'mpcb3'].includes(p.def.type) && p.tripCause === 'short circuit'))) &&
+      !c.supplyFault
+    );
   }
   if ('stable' in e) return !c.unstable;
   if ('connected' in e) return c.nodeOf(e.connected[0]) === c.nodeOf(e.connected[1]);
+  if ('param' in e) {
+    const s = c.status(e.part);
+    const v = s.params?.[e.param as keyof NonNullable<typeof s.params>] as string | number | undefined;
+    if (v === undefined) return false;
+    if (e.oneOf && !e.oneOf.includes(v)) return false;
+    if (e.min !== undefined && Number(v) < e.min) return false;
+    if (e.max !== undefined && Number(v) > e.max) return false;
+    return true;
+  }
   if ('insulation' in e) {
     const r = c.resistance(e.insulation[0], e.insulation[1]);
     return !r.live && (r.ohms === null || r.ohms / 1e6 >= e.minMOhm);
   }
   if ('feedsMotor' in e) return c.motorFedBy(e.part) === e.feedsMotor;
   const s = c.status(e.part);
+  if ('powered' in e) return !!s.on === e.powered;
   if ('input' in e) return !!s.inputs?.[e.input] === e.on;
   if ('output' in e) return !!s.output === e.output;
   if ('mA' in e) return s.mA !== undefined && s.mA >= e.mA[0] && s.mA <= e.mA[1];

@@ -65,10 +65,13 @@ describe('lessons', () => {
           });
         }
         it('removed wires exist, and with them removed the checks fail', () => {
-          for (const set of [b.guided.removeWires, b.unguided.removeWires]) {
+          for (const [set, start] of [[b.guided.removeWires, b.guidedStart], [b.unguided.removeWires, b.unguidedStart]] as const) {
             for (const id of set) expect(def.wires.some((w) => w.id === id), id).toBe(true);
-            expect(runChecks(def, def.wires.filter((w) => !set.includes(w.id)), b.checks).passed).toBe(false);
+            // A settings-only task starts with wrong settings instead of missing wires.
+            expect(runChecks(def, def.wires.filter((w) => !set.includes(w.id)), b.checks, [], [...start]).passed).toBe(false);
           }
+          // The finished circuit, with the drawing's settings, passes.
+          expect(runChecks(def, def.wires, b.checks).passed, runChecks(def, def.wires, b.checks).failures[0]).toBe(true);
         });
         it('leaving out any one control or power wire is caught by the checks', () => {
           for (const id of b.unguided.removeWires) {

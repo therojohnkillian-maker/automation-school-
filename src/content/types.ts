@@ -12,6 +12,7 @@ const command = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('unlock'), part: z.string() }),
   z.object({ kind: z.literal('set'), part: z.string(), value: z.number() }),
   z.object({ kind: z.literal('config'), part: z.string(), rangeLo: z.number(), rangeHi: z.number() }),
+  z.object({ kind: z.literal('setting'), part: z.string(), param: z.string(), value: z.union([z.number(), z.string()]) }),
 ]);
 
 const expectation = z.union([
@@ -22,10 +23,12 @@ const expectation = z.union([
   z.object({ part: z.string(), pressed: z.boolean() }).strict(),
   z.object({ part: z.string(), motor: z.enum(['running', 'starting', 'stopped-or-coasting', 'not-powered']), direction: z.enum(['forward', 'reverse']).optional() }).strict(),
   z.object({ part: z.string(), locked: z.boolean() }).strict(),
+  z.object({ part: z.string(), powered: z.boolean() }).strict(),
   z.object({ part: z.string(), timerDone: z.boolean() }).strict(),
   z.object({ part: z.string(), connection: z.enum(['correct', 'low', 'high']) }).strict(),
   z.object({ part: z.string(), ampsBelow: z.number().positive() }).strict(),
   z.object({ insulation: z.tuple([z.string(), z.string()]), minMOhm: z.number().positive() }).strict(),
+  z.object({ part: z.string(), param: z.string(), min: z.number().optional(), max: z.number().optional(), oneOf: z.array(z.union([z.string(), z.number()])).optional() }).strict(),
   z.object({ part: z.string(), feedsMotor: z.string() }).strict(),
   z.object({ connected: z.tuple([z.string(), z.string()]) }).strict(),
   z.object({ part: z.string(), input: z.string(), on: z.boolean() }).strict(),
@@ -55,6 +58,7 @@ const fault = z.discriminatedUnion('kind', [
   z.object({ id: z.string(), kind: z.literal('extra-wire'), a: z.string(), b: z.string(), report: z.string() }),
   z.object({ id: z.string(), kind: z.literal('tx-failed'), part: z.string(), report: z.string() }),
   z.object({ id: z.string(), kind: z.literal('config'), part: z.string(), rangeLo: z.number(), rangeHi: z.number(), report: z.string() }),
+  z.object({ id: z.string(), kind: z.literal('setting'), part: z.string(), param: z.string(), value: z.union([z.number(), z.string()]), more: z.record(z.union([z.number(), z.string()])).optional(), report: z.string() }),
   z.object({ id: z.string(), kind: z.literal('labels-swapped'), parts: z.tuple([z.string(), z.string()]), report: z.string() }),
   z.object({ id: z.string(), kind: z.literal('tester-faulty'), report: z.string() }),
   z.object({ id: z.string(), kind: z.literal('insulation'), part: z.string(), megohms: z.number().positive(), report: z.string() }),
@@ -133,10 +137,12 @@ export const lessonSchema = z.object({
       kind: z.literal('circuit'),
       circuit: z.string(),
       checks: z.array(checkStep).min(1),
-      guided: z.object({ intro: z.string(), removeWires: z.array(z.string()).min(1), hints: z.array(z.string()).min(1), configure: z.array(z.string()).default([]) }),
-      unguided: z.object({ intro: z.string(), removeWires: z.array(z.string()).min(1), configure: z.array(z.string()).default([]) }),
+      guided: z.object({ intro: z.string(), removeWires: z.array(z.string()), hints: z.array(z.string()).min(1), configure: z.array(z.string()).default([]) }),
+      unguided: z.object({ intro: z.string(), removeWires: z.array(z.string()), configure: z.array(z.string()).default([]) }),
       /** Settings the learner starts from in the unguided part (e.g. an analog input left unscaled). */
       unguidedStart: z.array(command).default([]),
+      /** Commands applied when the guided part starts (e.g. a wrong setting the learner must correct). */
+      guidedStart: z.array(command).default([]),
     }),
     z.object({ kind: z.literal('isolation'), scenario, guided: z.object({ intro: z.string() }), unguided: z.object({ intro: z.string() }) }),
     z.object({

@@ -1,5 +1,5 @@
 {
-  "contentVersion": "0.7.0",
+  "contentVersion": "0.9.0",
   "modules": [
     {
       "id": "m0",
@@ -61,7 +61,12 @@
       "summary": "Fuses, MCB, MCCB, MPCB, overloads, RCD, earthing, E-stop, STO.",
       "required": false,
       "plannedPhase": 5,
-      "lessons": []
+      "lessons": [
+        "m4-l1",
+        "m4-l2",
+        "m4-l3"
+      ],
+      "placement": true
     },
     {
       "id": "m5",

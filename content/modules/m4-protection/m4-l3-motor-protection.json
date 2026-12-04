@@ -1,0 +1,468 @@
+{
+  "id": "m4-l3",
+  "moduleId": "m4",
+  "version": "1.0.0",
+  "title": "Motor protection: overload relays and thermistors",
+  "minutes": 55,
+  "summary": "Set an overload relay correctly, choose a trip class, and add thermistor protection that catches overheating the overload cannot see.",
+  "requires": [
+    "m3-l1",
+    "m4-l1"
+  ],
+  "why": {
+    "text": "Extract fan **EF-4** at the fictional Riverside plant burnt out its motor although the overload never tripped. The fan cowl was clogged with dust, so the motor overheated while drawing its normal current.\n\nAn overload relay measures **current**. Thermistors in the winding measure **temperature**. Together they protect the motor from both kinds of trouble."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "The overload relay",
+        "text": "The overload relay models the motor heating from its current. Set it to the **full-load current on the nameplate** for the connection in use. Set too high and the motor is unprotected; set too low and it trips in normal running.\n\nIt also trips on a lost phase, because the remaining phases carry much more current."
+      },
+      {
+        "title": "Trip class",
+        "text": "The trip class says how long the relay allows a locked-rotor current before it trips: **class 10** about 10 seconds or less, **class 20** about 20, **class 30** about 30.\n\nClass 10 suits most motors. A heavy load that takes a long time to start, such as a big fan or a loaded conveyor, may need class 20 or 30, but only if the motor is rated for it."
+      },
+      {
+        "title": "Thermistors (PTC)",
+        "text": "Many motors have **PTC thermistors** buried in the windings, brought out to terminals T1 and T2. Cold, the chain reads a few hundred ohms. At the rated response temperature its resistance rises steeply to thousands of ohms.\n\nA **thermistor relay** watches that resistance and trips when it rises. It also trips if the sensor wire breaks (open circuit), so a broken sensor fails safe.",
+        "circuit": "m4-motor-prot"
+      },
+      {
+        "title": "Why both?",
+        "text": "| Problem | Overload | Thermistor |\n|---|---|---|\n| Mechanical overload or jam | ✔ trips | ✔ (slower) |\n| Lost phase | ✔ | ✔ |\n| Blocked cooling, hot room | ✖ current is normal | ✔ |\n| Too many starts | partly | ✔ |\n\nThe thermistor relay's contact goes in series with the overload's contact, so either one stops the motor."
+      },
+      {
+        "title": "After a trip",
+        "text": "- An overload relay cannot be reset until it has cooled, and resetting it must not restart the motor.\n- A thermistor relay resets only when the winding has cooled. If it trips with a cold motor, suspect the sensor wiring.\n- Find the cause: measure the running current with a clamp meter, check the load, the cooling and the ambient temperature."
+      },
+      {
+        "title": "Measuring thermistors safely",
+        "text": "Measure a thermistor chain with the motor isolated and the sensor wires disconnected from the relay, using a low-voltage ohmmeter.\n\nNever insulation test across thermistor terminals at 500 V: it can destroy them. Follow the motor maker's instructions."
+      }
+    ]
+  },
+  "show": {
+    "kind": "circuit",
+    "circuit": "m4-motor-prot",
+    "intro": "A DOL starter with an overload relay F2 and a thermistor relay F3. Both trip contacts are in series with the coil circuit, and either lights the TRIP lamp.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Press **START (S1)**. The motor runs. Watch its winding temperature rise towards about 120 °C at full load.",
+        "when": [
+          {
+            "part": "M1",
+            "motor": "running"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "text": "Measure the thermistor chain at **F3 T1 to T2** with the meter on Ω. About 250 Ω when the winding is below its response temperature.",
+        "measure": {
+          "a": "F3:T1",
+          "b": "F3:T2",
+          "mode": "OHM"
+        }
+      },
+      {
+        "id": "t3",
+        "text": "Press **TEST** on F2. KM1 drops out and the TRIP lamp lights.",
+        "when": [
+          {
+            "part": "F2",
+            "tripped": true
+          },
+          {
+            "part": "H1",
+            "lit": true
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "text": "Press **RESET** on F2. The motor does not restart by itself.",
+        "when": [
+          {
+            "part": "F2",
+            "tripped": false
+          },
+          {
+            "part": "KM1",
+            "energised": false
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "circuit",
+    "circuit": "m4-motor-prot",
+    "checks": [
+      {
+        "expect": {
+          "part": "F2",
+          "param": "setting",
+          "min": 4.5,
+          "max": 4.8
+        },
+        "fail": "Set the overload F2 to the motor nameplate full-load current, 4.6 A."
+      },
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "F3",
+          "energised": true
+        },
+        "fail": "The thermistor relay F3 has no 24 V supply. Wire G1 + to F3 A1 (A2 is already on 0 V)."
+      },
+      {
+        "expect": {
+          "part": "F3",
+          "tripped": false
+        },
+        "fail": "F3 has tripped with a cold motor: its sensor circuit is open or shorted. Wire F3 T1 and T2 to the motor's T1 and T2."
+      },
+      {
+        "do": {
+          "kind": "press",
+          "part": "S1"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "part": "S1"
+        }
+      },
+      {
+        "wait": 2000
+      },
+      {
+        "expect": {
+          "part": "KM1",
+          "energised": true
+        },
+        "fail": "START does not pull in KM1. The chain is G1 + → S0 → F2 95-96 → F3 95-96 → S1 (with KM1 13-14) → KM1 A1."
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "running"
+        },
+        "fail": "The motor does not run."
+      },
+      {
+        "wait": 60000
+      },
+      {
+        "expect": {
+          "part": "F2",
+          "tripped": false
+        },
+        "fail": "F2 tripped in normal running: is its setting too low?"
+      },
+      {
+        "expect": {
+          "part": "F3",
+          "tripped": false
+        },
+        "fail": "F3 tripped in normal running."
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "M1",
+          "param": "cooling",
+          "value": 2.5
+        }
+      },
+      {
+        "wait": 40000
+      },
+      {
+        "expect": {
+          "part": "F3",
+          "tripped": true
+        },
+        "fail": "With the motor overheating, the thermistor relay F3 did not trip."
+      },
+      {
+        "expect": {
+          "part": "KM1",
+          "energised": false
+        },
+        "fail": "F3 tripped but the motor kept running. F3 95-96 must be in series with the KM1 coil circuit."
+      },
+      {
+        "expect": {
+          "part": "H1",
+          "lit": true
+        },
+        "fail": "The TRIP lamp H1 does not light when F3 trips."
+      }
+    ],
+    "guidedStart": [
+      {
+        "kind": "setting",
+        "part": "F2",
+        "param": "setting",
+        "value": 10
+      }
+    ],
+    "guided": {
+      "intro": "The thermistor relay F3 has been fitted but not wired, and the overload is set to **10 A**. Set F2 correctly, wire the **sensor** (F3 T1/T2 to the motor), the **supply** to F3, and put **F3 95-96 in series** in the control circuit. The check then blocks the motor's cooling.",
+      "removeWires": [
+        "t1",
+        "t2",
+        "c7",
+        "c8",
+        "c18"
+      ],
+      "configure": [
+        "F2"
+      ],
+      "hints": [
+        "F2 setting: the nameplate FLC, 4.6 A.",
+        "Sensor: F3:T1 to M1:T1 and F3:T2 to M1:T2.",
+        "Supply: G1 + (G1:P) to F3:A1.",
+        "Series contact: F2:96 to F3:95, and F3:96 to S1:13."
+      ]
+    },
+    "unguided": {
+      "intro": "Now wire F3 completely (sensor, supply, trip contact and its lamp contact) and set F2, with no hints.",
+      "removeWires": [
+        "t1",
+        "t2",
+        "c7",
+        "c8",
+        "c18",
+        "c14",
+        "c16"
+      ],
+      "configure": [
+        "F2"
+      ]
+    }
+  },
+  "break": {
+    "kind": "circuit",
+    "circuit": "m4-motor-prot",
+    "intro": "This starter has **one hidden fault**. Run it for a while, watch the temperature, the relays and their trip reasons, and read the settings. Isolate before any Ω test on the power circuit.",
+    "symptomChecks": [
+      {
+        "expect": {
+          "part": "F2",
+          "param": "setting",
+          "min": 4.5,
+          "max": 4.8
+        },
+        "fail": "F2 setting is wrong"
+      },
+      {
+        "wait": 100
+      },
+      {
+        "expect": {
+          "part": "F3",
+          "tripped": false
+        },
+        "fail": "F3 tripped with a cold motor"
+      },
+      {
+        "do": {
+          "kind": "press",
+          "part": "S1"
+        }
+      },
+      {
+        "wait": 200
+      },
+      {
+        "do": {
+          "kind": "release",
+          "part": "S1"
+        }
+      },
+      {
+        "wait": 2000
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "running"
+        },
+        "fail": "motor not running"
+      },
+      {
+        "wait": 90000
+      },
+      {
+        "expect": {
+          "part": "F3",
+          "tripped": false
+        },
+        "fail": "F3 tripped"
+      },
+      {
+        "expect": {
+          "part": "KM1",
+          "energised": true
+        },
+        "fail": "motor stopped by itself"
+      }
+    ],
+    "faults": [
+      {
+        "id": "mp-cool",
+        "kind": "setting",
+        "part": "M1",
+        "param": "cooling",
+        "value": 2.5,
+        "report": "The motor's cooling is blocked (clogged fan cowl): the winding overheats at normal current, so F3 trips and F2 does not."
+      },
+      {
+        "id": "mp-t1",
+        "kind": "wire-open",
+        "wire": "t1",
+        "report": "The thermistor sensor wire to T1 is broken: F3 trips at once (sensor circuit open)."
+      },
+      {
+        "id": "mp-sup",
+        "kind": "wire-open",
+        "wire": "c18",
+        "report": "F3 has no 24 V supply: its output contact stays open and the motor will not start."
+      },
+      {
+        "id": "mp-set",
+        "kind": "setting",
+        "part": "F2",
+        "param": "setting",
+        "value": 10,
+        "report": "F2 is set to 10 A instead of 4.6 A: the motor is not protected against overload."
+      }
+    ],
+    "parMeasurements": 5,
+    "parSeconds": 420,
+    "extraReports": [
+      "Nothing is wrong with the starter."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "What should an overload relay be set to?",
+        "options": [
+          "The motor nameplate full-load current for the connection used",
+          "Twice the full-load current",
+          "The breaker rating",
+          "The starting current"
+        ],
+        "answer": 0,
+        "explain": "Set to FLC so it trips on a sustained overcurrent but not in normal running."
+      },
+      {
+        "id": "q2",
+        "text": "A motor overheats because its fan cowl is blocked, but its current is normal. Which device trips?",
+        "options": [
+          "The thermistor relay",
+          "The overload relay",
+          "The MCB",
+          "Neither can"
+        ],
+        "answer": 0,
+        "explain": "The overload sees current, not temperature. Thermistors measure the winding temperature."
+      },
+      {
+        "id": "q3",
+        "text": "The thermistor relay trips immediately with a cold motor. What do you suspect first?",
+        "options": [
+          "The sensor circuit: a broken or disconnected thermistor wire",
+          "The motor is overloaded",
+          "The supply voltage is high",
+          "The overload setting"
+        ],
+        "answer": 0,
+        "explain": "An open sensor circuit reads very high resistance, so the relay trips. That is fail-safe by design."
+      },
+      {
+        "id": "q4",
+        "text": "Someone wants to raise the overload setting to stop a motor tripping. What do you do first?",
+        "options": [
+          "Find out why it trips: measure the current, check the load and cooling",
+          "Raise the setting to 1.5 × FLC",
+          "Bridge the overload contact",
+          "Change to class 30"
+        ],
+        "answer": 0,
+        "explain": "Raising the setting removes protection. Fix the cause.",
+        "critical": true
+      },
+      {
+        "id": "q5",
+        "text": "You want to insulation test a motor fitted with thermistors. What about T1 and T2?",
+        "options": [
+          "Do not apply 500 V across or to the thermistor terminals; follow the maker's instructions",
+          "Test them at 1000 V",
+          "Short them to the frame",
+          "Remove the thermistors permanently"
+        ],
+        "answer": 0,
+        "explain": "The test voltage can destroy the thermistors."
+      },
+      {
+        "id": "q6",
+        "text": "What does trip class 10 mean?",
+        "options": [
+          "The relay trips within about 10 seconds at locked-rotor current",
+          "It trips at 10 A",
+          "It allows 10 starts per hour",
+          "It is rated for 10 years"
+        ],
+        "answer": 0,
+        "explain": "Class 20 and 30 allow longer starts and are only for motors rated for them."
+      },
+      {
+        "id": "q7",
+        "text": "After an overload trip and reset, should the motor start again by itself?",
+        "options": [
+          "No, it must need a new START command",
+          "Yes, immediately",
+          "Yes, after 10 seconds",
+          "Only on night shift"
+        ],
+        "answer": 0,
+        "explain": "An unexpected restart can injure someone working on the machine.",
+        "critical": true
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Reads the motor nameplate and sets the overload relay correctly, stating the trip class."
+      },
+      {
+        "id": "a2",
+        "text": "With the motor isolated, measures the thermistor chain resistance with a low-voltage ohmmeter and records it."
+      },
+      {
+        "id": "a3",
+        "text": "Wires a thermistor relay into a starter control circuit to the drawing."
+      },
+      {
+        "id": "a4",
+        "text": "Functional test with the trainer: overload test trip, thermistor trip (sensor disconnected), lamp, no automatic restart."
+      }
+    ]
+  }
+}

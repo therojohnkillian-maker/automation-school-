@@ -56,3 +56,12 @@ Learners and trainers should know where the simulators differ from real equipmen
 - KM1 terminals 2/4/6 are taken by the overload's plug-in pins, so they are not drawn. The supply, F1 and G1 appear only in the drawing.
 - Terminal labels appear when you zoom in. Tapping one places a meter probe on the same terminal as in the drawing.
 - Motor terminal box: IEC layout (W2 U2 V2 over U1 V1 W1) with delta links fitted. W2, U2 and V2 are shown but cannot be probed in this version.
+
+## Protection (M4)
+- MCBs (`mcb2`, `mcb3`) with a curve and rating trip instantly at a fixed multiple of In: B 4×, C 7.5×, D 15× (mid-band; the real bands are about 3–5, 5–10 and 10–20 × In, VERIFY). Their thermal element is an I²t model with a 60 s time constant, tripping at about 1.45 × In. MPCBs with a setting trip instantly at 13 × the setting and thermally like an overload relay.
+- Current through a device is worked out from the loads downstream of it (resistive loads from the circuit solution, motors from the motor model). Upstream devices carry downstream current. On a short circuit the device with the smallest rating trips first (discrimination).
+- RCDs compare the current out on the line pole with the current back on the neutral pole and trip at 75% of IΔn (they must trip between 50% and 100%; VERIFY). The test button trips a healthy, supplied RCD. A borrowed neutral trips it as soon as the load runs.
+- Heaters are resistive loads with frame insulation to PE (100 MΩ healthy). With the PE wire broken, the frame takes the voltage of the fault.
+- Motor winding temperature: 40 °C ambient, rising 80 K at full-load current (× a cooling factor), time constant 40 s (heavily compressed: real motors take tens of minutes). Heating is capped at 1.5 × FLC so a normal start does not overheat.
+- PTC thermistor chain: about 250 Ω cold, 4 kΩ at 150 °C (simplified curve). The thermistor relay trips above 3.6 kΩ, on an open sensor circuit and on a short (below 20 Ω), and resets only below 1.6 kΩ (VERIFY against relay data).
+- Overload trip class: time constant = class × 28 s (class 10 ≈ 8 s at 7.2 × setting).

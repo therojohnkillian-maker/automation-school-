@@ -60,7 +60,7 @@ export const PART_TERMINALS: Record<PartType, string[]> = {
   pb_no: ['13', '14'],
   pb_nc: ['11', '12'],
   lamp24: ['X1', 'X2'],
-  motor3: ['U1', 'V1', 'W1', 'PE'],
+  motor3: ['U1', 'V1', 'W1', 'PE', 'T1', 'T2'],
   resistor: ['1', '2'],
   sw_no: ['13', '14'],
   tstrip: [], // named 1..count, see terminalsOf
@@ -70,10 +70,39 @@ export const PART_TERMINALS: Record<PartType, string[]> = {
   prox_pnp: ['BN', 'BU', 'BK'],
   prox_npn: ['BN', 'BU', 'BK'],
   di: ['I0', 'I1', 'M'],
-  motor6: ['U1', 'V1', 'W1', 'U2', 'V2', 'W2', 'PE'],
+  motor6: ['U1', 'V1', 'W1', 'U2', 'V2', 'W2', 'PE', 'T1', 'T2'],
   timer: ['A1', 'A2', '15', '16', '17', '18'],
   softstart: ['1L1', '3L2', '5L3', '2T1', '4T2', '6T3', 'IN1', 'COM'],
+  mcb3: ['1', '2', '3', '4', '5', '6'],
+  rcd2: ['1', '2', '3', '4'],
+  heater: ['L', 'N', 'PE'],
+  ptcrelay: ['A1', 'A2', 'T1', 'T2', '95', '96', '97', '98'],
 };
+
+/** MCB magnetic trip as a multiple of In, mid-band for each curve (VERIFY: bands B 3–5, C 5–10, D 10–20 × In). */
+export const MCB_MAGNETIC: Record<'B' | 'C' | 'D', number> = { B: 4, C: 7.5, D: 15 };
+const MCB_TAU_MS = 60000;
+const MCB_TRIP = 2.1; // ≈ 1.45² : the conventional tripping current
+const MPCB_MAGNETIC = 13; // × setting (VERIFY with maker's data)
+const RCD_TRIP_FRACTION = 0.75; // trips between 50% and 100% of IΔn; modelled at 75% (VERIFY)
+const MOTOR_AMBIENT = 40;
+const MOTOR_RISE = 80; // K at full-load current with normal cooling
+const MOTOR_TAU_MS = 40000; // compressed: real motors take tens of minutes
+const PTC_TRIP_OHMS = 3600;
+const PTC_RESET_OHMS = 1600;
+const PTC_SHORT_OHMS = 20;
+
+/** Resistance of a chain of PTC thermistors against winding temperature (simplified curve). */
+export function ptcOhms(tempC: number): number {
+  const pts: [number, number][] = [[135, 250], [145, 1330], [150, 4000], [160, 15000]];
+  if (tempC <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [t0, r0] = pts[i - 1];
+    const [t1, r1] = pts[i];
+    if (tempC <= t1) return Math.exp(Math.log(r0) + ((tempC - t0) / (t1 - t0)) * (Math.log(r1) - Math.log(r0)));
+  }
+  return 15000;
+}
 
 const isMotor = (t: PartType) => t === 'motor3' || t === 'motor6';
 const hasCoil = (t: PartType) => t === 'contactor' || t === 'timer';
@@ -149,6 +178,13 @@ interface Runtime {
   /** Push button: when it was pressed, and a deferred release after a very short tap. */
   pressedAt: number;
   releaseButtonAt: number | null;
+  /** Protective devices: thermal state, last current (A), RCD residual current (mA), trip cause. */
+  heat: number;
+  amps: number;
+  leak: number;
+  tripCause: string;
+  /** Motor winding temperature, °C. */
+  wtemp: number;
 }
 
 interface Analysis {
@@ -184,7 +220,10 @@ export class Circuit {
         if (w) w[f.end] = f.to;
       }
     }
-    for (const p of def.parts) {
+    for (const p0 of def.parts) {
+      // Wrong settings (a Break fault) replace the drawing's values for this run only.
+      let p = p0;
+      for (const f of faults) if (f.kind === 'setting' && f.part === p0.id) p = { ...p, params: { ...p.params, [f.param]: f.value, ...f.more } };
       this.parts.set(p.id, {
         def: p,
         on: p.init?.on ?? false,
@@ -206,6 +245,11 @@ export class Circuit {
         releases: [],
         pressedAt: 0,
         releaseButtonAt: null,
+        heat: 0,
+        amps: 0,
+        leak: 0,
+        tripCause: '',
+        wtemp: MOTOR_AMBIENT,
       });
     }
     for (const f of faults) {
@@ -286,11 +330,14 @@ export class Circuit {
           this.note(`${name} switched ${cmd.on ? 'on' : 'off'}.`);
           break;
         }
-        if (['isolator3', 'mpcb3', 'mcb2'].includes(p.def.type)) {
+        if (['isolator3', 'mpcb3', 'mcb2', 'mcb3', 'rcd2'].includes(p.def.type)) {
           if (cmd.on && p.tripped) this.note(`${name} reset and switched on.`);
           else this.note(`${name} switched ${cmd.on ? 'on' : 'off'}.`);
           p.on = cmd.on;
-          if (cmd.on) p.tripped = false;
+          if (cmd.on) {
+            p.tripped = false;
+            p.tripCause = '';
+          }
         }
         break;
       case 'lock':
@@ -324,7 +371,24 @@ export class Circuit {
           this.note(`${name} scaling set: 4 mA = ${cmd.rangeLo}, 20 mA = ${cmd.rangeHi} ${p.def.params?.unit ?? ''}.`);
         }
         break;
+      case 'setting': {
+        p.def = { ...p.def, params: { ...p.def.params, [cmd.param]: cmd.value } };
+        this.note(`${name} setting changed: ${cmd.param} = ${cmd.value}.`);
+        break;
+      }
       case 'trip-test':
+        if (p.def.type === 'rcd2') {
+          const powered = this.voltage(key(p.def.id, '1'), key(p.def.id, '3')).ac >= 100;
+          if (!p.on || p.tripped) return;
+          if (!powered) this.note(`${name} test button pressed: no supply, so the test circuit cannot work.`);
+          else if (p.def.params?.stuck) this.note(`${name} test button pressed: it did NOT trip. The RCD is faulty and must be replaced.`);
+          else {
+            p.tripped = true;
+            p.tripCause = 'test button';
+            this.note(`${name} tripped (test button).`);
+          }
+          break;
+        }
         if (p.def.type === 'overload' || p.def.type === 'mpcb3') {
           if (!p.tripped) {
             p.tripped = true;
@@ -333,6 +397,22 @@ export class Circuit {
         }
         break;
       case 'reset':
+        if (p.def.type === 'ptcrelay') {
+          if (!p.tripped) return;
+          const r = this.ptcSensorOhms(p.def.id);
+          if (r === null || r < PTC_SHORT_OHMS) {
+            this.note(`${name} cannot be reset: the sensor circuit is ${r === null ? 'open' : 'short-circuited'}.`);
+            return;
+          }
+          if (r > PTC_RESET_OHMS) {
+            this.note(`${name} cannot be reset yet: the motor is still too hot (${Math.round(r)} Ω).`);
+            return;
+          }
+          p.tripped = false;
+          p.tripCause = '';
+          this.note(`${name} reset.`);
+          break;
+        }
         if (p.def.type === 'overload') {
           if (!p.tripped) return;
           if (p.thermal >= OL_RESET_BELOW) {
@@ -385,7 +465,12 @@ export class Circuit {
         }
       };
       if (t === 'isolator3' || t === 'mpcb3') add(p.on && !p.tripped, ['1', '2'], ['3', '4'], ['5', '6']);
-      else if (t === 'mcb2') add(p.on && !p.tripped, ['1', '2'], ['3', '4']);
+      else if (t === 'mcb2' || t === 'rcd2') add(p.on && !p.tripped, ['1', '2'], ['3', '4']);
+      else if (t === 'mcb3') add(p.on && !p.tripped, ['1', '2'], ['3', '4'], ['5', '6']);
+      else if (t === 'ptcrelay') {
+        add(p.energised && !p.tripped, ['95', '96']);
+        add(p.energised && p.tripped, ['97', '98']);
+      }
       else if (t === 'contactor') {
         add(p.energised, ['1', '2'], ['3', '4'], ['5', '6'], ['13', '14'], ['43', '44']);
         add(!p.energised, ['21', '22']);
@@ -419,6 +504,12 @@ export class Circuit {
     const out: [string, string, number][] = [];
     for (const [id, p] of this.parts) {
       if (hasCoil(p.def.type) && !p.burnt && !this.coilOpen(id)) out.push([key(id, 'A1'), key(id, 'A2'), COIL_OHMS]);
+      if (p.def.type === 'heater') {
+        out.push([key(id, 'L'), key(id, 'N'), p.def.params?.ohms ?? 26.45]);
+        const ins = (this.faults.find((f) => f.kind === 'insulation' && f.part === id) as { megohms: number } | undefined)?.megohms ?? p.def.params?.insulationMOhm ?? 100;
+        out.push([key(id, 'L'), key(id, 'PE'), ins * 1e6]);
+      }
+      if (isMotor(p.def.type) && p.def.params?.ptc) out.push([key(id, 'T1'), key(id, 'T2'), ptcOhms(p.wtemp)]);
       if (isMotor(p.def.type)) {
         const ins = (this.faults.find((f) => f.kind === 'insulation' && f.part === id) as { megohms: number } | undefined)?.megohms ?? p.def.params?.insulationMOhm ?? 500;
         for (const t of ['U1', 'V1', 'W1']) out.push([key(id, t), key(id, 'PE'), ins * 1e6]);
@@ -590,15 +681,132 @@ export class Circuit {
     return pots;
   }
 
+  /** Terminals joined to `start` by closed links, not crossing `skip` (the device's own poles) or any supply terminal. */
+  private downstream(start: string, skip: Set<string>): Set<string> {
+    const adj = new Map<string, string[]>();
+    for (const [a, b] of this.links()) {
+      if (skip.has(a) && skip.has(b)) continue;
+      (adj.get(a) ?? adj.set(a, []).get(a)!).push(b);
+      (adj.get(b) ?? adj.set(b, []).get(b)!).push(a);
+    }
+    const seen = new Set([start]);
+    const stack = [start];
+    while (stack.length) {
+      const n = stack.pop()!;
+      for (const m of adj.get(n) ?? []) {
+        if (seen.has(m) || skip.has(m)) continue;
+        seen.add(m);
+        if (this.parts.get(m.split(':')[0])?.def.type === 'supply3') continue;
+        stack.push(m);
+      }
+    }
+    return seen;
+  }
+
+  /** Current leaving a set of terminals through loads (A), with motors at their modelled current. */
+  private currentOut(a: Analysis, set: Set<string>): number {
+    let amps = 0;
+    for (const [x, y, r] of this.loads()) {
+      const inX = set.has(x);
+      if (inX === set.has(y)) continue;
+      const mx = x.split(':')[0];
+      if (mx === y.split(':')[0] && isMotor(this.parts.get(mx)!.def.type)) continue; // motor windings: use the motor model
+      const vv = voltageBetween(a.pots.get(a.uf.find(x)), a.pots.get(a.uf.find(y)));
+      amps += Math.max(vv.ac, Math.abs(vv.dc)) / r;
+    }
+    for (const [id, p] of this.parts) if (isMotor(p.def.type) && ['U1', 'V1', 'W1'].some((t) => set.has(key(id, t)))) amps += p.motor.amps;
+    return amps;
+  }
+
+  /** Overcurrent and residual-current protection, once per step. Returns true if anything tripped. */
+  private protectionStep(ms: number): boolean {
+    const devices = [...this.parts.entries()].filter(
+      ([, p]) => p.def.type === 'mcb3' || p.def.type === 'rcd2' || (p.def.type === 'mcb2' && p.def.params?.rating) || (p.def.type === 'mpcb3' && p.def.params?.setting),
+    );
+    const hasPtc = [...this.parts.values()].some((p) => p.def.type === 'ptcrelay');
+    if (!devices.length && !hasPtc) return false;
+    const a = this.analyse();
+    let tripped = false;
+    for (const [id, p] of devices) {
+      const t = p.def.type;
+      const poles = t === 'mcb2' || t === 'rcd2' ? [['1', '2'], ['3', '4']] : [['1', '2'], ['3', '4'], ['5', '6']];
+      const skip = new Set(poles.flat().map((x) => key(id, x)));
+      const closed = p.on && !p.tripped;
+      if (!closed) {
+        p.amps = 0;
+        p.leak = 0;
+        p.heat *= Math.exp(-ms / MCB_TAU_MS);
+        continue;
+      }
+      if (t === 'rcd2') {
+        // Residual current: what goes out on the line pole but does not come back through the neutral pole.
+        const iL = this.currentOut(a, this.downstream(key(id, '2'), skip));
+        const iN = this.currentOut(a, this.downstream(key(id, '4'), skip));
+        p.amps = iL;
+        p.leak = Math.abs(iL - iN) * 1000;
+        const idn = p.def.params?.idn ?? 30;
+        if (!p.def.params?.stuck && p.leak >= RCD_TRIP_FRACTION * idn) {
+          p.tripped = true;
+          p.tripCause = `earth leakage ${Math.round(p.leak)} mA`;
+          this.note(`${id} tripped: earth leakage current ${Math.round(p.leak)} mA (rated ${idn} mA).`);
+          tripped = true;
+        }
+        continue;
+      }
+      const amps = Math.max(...poles.slice(0, t === 'mcb2' ? 1 : 3).map(([, out]) => this.currentOut(a, this.downstream(key(id, out), skip))));
+      p.amps = amps;
+      const isMcb = t !== 'mpcb3';
+      const rated = isMcb ? p.def.params?.rating ?? 16 : p.def.params?.setting ?? 1;
+      const mag = isMcb ? MCB_MAGNETIC[p.def.params?.curve ?? 'C'] : MPCB_MAGNETIC;
+      if (amps >= mag * rated) {
+        p.tripped = true;
+        p.tripCause = 'magnetic (instant)';
+        this.note(`${id} tripped instantly (magnetic): ${amps.toFixed(1)} A is more than ${mag} × ${rated} A${isMcb ? ` for a type ${p.def.params?.curve ?? 'C'} MCB` : ''}.`);
+        tripped = true;
+        continue;
+      }
+      const tau = isMcb ? MCB_TAU_MS : OL_TAU_MS;
+      const limit = isMcb ? MCB_TRIP : OL_TRIP;
+      p.heat += ((amps / rated) ** 2 - p.heat) * (ms / tau);
+      if (p.heat >= limit) {
+        p.tripped = true;
+        p.tripCause = 'thermal (overload)';
+        this.note(`${id} tripped (thermal): ${amps.toFixed(1)} A for too long on a ${rated} A ${isMcb ? 'MCB' : 'setting'}.`);
+        tripped = true;
+      }
+    }
+    // Thermistor relays watch the motor temperature.
+    for (const [id, p] of this.parts) {
+      if (p.def.type !== 'ptcrelay' || !p.energised || p.tripped) continue;
+      const r = this.ptcSensorOhms(id);
+      const cause = r === null ? 'sensor circuit open' : r < PTC_SHORT_OHMS ? 'sensor short circuit' : r > PTC_TRIP_OHMS ? 'motor too hot' : '';
+      if (cause) {
+        p.tripped = true;
+        p.tripCause = cause;
+        this.note(`${id} thermistor relay tripped: ${cause}${r !== null ? ` (${Math.round(r)} Ω)` : ''}.`);
+        tripped = true;
+      }
+    }
+    return tripped;
+  }
+
+  /** What a thermistor relay sees between its T1 and T2. null = open circuit or live (treated as a fault). */
+  private ptcSensorOhms(id: string): number | null {
+    const r = this.resistance(key(id, 'T1'), key(id, 'T2'));
+    return r.live ? null : r.ohms;
+  }
+
   private tripForShort(a: Analysis): boolean {
     const involvesDc = a.conflicts.some((r) => a.nodeSrc.get(r)!.some((s) => s === 'P24' || s === 'M0V'));
     const candidates = [...this.parts.values()].filter((p) => {
       if (p.def.type === 'psu24') return involvesDc && p.psuOn && !p.tripped;
-      if (p.def.type === 'mcb2' || p.def.type === 'mpcb3') return p.on && !p.tripped;
+      if (p.def.type === 'mcb2' || p.def.type === 'mcb3' || p.def.type === 'mpcb3') return p.on && !p.tripped;
       return false;
     });
-    const order: PartType[] = ['psu24', 'mcb2', 'mpcb3'];
-    candidates.sort((x, y) => order.indexOf(x.def.type) - order.indexOf(y.def.type));
+    const order: PartType[] = ['psu24', 'mcb2', 'mcb3', 'mpcb3'];
+    // The device nearest the fault usually has the smallest rating: try those first (discrimination).
+    const size = (p: Runtime) => p.def.params?.rating ?? p.def.params?.setting ?? 1000;
+    candidates.sort((x, y) => order.indexOf(x.def.type) - order.indexOf(y.def.type) || size(x) - size(y));
     for (const c of candidates) {
       c.tripped = true;
       const after = this.analyse();
@@ -606,7 +814,10 @@ export class Circuit {
         if (c.def.type === 'psu24') {
           c.psuOn = false;
           this.note(`${c.def.id} power supply switched its output off: short circuit on the 24 V side.`);
-        } else this.note(`${c.def.id} tripped: short circuit.`);
+        } else {
+          c.tripCause = 'short circuit';
+          this.note(`${c.def.id} tripped: short circuit.`);
+        }
         return true;
       }
       c.tripped = false;
@@ -659,6 +870,14 @@ export class Circuit {
           if (want !== p.energised) {
             p.energised = want;
             if (!quiet) this.note(`${id} output ${want ? 'switched on (LED lit)' : 'off'}.`);
+            changed = true;
+          }
+        }
+        if (p.def.type === 'ptcrelay') {
+          const powered = v(key(id, 'A1'), key(id, 'A2')).dc >= 20;
+          if (powered !== p.energised) {
+            p.energised = powered;
+            if (!quiet) this.note(`${id} thermistor relay ${powered ? 'powered' : 'lost its supply: output contact opens (fail-safe)'}.`);
             changed = true;
           }
         }
@@ -760,6 +979,15 @@ export class Circuit {
       topologyChanged = false;
     }
     for (const [id, p] of this.parts) if (isMotor(p.def.type)) this.updateMotor(id, p, ms);
+    for (const p of this.parts.values()) {
+      if (!isMotor(p.def.type)) continue;
+      const prm = p.def.params ?? {};
+      const flc = fullLoadCurrent(prm.kW ?? 1, prm.volts ?? 400, prm.efficiency ?? 0.85, prm.powerFactor ?? 0.85);
+      // Heating is capped at 1.5 × FLC: with time compressed, a normal start would otherwise heat the winding unrealistically fast.
+      const target = MOTOR_AMBIENT + MOTOR_RISE * Math.min(2.25, (p.motor.amps / flc) ** 2) * (prm.cooling ?? 1);
+      p.wtemp += (target - p.wtemp) * (ms / MOTOR_TAU_MS);
+    }
+    if (this.protectionStep(ms)) topologyChanged = true;
     for (const [id, p] of this.parts) {
       if (p.def.type !== 'timer' || !p.energised || p.done) continue;
       p.elapsed += ms;
@@ -774,7 +1002,8 @@ export class Circuit {
       const motor = this.motorFedBy(id);
       const setting = p.def.params?.setting ?? 1;
       const amps = motor ? this.overloadAmps(motor) : 0;
-      p.thermal += ((amps / setting) ** 2 - p.thermal) * (ms / OL_TAU_MS);
+      const tau = p.def.params?.tripClass ? p.def.params.tripClass * 28000 : OL_TAU_MS; // class 10 ≈ 8 s at 7.2 × setting (VERIFY)
+      p.thermal += ((amps / setting) ** 2 - p.thermal) * (ms / tau);
       if (!p.tripped && p.thermal >= OL_TRIP) {
         p.tripped = true;
         this.note(`${id} overload tripped: motor current too high for too long.`);
@@ -826,8 +1055,14 @@ export class Circuit {
     const ss = this.softStarterFor(id);
     const startAmps = Math.min(START_MULTIPLE * flc * Math.min(1, ratio * ratio), ss ? (ss.def.params?.currentLimit ?? 3) * flc : Infinity);
     const accel = ss ? ss.def.params?.rampMs ?? 5000 : ACCEL_MS / Math.max(0.33, Math.min(1, ratio * ratio));
-    const runAmps = m.connection === 'low' ? 1.3 * flc : m.connection === 'high' ? 2.5 * flc : flc;
-    if (u && v && w && distinct.size === 3) {
+    const runAmps = (m.connection === 'low' ? 1.3 * flc : m.connection === 'high' ? 2.5 * flc : flc) * (prm.loadFactor ?? 1);
+    if (u && v && w && distinct.size === 3 && prm.jammed) {
+      // The driven machine is jammed: full voltage, no rotation, locked-rotor current.
+      if (m.state !== 'stalled') this.note(`${id} is jammed: it cannot turn and draws locked-rotor current.`);
+      m.state = 'stalled';
+      m.amps = START_MULTIPLE * flc;
+      m.rpm = 0;
+    } else if (u && v && w && distinct.size === 3) {
       const dir = rotation(u, v, w) as 'forward' | 'reverse';
       const target = (dir === 'forward' ? 1 : -1) * rated;
       if (m.state !== 'running' || Math.sign(m.rpm) !== Math.sign(target)) {
@@ -1012,7 +1247,8 @@ export class Circuit {
     const p = this.parts.get(id);
     // An unknown part (e.g. a check written for another circuit) has no state rather than crashing the page.
     if (!p) return { id, type: 'resistor', label: id };
-    const s: PartStatus = { id, type: p.def.type, label: p.def.label };
+    const s: PartStatus = { id, type: p.def.type, label: p.def.label, params: p.def.params };
+    if (isMotor(p.def.type)) s.tempC = Math.round(p.wtemp);
     switch (p.def.type) {
       case 'isolator3':
         s.on = p.on;
@@ -1020,8 +1256,29 @@ export class Circuit {
         break;
       case 'mpcb3':
       case 'mcb2':
+      case 'mcb3':
+      case 'rcd2':
         s.on = p.on && !p.tripped;
         s.tripped = p.tripped;
+        s.amps = Math.round(p.amps * 10) / 10;
+        s.leakMA = Math.round(p.leak * 10) / 10;
+        s.tripCause = p.tripCause || undefined;
+        s.thermalPct = Math.round(p.heat * 100);
+        break;
+      case 'heater': {
+        const vv = this.voltage(key(id, 'L'), key(id, 'N')).ac;
+        s.watts = Math.round((vv * vv) / (p.def.params?.ohms ?? 26.45));
+        s.on = vv >= 100;
+        break;
+      }
+      case 'ptcrelay':
+        s.energised = p.energised;
+        s.tripped = p.tripped;
+        s.tripCause = p.tripCause || undefined;
+        {
+          const r = this.ptcSensorOhms(id);
+          s.ohms = r === null ? undefined : Math.round(r);
+        }
         break;
       case 'psu24':
         s.psuOn = p.psuOn && !p.tripped;

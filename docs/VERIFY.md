@@ -38,3 +38,10 @@ Items that must be checked before technicians train on the related content.
 | 32 | Interview bank: safety answers (lock removal procedure, electric shock first response, permit-to-work description) | content/interview/bank.json | Open |
 | 33 | Interview bank: HR guidance (salary, strengths/weaknesses) suitable for the local job market | content/interview/bank.json | Open |
 | 34 | AI mode model IDs claude-haiku-5-5 / claude-sonnet-5-5 and direct browser access header | src/features/interview/ai.ts | Open |
+| 35 | M4: MCB magnetic trip bands B 3–5, C 5–10, D 10–20 × In and the mid-band values used | M4 L1, engine | Open |
+| 36 | M4: MCB conventional tripping current 1.45 × In and the 60 s thermal time constant | Engine | Open |
+| 37 | M4: MPCB instantaneous trip at 13 × setting | Engine | Open |
+| 38 | M4: RCD trips between 50% and 100% of IΔn (modelled at 75%); test button checks the mechanism only | M4 L2, engine | Open |
+| 39 | M4: PTC thermistor resistance values (≈250 Ω cold, steep rise at response temperature) and relay trip/reset 3.6 kΩ / 1.6 kΩ | M4 L3, engine | Open |
+| 40 | M4: trip class definitions (10/20/30) and the class × 28 s time constant | M4 L3, engine | Open |
+| 41 | M4: example circuits (3 kW heater on a 20 A cable, 2.2 kW motor on a 16 A cable) and the advice B for resistive / C or D for motors | M4 L1 | Open |

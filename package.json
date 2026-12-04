@@ -1,6 +1,6 @@
 {
   "name": "automation-school",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Offline-first automation training app",
   "scripts": {
     "dev": "vite",

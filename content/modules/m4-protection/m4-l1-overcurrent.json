@@ -1,0 +1,465 @@
+{
+  "id": "m4-l1",
+  "moduleId": "m4",
+  "version": "1.0.0",
+  "title": "Overcurrent protection: MCBs, curves and ratings",
+  "minutes": 55,
+  "summary": "Overload and short circuit, MCB curves B, C and D, choosing a rating that protects the cable, and discrimination.",
+  "requires": [
+    "m1-l1"
+  ],
+  "why": {
+    "text": "At the fictional Riverside plant a new pump keeps tripping its breaker every time it starts. Someone has \"fixed\" a similar problem elsewhere by fitting a 32 A breaker on a cable rated for 20 A. One mistake causes downtime; the other can cause a fire.\n\nChoosing and setting protective devices correctly is how you get both: equipment that starts reliably, and cables that are protected."
+  },
+  "learn": {
+    "cards": [
+      {
+        "title": "Two kinds of overcurrent",
+        "text": "- **Overload**: a little too much current for a long time, such as a jammed pump or too many loads on one circuit. Cables and windings slowly overheat.\n- **Short circuit**: a fault with almost no resistance, such as a damaged cable. The current is enormous and must be cut off at once.\n\nAn MCB has a **thermal** element (a bimetal) for overloads and a **magnetic** element (a coil) for short circuits."
+      },
+      {
+        "title": "Curves B, C and D",
+        "text": "The curve letter says how much current trips the magnetic element instantly, as a multiple of the rated current **In**:\n- **B**: about 3–5 × In. Resistive loads: heaters, lighting with low inrush.\n- **C**: about 5–10 × In. Small motors, fluorescent and LED drivers, general commercial.\n- **D**: about 10–20 × In. High inrush: transformers, large motors, welders.\n\nA motor draws about 6 × FLC while starting, so on a B-type it can trip every time it starts."
+      },
+      {
+        "title": "Choosing the rating",
+        "text": "Three currents must line up: **design current ≤ device rating ≤ cable rating**.\n- The device must carry the normal load current without tripping.\n- It must also be no bigger than the current the cable can carry, so it protects the cable.\n\nFitting a bigger breaker to stop nuisance tripping is never the fix. Find out why it trips.",
+        "circuit": "m4-overcurrent"
+      },
+      {
+        "title": "Motor circuit breakers (MPCBs)",
+        "text": "An MPCB is made for motors: an adjustable thermal setting **Ir** (set to the motor FLC) and a fixed magnetic trip well above starting current. One device gives short-circuit and overload protection for the motor.\n\nWhere a contactor and overload relay are used, the breaker or fuses ahead of them give short-circuit protection."
+      },
+      {
+        "title": "Discrimination (selectivity)",
+        "text": "When there is a fault, only the device nearest to it should trip. A short in the heater should trip its own MCB, not the main breaker that feeds the whole board.\n\nGenerally the upstream device must be much larger than the downstream one, and the manufacturer's discrimination tables confirm it. In this simulator the smaller device trips first."
+      },
+      {
+        "title": "After a trip",
+        "text": "1. Find out why before resetting: ask, look, smell for burning.\n2. A device that trips again immediately points to a short circuit. Isolate and test (insulation resistance, continuity) before trying again.\n3. A trip after running for a while points to an overload: check the load current with a clamp meter.\n4. Record what you found."
+      }
+    ]
+  },
+  "show": {
+    "kind": "circuit",
+    "circuit": "m4-overcurrent",
+    "intro": "This board is set up correctly: F1 is a B16 for the 3 kW heater on a 20 A cable, F2 is a C10 for the 2.2 kW motor on a 16 A cable. Watch the current shown under each breaker.",
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Switch **S1 ON**. The motor starts. The starting current (about 28 A) is under F2's magnetic trip (7.5 × 10 A in this simulator), so it holds.",
+        "when": [
+          {
+            "part": "M1",
+            "motor": "running"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "text": "Measure the heater voltage, **H1 L to N**, in V~. It is 230 V, and F1 shows about 13 A.",
+        "measure": {
+          "a": "H1:L",
+          "b": "H1:N",
+          "mode": "VAC"
+        }
+      },
+      {
+        "id": "t3",
+        "text": "Measure **U1 to V1** at the motor. 400 V.",
+        "measure": {
+          "a": "M1:U1",
+          "b": "M1:V1",
+          "mode": "VAC"
+        }
+      },
+      {
+        "id": "t4",
+        "text": "Switch **S1 OFF**. The motor coasts to a stop.",
+        "when": [
+          {
+            "part": "M1",
+            "motor": "stopped-or-coasting"
+          }
+        ]
+      }
+    ]
+  },
+  "build": {
+    "kind": "circuit",
+    "circuit": "m4-overcurrent",
+    "checks": [
+      {
+        "expect": {
+          "part": "F1",
+          "param": "rating",
+          "min": 14,
+          "max": 20
+        },
+        "fail": "F1 must carry the heater current (about 13 A) and protect its 20 A cable: choose 16 A or 20 A."
+      },
+      {
+        "expect": {
+          "part": "F1",
+          "param": "curve",
+          "oneOf": [
+            "B",
+            "C"
+          ]
+        },
+        "fail": "A heater is a resistive load with no inrush: a type B is the usual choice for F1."
+      },
+      {
+        "expect": {
+          "part": "F2",
+          "param": "curve",
+          "oneOf": [
+            "C",
+            "D"
+          ]
+        },
+        "fail": "F2 feeds a motor. Its starting current is about 6 × FLC, so it needs a type C or D, not B."
+      },
+      {
+        "expect": {
+          "part": "F2",
+          "param": "rating",
+          "min": 5,
+          "max": 16
+        },
+        "fail": "F2 must be at least the motor full-load current (4.6 A) and no more than the 16 A cable rating."
+      },
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      },
+      {
+        "wait": 3000
+      },
+      {
+        "expect": {
+          "noShorts": true
+        },
+        "fail": "Something tripped on a short circuit. Check the wiring for a link between two phases."
+      },
+      {
+        "expect": {
+          "part": "F2",
+          "tripped": false
+        },
+        "fail": "F2 tripped when the motor started. Its curve or rating does not allow for the starting current."
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "running",
+          "direction": "forward"
+        },
+        "fail": "The motor does not run. Check all three phases from F0 through F2 and S1 to U1, V1 and W1, in order."
+      },
+      {
+        "expect": {
+          "part": "H1",
+          "powered": true
+        },
+        "fail": "The heater has no supply. Check F1 and its wiring."
+      },
+      {
+        "wait": 60000
+      },
+      {
+        "expect": {
+          "part": "F1",
+          "tripped": false
+        },
+        "fail": "F1 tripped in normal use: its rating is too low for the heater."
+      },
+      {
+        "expect": {
+          "part": "F2",
+          "tripped": false
+        },
+        "fail": "F2 tripped in normal running."
+      },
+      {
+        "do": {
+          "kind": "setting",
+          "part": "M1",
+          "param": "jammed",
+          "value": 1
+        }
+      },
+      {
+        "wait": 90000
+      },
+      {
+        "expect": {
+          "part": "F2",
+          "tripped": true
+        },
+        "fail": "With the pump jammed, F2 must trip on overload within about a minute and a half. Is its rating too high?"
+      }
+    ],
+    "guidedStart": [
+      {
+        "kind": "setting",
+        "part": "F2",
+        "param": "curve",
+        "value": "B"
+      },
+      {
+        "kind": "setting",
+        "part": "F2",
+        "param": "rating",
+        "value": 6
+      },
+      {
+        "kind": "setting",
+        "part": "F1",
+        "param": "rating",
+        "value": 10
+      }
+    ],
+    "guided": {
+      "intro": "Someone has fitted the wrong breakers: F2 is a **B6** and F1 is a **B10**. Use the settings panels to choose the right curve and rating for each circuit, then check. The heater draws about 13 A on a 20 A cable. The motor FLC is 4.6 A and its cable is rated 16 A.",
+      "removeWires": [],
+      "configure": [
+        "F1",
+        "F2"
+      ],
+      "hints": [
+        "Rating rule: load current ≤ breaker rating ≤ cable rating.",
+        "F1: 13 A heater, 20 A cable → 16 A or 20 A, type B.",
+        "F2: motor starting current is about 28 A. A type B trips at about 4 × In; a type C at about 7.5 × In in this simulator.",
+        "F2: C10 or C16 both start the motor and still trip on a jam. C6 works too."
+      ]
+    },
+    "unguided": {
+      "intro": "Now wire the **motor circuit** from F2 through S1 to the motor, and set both breakers yourself.",
+      "removeWires": [
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9"
+      ],
+      "configure": [
+        "F1",
+        "F2"
+      ]
+    }
+  },
+  "break": {
+    "kind": "circuit",
+    "circuit": "m4-overcurrent",
+    "intro": "This board has **one hidden fault**, or it may be fine. Run it, watch the breakers and their trip reasons, and read their ratings. Some faults show up only after a while; one shows up only on the labels. In this simulator you may measure voltage with the power on. On a real installation, live testing is only allowed when it is justified, by a competent person, following the site risk assessment and GS38.",
+    "symptomChecks": [
+      {
+        "do": {
+          "kind": "switch",
+          "part": "S1",
+          "on": true
+        }
+      },
+      {
+        "wait": 3000
+      },
+      {
+        "expect": {
+          "part": "F1",
+          "tripped": false
+        },
+        "fail": "F1 tripped"
+      },
+      {
+        "expect": {
+          "part": "F2",
+          "tripped": false
+        },
+        "fail": "F2 tripped"
+      },
+      {
+        "expect": {
+          "part": "M1",
+          "motor": "running"
+        },
+        "fail": "motor not running"
+      },
+      {
+        "expect": {
+          "part": "F1",
+          "param": "rating",
+          "max": 20
+        },
+        "fail": "F1 rating above the cable rating"
+      },
+      {
+        "wait": 70000
+      },
+      {
+        "expect": {
+          "part": "F2",
+          "tripped": false
+        },
+        "fail": "F2 tripped later"
+      }
+    ],
+    "faults": [
+      {
+        "id": "oc-b6",
+        "kind": "setting",
+        "part": "F2",
+        "param": "rating",
+        "value": 6,
+        "more": {
+          "curve": "B"
+        },
+        "report": "F2 is a type B 6 A: the motor starting current trips it instantly. It needs a type C (or D)."
+      },
+      {
+        "id": "oc-short",
+        "kind": "extra-wire",
+        "a": "H1:L",
+        "b": "H1:N",
+        "report": "There is a short circuit in the heater circuit: F1 trips as soon as it is switched on."
+      },
+      {
+        "id": "oc-jam",
+        "kind": "setting",
+        "part": "M1",
+        "param": "jammed",
+        "value": 1,
+        "report": "The pump is jammed: the motor cannot turn, and F2 trips on overload after about a minute."
+      },
+      {
+        "id": "oc-big",
+        "kind": "setting",
+        "part": "F1",
+        "param": "rating",
+        "value": 32,
+        "report": "F1 is a 32 A breaker on a 20 A cable: the cable is not protected against overload."
+      }
+    ],
+    "parMeasurements": 4,
+    "parSeconds": 360,
+    "extraReports": [
+      "Nothing is wrong with this board."
+    ]
+  },
+  "prove": {
+    "passMark": 0.8,
+    "questions": [
+      {
+        "id": "q1",
+        "text": "What does the curve letter (B, C, D) on an MCB tell you?",
+        "options": [
+          "How much current trips it instantly, as a multiple of its rating",
+          "Its voltage rating",
+          "How many poles it has",
+          "Its breaking capacity"
+        ],
+        "answer": 0,
+        "explain": "B, C and D give the magnetic (instant) trip band: roughly 3–5, 5–10 and 10–20 × In."
+      },
+      {
+        "id": "q2",
+        "text": "A 2.2 kW motor trips its type B MCB every time it starts. What is the right fix?",
+        "options": [
+          "Fit a type C or D MCB of a suitable rating that still protects the cable",
+          "Fit a much bigger B-type MCB",
+          "Tape the MCB on",
+          "Add a second MCB in parallel"
+        ],
+        "answer": 0,
+        "explain": "The starting current is about 6 × FLC, inside the B-type's instant trip band. A C or D curve allows for it."
+      },
+      {
+        "id": "q3",
+        "text": "A heater draws 13 A and its cable is rated 20 A. Which MCB rating protects the cable?",
+        "options": [
+          "16 A or 20 A",
+          "10 A",
+          "32 A",
+          "40 A"
+        ],
+        "answer": 0,
+        "explain": "Load current ≤ rating ≤ cable rating: 13 ≤ In ≤ 20."
+      },
+      {
+        "id": "q4",
+        "text": "An MCB trips again the moment you reset it. What do you do?",
+        "options": [
+          "Stop resetting; isolate, find the fault and test before trying again",
+          "Keep resetting until it holds",
+          "Fit a bigger MCB",
+          "Hold the lever up"
+        ],
+        "answer": 0,
+        "explain": "An instant re-trip points to a short circuit. Resetting into a short is dangerous and damages equipment.",
+        "critical": true
+      },
+      {
+        "id": "q5",
+        "text": "Why must you never fit a larger breaker than the cable rating to stop nuisance tripping?",
+        "options": [
+          "The cable can overheat and start a fire without the breaker tripping",
+          "It wastes energy",
+          "It makes the motor slower",
+          "It is only a paperwork issue"
+        ],
+        "answer": 0,
+        "explain": "The breaker exists to protect the cable. Oversizing it removes that protection.",
+        "critical": true
+      },
+      {
+        "id": "q6",
+        "text": "What is discrimination (selectivity)?",
+        "options": [
+          "Only the device nearest the fault trips, leaving the rest of the system on",
+          "All breakers trip together",
+          "The main breaker trips first",
+          "Using different colours of breaker"
+        ],
+        "answer": 0,
+        "explain": "Good discrimination limits the effect of a fault to the faulty circuit."
+      },
+      {
+        "id": "q7",
+        "text": "Which part of an MCB responds to a slow overload?",
+        "options": [
+          "The thermal (bimetal) element",
+          "The magnetic coil",
+          "The arc chute",
+          "The test button"
+        ],
+        "answer": 0,
+        "explain": "The thermal element bends as it heats, tripping after a time that depends on the current."
+      }
+    ]
+  },
+  "apply": {
+    "intro": "Do this on the training bench while your trainer watches. Your trainer signs it off. An app score alone never makes anyone competent or authorised.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "Identifies protective devices on the bench board, reads their ratings and curves, and states what each protects."
+      },
+      {
+        "id": "a2",
+        "text": "For a given load and cable, selects a suitable device type and rating and explains the choice."
+      },
+      {
+        "id": "a3",
+        "text": "Explains what to do after a trip, including when not to reset."
+      },
+      {
+        "id": "a4",
+        "text": "Measures a load current with a clamp meter and compares it with the device rating."
+      }
+    ]
+  }
+}

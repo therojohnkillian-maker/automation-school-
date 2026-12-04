@@ -23,7 +23,11 @@ export type PartType =
   | 'di'
   | 'motor6'
   | 'timer'
-  | 'softstart';
+  | 'softstart'
+  | 'mcb3'
+  | 'rcd2'
+  | 'heater'
+  | 'ptcrelay';
 
 export interface PartJson {
   id: string;
@@ -69,6 +73,21 @@ export interface PartJson {
     /** Soft starter current limit (× motor full-load current) and ramp time, ms. */
     currentLimit?: number;
     rampMs?: number;
+    /** MCB tripping curve and rated current In (A). */
+    curve?: 'B' | 'C' | 'D';
+    rating?: number;
+    /** RCD rated residual operating current, mA. */
+    idn?: number;
+    /** RCD mechanism faulty: never trips (1). */
+    stuck?: number;
+    /** Overload relay trip class (10, 20, 30). */
+    tripClass?: number;
+    /** Motor fitted with PTC thermistors at T1-T2 (1 = yes). Motor cooling factor (1 = normal, 2 = blocked). */
+    ptc?: number;
+    cooling?: number;
+    /** Driven machine jammed (1); load as a multiple of rated (1 = full load). */
+    jammed?: number;
+    loadFactor?: number;
   };
   init?: { on?: boolean; tripped?: boolean; value?: number };
 }
@@ -109,6 +128,8 @@ export type FaultJson =
   | { id: string; kind: 'config'; part: string; rangeLo: number; rangeHi: number; report: string }
   | { id: string; kind: 'insulation'; part: string; megohms: number; report: string }
   | { id: string; kind: 'winding-open'; part: string; winding: 'U' | 'V' | 'W'; report: string }
+  /** A wrong setting, e.g. an MCB of the wrong curve or an overload set too low. */
+  | { id: string; kind: 'setting'; part: string; param: string; value: number | string; more?: Record<string, number | string>; report: string }
   | { id: string; kind: 'labels-swapped'; parts: [string, string]; report: string }
   | { id: string; kind: 'tester-faulty'; report: string };
 
@@ -121,7 +142,8 @@ export type Command =
   | { kind: 'lock'; part: string }
   | { kind: 'unlock'; part: string }
   | { kind: 'set'; part: string; value: number }
-  | { kind: 'config'; part: string; rangeLo: number; rangeHi: number };
+  | { kind: 'config'; part: string; rangeLo: number; rangeHi: number }
+  | { kind: 'setting'; part: string; param: string; value: number | string };
 
 export type MotorState = 'stopped' | 'starting' | 'running' | 'stalled' | 'single-phasing' | 'coasting';
 
@@ -160,6 +182,16 @@ export interface PartStatus {
   done?: boolean;
   /** Soft starter state text. */
   mode?: string;
+  /** Protective devices: current through the device (A), RCD residual current (mA), why it tripped. */
+  amps?: number;
+  leakMA?: number;
+  tripCause?: string;
+  /** Live settings (after any 'setting' command). */
+  params?: PartJson['params'];
+  /** Heater power (W); motor winding temperature (°C); PTC chain resistance (Ω). */
+  watts?: number;
+  tempC?: number;
+  ohms?: number;
 }
 
 export interface LogEntry {
